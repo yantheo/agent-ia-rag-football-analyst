@@ -519,7 +519,11 @@ predictions figees). Donc : v1 / v2 / v3 restent intactes dans `model.js`, chaqu
   favori a <= 5 pts gagne ~3 a 5 pts de moins que la calibration moyenne du modele (~7 % des paris favori net) ;
   le marche le surestime aussi un peu (-1 a -3 pts). Cas « les deux <= 3 pts » : -5 a -12 pts mais 64-147 paris,
   z -0,8 a -2,3, sous-groupe parmi plusieurs testes -> indice, pas preuve. Aucun rendement positif dans aucune
-  tranche. Rien change en prod (decision utilisateur en attente).
+  tranche. Regle de conseil testee (mise 1, cloture) : « favori net a <= 5 pts -> pas de pari » retire ~7 % des
+  paris et reduit la perte totale pour v1 / v2 / v3 et les deux echelles (v3 echelle 0,75 : -73 -> -43 unites sur
+  7 981 paris, rendement -0,9 % -> -0,6 %), dans les deux fenetres 2014-2020 / 2021-2025 ; « remboursé si nul »
+  moins net (ces favoris font 22 % de nuls contre 17,5 %). Effet ~1,5-2 sigma, seuil choisi apres coup, Elo
+  maison -> indice. Rien change en prod (decision utilisateur en attente).
 
 **Constats sur les sources (2026-11-07)** :
 - football-data 2026/27 : 10 championnats, tirs cadres, **xG** (nouveau, source non indiquee : a identifier),

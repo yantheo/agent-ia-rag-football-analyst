@@ -163,6 +163,42 @@ for (const m of ['v3', 'v2', 'v1']) {
   ligne('fenêtre récente 2021-2025, favori <= 3 pts', F.filter(f => f.fFav <= 3 && RECENT(f._s)));
 }
 
+// ---------------------------------------------------------------- règle de conseil « favori en méforme »
+// Règle actuelle : favori net -> victoire du favori. Variantes : si le favori a <= SEUIL pts sur 15,
+// « remboursé si nul » (cote DNB tirée des cotes 1X2 de clôture : c × (1 − 1/cN), marge incluse comme
+// pour les autres paris) ou pas de pari. Mise 1 par pari, cote de clôture.
+// Attention : le seuil 5 a été choisi après avoir vu les tranches ci-dessus -> la fenêtre 2014-2020 et
+// la fenêtre 2021-2025 sont montrées séparément, mais aucune n'est un vrai hors-échantillon.
+P('\n## Règle de conseil « favori en méforme » (mise 1, cote de clôture)');
+P('Gain = somme des gains nets ; rendement = gain / nombre de paris. « Règle actuelle » = victoire du favori partout.');
+const regle = (f, seuil, mode) => {
+  if (f.fFav > seuil) return { mise: 1, gain: f.gagne ? f.cote - 1 : -1 };
+  if (mode === 'aucun') return { mise: 0, gain: 0 };
+  const cN = f.coteN, dnb = f.cote * (1 - 1 / cN);
+  return { mise: 1, gain: f.gagne ? dnb - 1 : f.nul ? 0 : -1 };
+};
+for (const m of ['v3', 'v2', 'v1']) {
+  const F = avecForme.map(o => { const f = favori(o, m); if (f && o.cotes) { f.coteN = o.cotes[1]; f.nul = o.res === 'D'; } return f; })
+    .filter(f => f && f.cote && f.coteN > 1);
+  P(`\n### ${m} — ${F.length} favoris nets avec cotes`);
+  P('| fenêtre | règle | paris | gain | rendement | paris touchés | rendement sur les paris touchés (avant -> après) |');
+  P('|---|---|---|---|---|---|---|');
+  for (const [nomF, sel] of [['2014-2025', f => true], ['2014-2020', f => f._s <= 2020], ['2021-2025', f => f._s >= 2021]]) {
+    const L = F.filter(sel);
+    const base = L.reduce((s, f) => s + (f.gagne ? f.cote - 1 : -1), 0);
+    P(`| ${nomF} | actuelle | ${L.length} | ${base.toFixed(1)} | ${pc(base / L.length)} % | | |`);
+    for (const seuil of [3, 5]) for (const mode of ['DNB', 'aucun']) {
+      const R = L.map(f => regle(f, seuil, mode)), n = R.reduce((s, r) => s + r.mise, 0), g = R.reduce((s, r) => s + r.gain, 0);
+      const T = L.filter(f => f.fFav <= seuil), tAv = T.reduce((s, f) => s + (f.gagne ? f.cote - 1 : -1), 0);
+      const tAp = T.map(f => regle(f, seuil, mode)), nAp = tAp.reduce((s, r) => s + r.mise, 0), gAp = tAp.reduce((s, r) => s + r.gain, 0);
+      P(`| ${nomF} | <= ${seuil} pts -> ${mode === 'DNB' ? 'remboursé si nul' : 'pas de pari'} | ${n} | ${g.toFixed(1)} | ${pc(g / n)} % | ${T.length} | ${pc(tAv / T.length)} % -> ${nAp ? pc(gAp / nAp) + ' %' : 'aucun pari'} |`);
+    }
+  }
+  // Pertes évitées : sur les paris touchés, combien de défaites du favori
+  const T5 = F.filter(f => f.fFav <= 5);
+  P(`\nParis touchés (<= 5 pts) : ${T5.length} — favori gagne ${pc(T5.filter(f => f.gagne).length / T5.length)} %, nul ${pc(T5.filter(f => f.nul).length / T5.length)} %, perd ${pc(T5.filter(f => !f.gagne && !f.nul).length / T5.length)} % ; autres paris : nul ${pc(F.filter(f => f.fFav > 5 && f.nul).length / F.filter(f => f.fFav > 5).length)} %`);
+}
+
 const dir = path.join(ROOT, 'donnees', 'rapports'); fs.mkdirSync(dir, { recursive: true });
 const fichier = path.join(dir, `retro-test-forme-${new Date().toISOString().slice(0, 10)}${ELO_ECHELLE !== 1 ? '-echelle' + ELO_ECHELLE : ''}.md`);
 fs.writeFileSync(fichier, out.join('\n') + '\n');
