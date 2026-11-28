@@ -466,6 +466,17 @@ sortir les decisions du LLM (comme la forme decodee en SQL).
 - Meilleurs Paris : badge « Contexte : FAVORABLE / MITIGE / DEFAVORABLE » (lu dans le rapport, ancien format
   « Indice de confiance » encore lu pour le cache).
 
+## Avertissement « Favori en méforme » (2026-11-28)
+
+`Modele.alerteMeforme(p, formeDom, formeExt)` : favori net (>= 60 % affiché) avec <= 5 pts sur ses 5 derniers
+matchs de championnat (`forme_recente_championnat`, ajoutee au select du contexte modele). Affiche une note
+dans le bloc « Probabilités du modèle » (index, confrontation) et un badge sur Meilleurs Paris. **Affichage
+seul** : conseil, `lignesVerdict` et payload n8n inchanges. Origine : Groningen – Willem II (73 %, 2 pts sur
+15, contexte FAVORABLE car la regle de forme de `lecture-contexte.js` ne compare que les deux equipes).
+Retro-test (`tools/retro_test_forme.js`, branche `donnees-reelles`) : ces favoris gagnent ~3-5 pts de moins
+qu'annonce ; « pas de pari » sur eux reduit la perte (-0,9 % -> -0,6 % en v3) mais ~1,5-2 sigma, seuil choisi
+apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soirees et l'Elo ClubElo confirment.
+
 ## Etat actuel (2026-11-07)
 
 - **En production** : modele **v3** (Calendrier, Confrontation, Meilleurs Paris) ; agent IA **v10c**

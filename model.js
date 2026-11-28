@@ -389,6 +389,22 @@
     const v = pctAffiche(pDraw);
     return v < SEUIL_NUL_FAIBLE ? 'faible' : v > SEUIL_NUL_ELEVE ? 'élevé' : 'normal';
   }
+  // Avertissement « favori en méforme » (2026-11-28, cas Groningen – Willem II) : favori net (>= 60 %
+  // affiché) qui n'a pris que <= 5 points sur ses 5 derniers matchs de championnat. Rétro-test
+  // (tools/retro_test_forme.js, branche donnees-reelles, ~38 000 matchs 2014-2026) : ces favoris gagnent
+  // ~3 à 5 pts de moins que la calibration moyenne, rendement à la clôture ~ -5 % contre ~ -1 %. Indice
+  // (~1,5-2 sigma, seuil choisi après coup) : AFFICHAGE SEUL, le conseil et le payload n8n sont inchangés.
+  // `formeDom` / `formeExt` = forme_recente_championnat (['V','N','D',...]) ; null si moins de 5 matchs.
+  const SEUIL_MEFORME = 5;
+  function alerteMeforme(p, formeDom, formeExt) {
+    if (!p) return null;
+    const cote = p.pHome >= p.pAway ? 'home' : 'away', pFav = cote === 'home' ? p.pHome : p.pAway;
+    if (pFav < p.pDraw || pctAffiche(pFav) < SEUIL_FAVORI_NET) return null;
+    const f = cote === 'home' ? formeDom : formeExt;
+    if (!Array.isArray(f) || f.length < 5) return null;
+    const pts = f.slice(0, 5).reduce((s, r) => s + (r === 'V' ? 3 : r === 'N' ? 1 : 0), 0);
+    return pts <= SEUIL_MEFORME ? { cote, pts } : null;
+  }
   // Lignes du verdict rédigées ICI (règles fixes), recopiées telles quelles par
   // l'IA : gpt-4o-mini recopie bien les chiffres mais applique mal les règles
   // en plusieurs étapes (test du 2026-11-05 : risque de nul mal recopié ->
@@ -492,7 +508,7 @@
     v3,
     poissonPmf,
     poissonOutcomes,
-    payloadModele, niveauFavori, risqueNul, lignesVerdict, marcheButs,
+    payloadModele, niveauFavori, risqueNul, lignesVerdict, marcheButs, alerteMeforme,
     v1,
     v2,
     v2tirs,

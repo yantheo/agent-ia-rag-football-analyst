@@ -435,7 +435,7 @@
         </div>
     </footer>
 
-    <script src="model.js?v=2026-11-07a"></script>
+    <script src="model.js?v=2026-11-28a"></script>
     <script>
 
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
@@ -920,9 +920,13 @@
                     return r.json();
                 });
                 modelCtxPromise = Promise.all([
-                    supabaseGet('classements_foot', 'select=team_id,championnat,buts_pour,buts_contre,matchs_joues'),
+                    supabaseGet('classements_foot', 'select=team_id,championnat,buts_pour,buts_contre,matchs_joues,forme_recente_championnat'),
                     getJson('elo-clubs.json'), getJson('elo-mapping.json'),
-                ]).then(([teams, elo, mapping]) => Modele.v3.prepare(teams, elo, mapping));
+                ]).then(([teams, elo, mapping]) => {
+                    const ctx = Modele.v3.prepare(teams, elo, mapping);
+                    ctx.forme = Object.fromEntries(teams.map(t => [t.team_id, t.forme_recente_championnat]));
+                    return ctx;
+                });
                 modelCtxPromise.catch(() => { modelCtxPromise = null; });
             }
             return modelCtxPromise;
@@ -944,6 +948,8 @@
                                      : 'Modèle v3 : moyenne de la v1 (buts de la saison) et de la v2 (Elo des clubs).');
                 if (p.crossLeague) notes.push('<span class="warn">Équipes de championnats différents</span> : moins fiable qu\'un match de championnat (écart de niveau entre ligues estimé par l\'Elo des clubs).');
                 if (p.eloDegrade) notes.push(`<span class="warn">Elo approximatif</span> (Elo moyen du championnat) : ${esc((p.eloDegradeDetail || []).join(' ; '))}.`);
+const mf = Modele.alerteMeforme(p, (ctx.forme || {})[match.team_id_domicile], (ctx.forme || {})[match.team_id_exterieur]);
+                if (mf) notes.push(`<span class="warn">Favori en méforme</span> : ${esc(mf.cote === 'home' ? match.equipe_domicile : match.equipe_exterieur)} n'a pris que ${mf.pts} point${mf.pts > 1 ? 's' : ''} sur ses 5 derniers matchs de championnat. Sur l'historique, ces favoris gagnent 3 à 5 points de moins qu'annoncé : prudence (conseil non modifié).`);
                 notes.push(`Buts attendus : ${p.lambdaHome.toFixed(2)} – ${p.lambdaAway.toFixed(2)} · avantage du terrain donné à ${esc(match.equipe_domicile)}.`);
                 el.innerHTML = `<div class="model-box">
                     <div class="title">Probabilités du modèle</div>
