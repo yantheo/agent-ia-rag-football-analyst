@@ -514,6 +514,13 @@ predictions figees). Donc : v1 / v2 / v3 restent intactes dans `model.js`, chaqu
   - Regle « favori net >= 60 % » : bien calibree (v3 annonce 68,5 %, gagne 71 %), rendement ~ -1 % a la cote de
     cloture pour v1 / v2 / v3 (≈ la marge, pas d'avantage). Marche : 0,5812 contre 0,5953 (v2) au mieux.
 
+- `tools/retro_test_forme.js` (2026-11-28, cas Groningen – Willem II) : favori net (>= 60 %) selon SA forme
+  (pts sur 5 derniers, championnat). Sur ~38 000 matchs, meme sens pour v1 / v2 / v3 et les deux echelles d'Elo :
+  favori a <= 5 pts gagne ~3 a 5 pts de moins que la calibration moyenne du modele (~7 % des paris favori net) ;
+  le marche le surestime aussi un peu (-1 a -3 pts). Cas « les deux <= 3 pts » : -5 a -12 pts mais 64-147 paris,
+  z -0,8 a -2,3, sous-groupe parmi plusieurs testes -> indice, pas preuve. Aucun rendement positif dans aucune
+  tranche. Rien change en prod (decision utilisateur en attente).
+
 **Constats sur les sources (2026-11-07)** :
 - football-data 2026/27 : 10 championnats, tirs cadres, **xG** (nouveau, source non indiquee : a identifier),
   cotes bwin, **cloture Betfair Exchange** ; **plus de Pinnacle** (present jusqu'en 2025/26 -> mesure contre
