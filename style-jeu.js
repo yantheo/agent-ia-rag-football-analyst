@@ -17,14 +17,38 @@
       { label: 'dribbles réussis par match', get: x => x.dribbles_reussis, fmt: v => v.toFixed(1).replace('.', ',') }] },
     { key: 'volume', titre: 'Volume de tirs cadrés', parts: [
       { label: 'tirs cadrés par match', get: x => x.tirs_cadres, fmt: v => v.toFixed(1).replace('.', ',') }] },
+    // Ajout du 2026-12-01 (colonnes scrapées depuis le 2026-12-02). `avecPossession` : l'attendu tient compte du
+    // niveau ET de la possession (une équipe qui a le ballon tacle et dispute moins de duels, ce n'est pas du style).
+    // Axe masqué tant que le championnat n'a pas les données (moins de 8 équipes remplies).
+    { key: 'intensite', titre: 'Intensité défensive (tacles)', avecPossession: true, parts: [
+      { label: 'tacles réussis par match', get: x => x.tacles_reussis, fmt: v => v.toFixed(1).replace('.', ',') }] },
+    { key: 'duels', titre: 'Duels gagnés', avecPossession: true, parts: [
+      { label: 'duels gagnés par match', get: x => x.duels_gagnes, fmt: v => v.toFixed(1).replace('.', ',') }] },
+    { key: 'centres', titre: 'Précision des centres', parts: [
+      { label: 'centres réussis', get: x => x.precision_centres_en_pourcentage, fmt: v => Math.round(v) + ' %' }] },
   ];
   // Colonnes de classements_foot nécessaires (requête légère pour index / confrontation)
-  const COLONNES = 'team_id,equipe,championnat,points,matchs_joues,updated_at,possession_en_pourcentage,precision_passes_en_pourcentage,dribbles_reussis,tirs_cadres';
+  const COLONNES = 'team_id,equipe,championnat,points,matchs_joues,updated_at,possession_en_pourcentage,precision_passes_en_pourcentage,dribbles_reussis,tirs_cadres,tacles_reussis,duels_gagnes,precision_centres_en_pourcentage';
   const ok = v => v != null && v !== '' && !Number.isNaN(+v);
   function fit(xs, ys) { // moindres carrés y = a + b·x
     const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
     let sxx = 0, sxy = 0; xs.forEach((x, i) => { sxx += (x - mx) ** 2; sxy += (x - mx) * (ys[i] - my); });
     const b = sxx ? sxy / sxx : 0; return { a: my - b * mx, b };
+  }
+  // Moindres carrés à plusieurs variables : y = c0 + c1·x1 + c2·x2 … (équations normales, pivot de Gauss).
+  // Renvoie une fonction de prédiction ; repli sur la moyenne si le système est singulier.
+  function fitN(rows, ys) {
+    const X = rows.map(r => [1, ...r]), k = X[0].length;
+    const A = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => X.reduce((s, r) => s + r[i] * r[j], 0)));
+    const B = Array.from({ length: k }, (_, i) => X.reduce((s, r, n) => s + r[i] * ys[n], 0));
+    for (let c = 0; c < k; c++) {
+      let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      if (Math.abs(A[p][c]) < 1e-9) { const m = ys.reduce((a, b) => a + b, 0) / ys.length; return () => m; }
+      [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]];
+      for (let r = 0; r < k; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let j = c; j < k; j++) A[r][j] -= f * A[c][j]; B[r] -= f * B[c]; }
+    }
+    const coef = B.map((b, i) => b / A[i][i]);
+    return xs => coef[0] + xs.reduce((s, x, i) => s + coef[i + 1] * x, 0);
   }
 
   // teamId : équipe à décrire ; league : lignes classements_foot de SON championnat (fraîches) ;
@@ -41,22 +65,29 @@
     if (avecElo.length < 8) return null;
     const inv = fit(avecElo.map(ppm), avecElo.map(x => elo[x.team_id].elo));
     const niveau = x => elo[x.team_id] ? elo[x.team_id].elo : ok(ppm(x)) ? inv.a + inv.b * ppm(x) : null;
+    const poss = x => x.possession_en_pourcentage;
     const axes = AXES.map(ax => {
-      const pool = league.filter(x => niveau(x) != null && ax.parts.every(pt => ok(pt.get(x))));
-      if (pool.length < 8 || !pool.includes(t)) return { ax, z: null };
+      const pool = league.filter(x => niveau(x) != null && ax.parts.every(pt => ok(pt.get(x))) && (!ax.avecPossession || ok(poss(x))));
+      if (pool.length < 8) return null; // données absentes dans ce championnat : axe masqué
+      if (!pool.includes(t)) return { ax, z: null };
+      // Attendu : régression sur le niveau (et la possession pour les axes avecPossession)
+      const attendu = (vals) => {
+        if (!ax.avecPossession) { const g = fit(pool.map(niveau), vals); return x => g.a + g.b * niveau(x); }
+        const g = fitN(pool.map(x => [niveau(x), +poss(x)]), vals); return x => g([niveau(x), +poss(x)]);
+      };
       // Score de l'axe = moyenne des z-scores de ses composantes dans le championnat
       const stats = ax.parts.map(pt => { const v = pool.map(x => +pt.get(x)), m = v.reduce((a, b) => a + b, 0) / v.length;
         return { m, sd: Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1 }; });
       const score = x => ax.parts.reduce((a, pt, i) => a + (+pt.get(x) - stats[i].m) / stats[i].sd, 0) / ax.parts.length;
-      const f = fit(pool.map(niveau), pool.map(score));
-      const res = pool.map(x => score(x) - (f.a + f.b * niveau(x)));
+      const f = attendu(pool.map(score));
+      const res = pool.map(x => score(x) - f(x));
       const sdRes = Math.sqrt(res.reduce((a, b) => a + b * b, 0) / res.length) || 1;
-      const z = (score(t) - (f.a + f.b * niveau(t))) / sdRes;
+      const z = (score(t) - f(t)) / sdRes;
       // Valeurs attendues pour son niveau, composante par composante (affichage)
-      const details = ax.parts.map(pt => { const g = fit(pool.map(niveau), pool.map(x => +pt.get(x)));
-        return { label: pt.label, val: pt.fmt(+pt.get(t)), att: pt.fmt(g.a + g.b * niveau(t)) }; });
+      const details = ax.parts.map(pt => { const g = attendu(pool.map(x => +pt.get(x)));
+        return { label: pt.label, val: pt.fmt(+pt.get(t)), att: pt.fmt(g(t)) }; });
       return { ax, z, details };
-    });
+    }).filter(Boolean);
     return { axes, eloEstime: !elo[t.team_id] };
   }
 
@@ -65,17 +96,20 @@
     controle: ['garde le ballon plus que son niveau ne le laisse attendre', 'laisse le ballon plus que son niveau ne le laisse attendre'],
     percussion: ['fait beaucoup d\'efforts individuels (dribbles)', 'dribble peu'],
     volume: ['cadre beaucoup de tirs pour son niveau', 'cadre peu de tirs pour son niveau'],
+    intensite: ['défend avec beaucoup d\'intensité (tacles), même compte tenu de sa possession', 'tacle peu, même compte tenu de sa possession'],
+    duels: ['gagne beaucoup de duels', 'gagne peu de duels'],
+    centres: ['centre avec précision', 'centre de façon imprécise'],
   };
   function resume(nom, prof) {
     if (!prof) return 'Pas assez de données pour ce championnat.';
     const marques = prof.axes.filter(a => a.z != null && Math.abs(a.z) >= 1).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
     return marques.length
       ? `${esc(nom)} ${marques.map(a => PHRASES[a.ax.key][a.z > 0 ? 0 : 1]).join(', ').replace(/, ([^,]*)$/, ' et $1')}.`
-      : `Pas de trait marqué : sur les trois axes, ${esc(nom)} joue comme on l'attend d'une équipe de son niveau dans ce championnat.`;
+      : `Pas de trait marqué : sur tous les axes, ${esc(nom)} joue comme on l'attend d'une équipe de son niveau dans ce championnat.`;
   }
-  const NOTE = 'Chaque axe est comparé à ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans son championnat, '
+  const NOTE = 'Chaque axe est comparé à ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans son championnat — et, pour les tacles et les duels, avec cette possession (avoir le ballon fait tacler moins) — '
     + 'car avoir le ballon ou tirer beaucoup dépend d\'abord de la force de l\'équipe. « Nettement » = parmi les écarts les plus marqués du championnat (plus d\'un écart-type). '
-    + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Pressing, jeu direct, centres ou bloc bas ne sont pas mesurables avec ces données.';
+    + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Pressing, jeu direct ou bloc bas ne sont pas mesurables avec ces données.';
 
   // Carte pour un match (index.html, confrontation.html) : deux panneaux de même largeur,
   // une jauge par axe (écart à l'attendu pour son niveau, en écarts-types, borné à ±2).
