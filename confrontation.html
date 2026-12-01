@@ -200,6 +200,18 @@
         .match-meta span { display: flex; align-items: center; gap: 6px; }
 
         /* Comparison Grid */
+        /* Style de jeu (style-jeu.js) */
+        .style-jeu-card { margin-bottom: 20px; }
+        .style-jeu-card .comparison-table th.stat { width: 22%; }
+        .style-jeu-card .comparison-table td.style-txt { font-family: inherit; font-weight: 400; vertical-align: top; line-height: 1.45; }
+        .style-jeu-card .chip {
+            display: inline-block; font-size: 0.74rem; padding: 2px 9px; border-radius: 100px; margin-bottom: 3px;
+            background: rgba(34, 197, 94, 0.12); color: var(--text-secondary); border: 1px solid var(--green-dark);
+        }
+        .style-jeu-card .chip.neg { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border-color: #7f1d1d; }
+        .style-jeu-card .chip.warn { background: rgba(251, 191, 36, 0.12); color: #fde68a; border-color: #78350f; }
+        .style-jeu-card .style-det { display: block; font-size: 0.74rem; color: var(--text-muted); }
+        .style-jeu-card .style-note { padding: 10px 14px; font-size: 0.74rem; color: var(--text-muted); border-top: 1px solid var(--border); line-height: 1.5; }
         .comparison-grid {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px;
         }
@@ -413,6 +425,7 @@
     </footer>
 
 <script src="model.js?v=2026-11-28a"></script>
+<script src="style-jeu.js?v=2026-12-01"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
   function teamLink(teamId, name) {
@@ -672,6 +685,7 @@
 
             return `
                 ${alertsHTML ? `<div class="player-alert-block">${alertsHTML}</div>` : ''}
+                <div id="style-jeu-box"></div>
                 <div class="comparison-grid">
                     ${card('Possession & Jeu', possStats)}
                     ${card('Defense & Discipline', defStats)}
@@ -841,6 +855,10 @@
                 current = { home, away, probs };
 
                 content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away) + buildComparisonHTML(home, away);
+                StyleJeu.chargerCarteMatch(home, away, { supabaseGet, teamLink }).then(html => {
+                    const el = document.getElementById('style-jeu-box');
+                    if (html && el && current && current.home === home) el.innerHTML = html;
+                }).catch(err => console.warn('Style de jeu indisponible', err));
                 zone.style.display = '';
                 const btn = document.getElementById('analyze-btn');
                 btn.disabled = false;
