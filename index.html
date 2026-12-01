@@ -241,17 +241,35 @@
 
         /* Comparison Grid */
         /* Style de jeu (style-jeu.js) */
-        .style-jeu-card { margin-bottom: 20px; }
-        .style-jeu-card .comparison-table th.stat { width: 22%; }
-        .style-jeu-card .comparison-table td.style-txt { font-family: inherit; font-weight: 400; vertical-align: top; line-height: 1.45; }
+        .style-jeu-card { margin-top: 20px; }
+        .sj-grid { display: grid; grid-template-columns: 1fr 1fr; }
+        .sj-team { padding: 14px 18px 16px; min-width: 0; }
+        .sj-team.home { border-right: 1px solid var(--border); }
+        .sj-name { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+        .sj-team.home .sj-name, .sj-team.home .sj-name a { color: var(--green-primary); }
+        .sj-team.away .sj-name, .sj-team.away .sj-name a { color: var(--red); }
+        .sj-sum { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.45; min-height: 2.9em; margin-bottom: 6px; }
+        .sj-axe { padding: 10px 0; border-top: 1px solid var(--border); }
+        .sj-axe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); }
+        .sj-gauge { position: relative; height: 6px; margin: 8px 0 6px; border-radius: 3px; background: var(--bg-secondary); }
+        .sj-gauge::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-muted); opacity: 0.6; }
+        .sj-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--green-primary); }
+        .sj-fill.neg { background: var(--red); }
+        .sj-fill.warn { background: var(--gold); }
+        .sj-det { font-size: 0.74rem; color: var(--text-muted); line-height: 1.5; }
+        .sj-det b { color: var(--text-secondary); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
         .style-jeu-card .chip {
-            display: inline-block; font-size: 0.74rem; padding: 2px 9px; border-radius: 100px; margin-bottom: 3px;
+            display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 2px 9px; border-radius: 100px;
             background: rgba(34, 197, 94, 0.12); color: var(--text-secondary); border: 1px solid var(--green-dark);
         }
         .style-jeu-card .chip.neg { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border-color: #7f1d1d; }
         .style-jeu-card .chip.warn { background: rgba(251, 191, 36, 0.12); color: #fde68a; border-color: #78350f; }
-        .style-jeu-card .style-det { display: block; font-size: 0.74rem; color: var(--text-muted); }
-        .style-jeu-card .style-note { padding: 10px 14px; font-size: 0.74rem; color: var(--text-muted); border-top: 1px solid var(--border); line-height: 1.5; }
+        .style-jeu-card .style-note { padding: 10px 18px; font-size: 0.74rem; color: var(--text-muted); border-top: 1px solid var(--border); line-height: 1.5; }
+        @media (max-width: 640px) {
+            .sj-grid { grid-template-columns: 1fr; }
+            .sj-team.home { border-right: 0; border-bottom: 1px solid var(--border); }
+            .sj-sum { min-height: 0; }
+        }
         .comparison-grid {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px;
         }
@@ -448,7 +466,7 @@
     </footer>
 
     <script src="model.js?v=2026-11-28a"></script>
-    <script src="style-jeu.js?v=2026-12-01"></script>
+    <script src="style-jeu.js?v=2026-12-01b"></script>
     <script>
 
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
@@ -922,7 +940,6 @@
 
             return `
                 ${alertsHTML ? `<div class="player-alert-block">${alertsHTML}</div>` : ''}
-                <div id="style-jeu-box"></div>
                 <div class="comparison-grid">
                     ${card('Possession & Jeu', possStats)}
                     ${card('Defense & Discipline', defStats)}
@@ -931,7 +948,8 @@
                 <div class="comparison-grid two-col">
                     ${card('Profil & Classement', generalStats)}
                     ${playersCard('Joueurs cles', home, away)}
-                </div>`;
+                </div>
+                <div id="style-jeu-box"></div>`;
         }
 
         // --- MODELE v3 (model.js, prod) : transmis à l'IA avec la demande d'analyse ---

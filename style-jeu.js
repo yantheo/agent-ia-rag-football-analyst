@@ -77,27 +77,33 @@
     + 'car avoir le ballon ou tirer beaucoup dépend d\'abord de la force de l\'équipe. « Nettement » = parmi les écarts les plus marqués du championnat (plus d\'un écart-type). '
     + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Pressing, jeu direct, centres ou bloc bas ne sont pas mesurables avec ces données.';
 
-  // Carte côte à côte pour un match (index.html, confrontation.html). teamLink(id, nom) fourni par la page.
+  // Carte pour un match (index.html, confrontation.html) : deux panneaux de même largeur,
+  // une jauge par axe (écart à l'attendu pour son niveau, en écarts-types, borné à ±2).
+  // teamLink(id, nom) fourni par la page.
   function carteMatch(home, away, profH, profA, teamLink) {
     const lien = t => teamLink ? teamLink(t.team_id, t.equipe) : esc(t.equipe);
-    const cell = (prof, i) => {
-      const a = prof && prof.axes[i];
-      if (!a || a.z == null) return '<span class="style-det">—</span>';
+    const axe = a => {
+      if (!a || a.z == null) return `<div class="sj-axe"><div class="sj-axe-top"><span>${a ? a.ax.titre : ''}</span><span class="sj-det">—</span></div></div>`;
       const [mot, cls] = verdict(a.z);
-      return `<span class="chip ${cls}">${mot}</span><span class="style-det">${a.details.map(d => `${d.label} ${d.val} (attendu ${d.att})`).join(' · ')}</span>`;
+      const z = Math.max(-2, Math.min(2, a.z)), w = Math.abs(z) * 25;
+      const fill = `left:${z >= 0 ? 50 : 50 - w}%;width:${w}%`;
+      return `<div class="sj-axe">
+        <div class="sj-axe-top"><span>${a.ax.titre}</span><span class="chip ${cls}">${mot}</span></div>
+        <div class="sj-gauge" title="moins que l'attendu ← → plus que l'attendu"><span class="sj-fill ${cls}" style="${fill}"></span></div>
+        <div class="sj-det">${a.details.map(d => `${d.label} <b>${d.val}</b> · attendu ${d.att}`).join('<br>')}</div>
+      </div>`;
     };
+    const panneau = (t, prof, cote) => `<div class="sj-team ${cote}">
+        <div class="sj-name">${lien(t)}</div>
+        <div class="sj-sum">${resume(t.equipe, prof)}</div>
+        ${prof ? prof.axes.map(axe).join('') : ''}
+      </div>`;
     const estime = [[home, profH], [away, profA]].filter(([, p]) => p && p.eloEstime).map(([t]) => esc(t.equipe));
     const interLigues = home.championnat !== away.championnat;
     return `<div class="comparison-card style-jeu-card">
       <div class="card-title">Style de jeu</div>
-      <table class="comparison-table">
-        <thead><tr><th class="home">${lien(home)}</th><th class="stat"></th><th class="away">${lien(away)}</th></tr></thead>
-        <tbody>
-          <tr><td class="home-val style-txt">${resume(home.equipe, profH)}</td><td class="stat-name">En bref</td><td class="away-val style-txt">${resume(away.equipe, profA)}</td></tr>
-          ${AXES.map((ax, i) => `<tr><td class="home-val style-txt">${cell(profH, i)}</td><td class="stat-name">${ax.titre}</td><td class="away-val style-txt">${cell(profA, i)}</td></tr>`).join('')}
-        </tbody>
-      </table>
-      <div class="style-note">${NOTE}${estime.length ? ` Sans Elo ClubElo (niveau estimé d'après les points par match) : ${estime.join(', ')}.` : ''}${interLigues ? ' Championnats différents : chaque équipe est comparée à son propre championnat.' : ''}</div>
+      <div class="sj-grid">${panneau(home, profH, 'home')}${panneau(away, profA, 'away')}</div>
+      <div class="style-note">Jauge : centre = ce qu'on attend d'une équipe de ce niveau ; à droite, plus ; à gauche, moins. ${NOTE}${estime.length ? ` Sans Elo ClubElo (niveau estimé d'après les points par match) : ${estime.join(', ')}.` : ''}${interLigues ? ' Championnats différents : chaque équipe est comparée à son propre championnat.' : ''}</div>
     </div>`;
   }
 

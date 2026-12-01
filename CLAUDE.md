@@ -56,7 +56,7 @@ Pages actuelles :
 
 **`style-jeu.js?v=<date>`** (objet global `StyleJeu`, extrait d'`equipe.html` le 2026-12-01) : calcul du bloc « Style
 de jeu », charge par `equipe.html`, `index.html` (vue match) et `confrontation.html` — carte cote a cote
-(`StyleJeu.chargerCarteMatch`, requete des deux championnats + `elo-clubs.json`, chargee apres la comparaison sans
+(deux panneaux egaux + jauge par axe, sous Profil & Classement / Joueurs cles ; `StyleJeu.chargerCarteMatch`, requete des deux championnats + `elo-clubs.json`, chargee apres la comparaison sans
 la bloquer ; inter-ligues : chaque equipe comparee a son propre championnat). A chaque modification, changer le
 `?v=` dans les 3 pages. Descriptif, jamais utilise par le modele.
 
