@@ -525,6 +525,17 @@ predictions figees). Donc : v1 / v2 / v3 restent intactes dans `model.js`, chaqu
   moins net (ces favoris font 22 % de nuls contre 17,5 %). Effet ~1,5-2 sigma, seuil choisi apres coup, Elo
   maison -> indice. Rien change en prod (decision utilisateur en attente).
 
+- `tools/retro_test_att_def.js` (2026-12-02, question « l'attaque prend-elle le pas sur la defense ? ») : regression
+  de Poisson sur 34 685 matchs 2015-2025 -> dans les buts marques, poids attaque 0,87 / defense adverse 0,68 ; a force
+  egale, equipe « offensive » +0,09 pt/m vs « defensive » (+-0,08, limite). Variante v1 : λ = moy x att^α x defAdv^β
+  (α = β = 1 = v1 exacte, verifie), reglage 2014-2018, mesure 2019-2025 (23 317 matchs) :
+  - **v1** : β 0,8 -> Brier -0,0007 (z -4,3), et -0,0004 (z -3,5) de mieux qu'un simple lissage α = β : l'effet
+    attaque > defense est reel, mais minuscule (v1 -> v2 = ~-0,007) ;
+  - **v3, Elo brut** : gain -0,0008 mais identique au simple lissage (Δ vs (b) z -0,4) ; **v3, echelle ClubElo
+    (0,75, plus proche de la prod)** : -0,0001 (z -2,5), et v2 seule reste meilleure (0,5987 vs 0,5993) ;
+  - zone favori net (>= 60 %) : un peu mieux calibree (70,4 % gagnes pour 68,3 % annonces vs 69,7 / 68,5), rendement
+    -1,5 % vs -2,2 % a la cloture : toujours negatif. => **rien change en prod** ; a retenir si une v4 est batie un jour.
+
 **Constats sur les sources (2026-11-07)** :
 - football-data 2026/27 : 10 championnats, tirs cadres, **xG** (nouveau, source non indiquee : a identifier),
   cotes bwin, **cloture Betfair Exchange** ; **plus de Pinnacle** (present jusqu'en 2025/26 -> mesure contre
