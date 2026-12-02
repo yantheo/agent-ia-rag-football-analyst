@@ -96,7 +96,7 @@
     controle: ['garde le ballon plus que son niveau ne le laisse attendre', 'laisse le ballon plus que son niveau ne le laisse attendre'],
     percussion: ['fait beaucoup d\'efforts individuels (dribbles)', 'dribble peu'],
     volume: ['cadre beaucoup de tirs pour son niveau', 'cadre peu de tirs pour son niveau'],
-    intensite: ['défend avec beaucoup d\'intensité (tacles), même compte tenu de sa possession', 'tacle peu, même compte tenu de sa possession'],
+    intensite: ['tacle beaucoup pour sa possession', 'tacle peu pour sa possession'],
     duels: ['gagne beaucoup de duels', 'gagne peu de duels'],
     centres: ['centre avec précision', 'centre de façon imprécise'],
   };
@@ -104,7 +104,7 @@
     if (!prof) return 'Pas assez de données pour ce championnat.';
     const marques = prof.axes.filter(a => a.z != null && Math.abs(a.z) >= 1).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
     return marques.length
-      ? `${esc(nom)} ${marques.map(a => PHRASES[a.ax.key][a.z > 0 ? 0 : 1]).join(', ').replace(/, ([^,]*)$/, ' et $1')}.`
+      ? `${esc(nom)} ${(l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0])(marques.map(a => PHRASES[a.ax.key][a.z > 0 ? 0 : 1]))}.`
       : `Pas de trait marqué : sur tous les axes, ${esc(nom)} joue comme on l'attend d'une équipe de son niveau dans ce championnat.`;
   }
   const NOTE = 'Chaque axe est comparé à ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans son championnat — et, pour les tacles et les duels, avec cette possession (avoir le ballon fait tacler moins) — '

@@ -60,7 +60,12 @@ de jeu », charge par `equipe.html`, `index.html` (vue match) et `confrontation.
 la bloquer ; inter-ligues : chaque equipe comparee a son propre championnat). Axes depuis le 2026-12-01 (soir) : controle,
 percussion, volume de tirs + intensite defensive (tacles), duels gagnes, precision des centres (colonnes scrapees
 a partir du 2026-12-02) ; tacles et duels compares au niveau ET a la possession (`avecPossession`, regression
-`fitN`) ; un axe sans donnees dans le championnat (< 8 equipes) est masque. A chaque modification, changer le
+`fitN`) ; un axe sans donnees dans le championnat (< 8 equipes) est masque. Comparaison (index + confrontation, 2026-12-02) : carte
+« Possession & Jeu » supprimee (doublon du Style de jeu) ; « Profil & Classement » porte V/N/D + % de victoires et
+les bilans domicile / exterieur (`classement_domicile` / `_exterieur`, V/N/D, pts, pts/m), donnees brutes sans
+etiquette : l'ecart domicile / exterieur d'une equipe est encore du hasard a ~6 matchs de chaque cote (mesure du
+02/12 : dispersion observee 0,65 pt/m, hasard seul 0,73). % de tirs cadres : total des tirs absent de footmercato ;
+sur football-data 2025/26, ~11 % de vrais ecarts a 13 matchs -> pas ajoute. A chaque modification, changer le
 `?v=` dans les 3 pages. Descriptif, jamais utilise par le modele.
 
 **`model.js?v=<date>`** est charge par `index.html`, `confrontation.html`, `meilleurs-paris.html` et

@@ -466,7 +466,7 @@
     </footer>
 
     <script src="model.js?v=2026-11-28a"></script>
-    <script src="style-jeu.js?v=2026-12-01c"></script>
+    <script src="style-jeu.js?v=2026-12-02a"></script>
     <script>
 
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
@@ -803,7 +803,13 @@
                     const hVal = home ? home[s.key] : '-';
                     const aVal = away ? away[s.key] : '-';
                     let hClass = '', aClass = '';
-                    if (hVal !== '-' && aVal !== '-' && hVal !== null && aVal !== null && !s.noCompare) {
+                    if (s.cmp) {
+                        const hc = home ? s.cmp(home) : null, ac = away ? s.cmp(away) : null;
+                        if (hc != null && ac != null) {
+                            hClass = hc > ac ? 'val-better' : hc < ac ? 'val-worse' : '';
+                            aClass = ac > hc ? 'val-better' : ac < hc ? 'val-worse' : '';
+                        }
+                    } else if (hVal !== '-' && aVal !== '-' && hVal !== null && aVal !== null && !s.noCompare) {
                         if (s.lower) {
                             hClass = hVal < aVal ? 'val-better' : hVal > aVal ? 'val-worse' : '';
                             aClass = aVal < hVal ? 'val-better' : aVal > hVal ? 'val-worse' : '';
@@ -838,14 +844,34 @@
                 { label: 'Forme', key: 'forme_championnat', noCompare: true },
                 { label: 'Position', key: 'position', lower: true },
                 { label: 'Points', key: 'points' },
-                { label: 'V / N / D', key: '_vnd', noCompare: true },
+                { label: 'V / N / D', key: '_vnd', cmp: t => t.matchs_joues ? t.victoires / t.matchs_joues : null },
+                { label: 'À domicile', key: '_dom', html: true, cmp: t => splitPpm(t, 'classement_domicile') },
+                { label: 'À l\'extérieur', key: '_ext', html: true, cmp: t => splitPpm(t, 'classement_exterieur') },
                 { label: 'Forme champ.', key: '_forme_champ', noCompare: true, html: true },
                 { label: 'Forme globale', key: '_forme_global', noCompare: true, html: true },
                 { label: 'Scores recents', key: '_scores', noCompare: true, html: true },
             ];
-            // Inject V/N/D composite
-            if (home) home._vnd = `${home.victoires}/${home.nuls}/${home.defaites}`;
-            if (away) away._vnd = `${away.victoires}/${away.nuls}/${away.defaites}`;
+            // V/N/D + % de victoires (remplace l'ancienne ligne « Taux victoire % »)
+            const vnd = t => `${t.victoires}/${t.nuls}/${t.defaites}` + (t.matchs_joues ? ` · ${Math.round(100 * t.victoires / t.matchs_joues)} %` : '');
+            if (home) home._vnd = vnd(home);
+            if (away) away._vnd = vnd(away);
+            // Bilans domicile / extérieur (classements footmercato, colonnes jsonb {j, v, n, d, pts...}).
+            // Données brutes, sans étiquette : sur ~6 matchs de chaque côté, l'écart domicile / extérieur
+            // d'une équipe est encore du hasard (mesuré le 2026-12-02).
+            function splitObj(t, col) {
+                let o = t[col];
+                if (typeof o === 'string') { try { o = JSON.parse(o); } catch { o = null; } }
+                return o && o.j ? o : null;
+            }
+            function splitPpm(t, col) { const o = splitObj(t, col); return o ? o.pts / o.j : null; }
+            function splitHTML(t, col, repli) {
+                const o = splitObj(t, col);
+                if (!o) return t[repli] != null ? `${t[repli]} pts` : '-';
+                return `${o.v}/${o.n}/${o.d} · ${o.pts} pts <span style="color:var(--text-muted);font-size:0.72rem">(${(o.pts / o.j).toFixed(1).replace('.', ',')}/m)</span>`;
+            }
+            [home, away].forEach(t => { if (!t) return;
+                t._dom = splitHTML(t, 'classement_domicile', 'points_domicile');
+                t._ext = splitHTML(t, 'classement_exterieur', 'points_exterieur'); });
 
             function formatForme(arr) {
                 if (!arr || !Array.isArray(arr)) return '-';
@@ -893,16 +919,6 @@
             if (home) home._finition = hFinish;
             if (away) away._finition = aFinish;
 
-            // Row 2: 2 cards
-            const possStats = [
-                { label: 'Possession %', key: 'possession_en_pourcentage' },
-                { label: 'Precision passes %', key: 'precision_passes_en_pourcentage' },
-                { label: 'Dribbles reussis', key: 'dribbles_reussis' },
-                { label: 'Taux victoire %', key: 'taux_victoire' },
-                { label: 'Points domicile', key: 'points_domicile' },
-                { label: 'Points exterieur', key: 'points_exterieur' },
-            ];
-
             function parsePlayers(raw) {
                 if (!raw) return [];
                 try { return typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return []; }
@@ -940,8 +956,7 @@
 
             return `
                 ${alertsHTML ? `<div class="player-alert-block">${alertsHTML}</div>` : ''}
-                <div class="comparison-grid">
-                    ${card('Possession & Jeu', possStats)}
+                <div class="comparison-grid two-col">
                     ${card('Defense & Discipline', defStats)}
                     ${card('Attaque & Finition', offStats)}
                 </div>
