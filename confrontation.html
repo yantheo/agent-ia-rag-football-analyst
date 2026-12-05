@@ -82,6 +82,8 @@
             -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
         .page-title p { color: var(--text-muted); font-size: 0.95rem; }
+        .back-cal { display: inline-block; margin-bottom: 10px; color: var(--green-primary); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+        .back-cal:hover { text-decoration: underline; }
         .page-title .date {
             display: inline-block; margin-top: 12px; padding: 6px 16px;
             background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px;
@@ -392,7 +394,7 @@
                     <a href="meilleures-equipes.html">Meilleures Équipes</a>
                     <a href="pires-equipes.html">Pires Équipes</a>
                     <a href="buteurs-passeurs.html">Buteurs &amp; Passeurs</a>
-                    <a href="meilleurs-paris.html">Meilleurs Paris</a>
+                    <a href="meilleurs-paris.html" id="nav-best">Meilleurs Paris</a>
                     <a href="bankroll.html">Bankroll</a>
                 </nav>
             </div>
@@ -402,12 +404,13 @@
     <main>
         <div class="container">
             <div class="page-title">
-                <h2>Confrontation</h2>
-                <p>Comparez deux équipes au choix, même sans match au calendrier, puis lancez l'analyse IA</p>
+                <a href="index.html" id="back-cal" class="back-cal" style="display:none">&#8592; Retour au calendrier</a>
+                <h2 id="page-h2">Confrontation</h2>
+                <p id="page-sub">Comparez deux équipes au choix, même sans match au calendrier, puis lancez l'analyse IA</p>
                 <p id="test-banner" style="display:none;color:var(--gold);margin-top:6px">Mode test : analyse envoyée au workflow n8n de test (prompt « IA modèle »)</p>
             </div>
 
-            <div class="picker-bar">
+            <div class="picker-bar" id="picker-bar">
                 <div class="picker-side home">
                     <label for="sel-home">Équipe A &mdash; reçoit</label>
                     <select id="sel-home"><option value="">Chargement…</option></select>
@@ -442,7 +445,7 @@
     </footer>
 
 <script src="model.js?v=2026-11-28a"></script>
-<script src="style-jeu.js?v=2026-12-05c"></script>
+<script src="style-jeu.js?v=2026-12-05e"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
   function teamLink(teamId, name) {
@@ -759,7 +762,10 @@
         let allTeams = [];        // [{team_id, equipe, championnat, position, ...}]
         let byId = {};
         let modelCtxPromise = null;
-        let current = null;       // { home, away } lignes classements_foot complètes
+        let current = null;
+        // Match du calendrier (2026-12-05 : page unique « un match ») : ?match=<match_id> en plus de dom / ext.
+        // Donne l'heure, les chaînes, le vrai championnat et le match_id envoyé à l'IA. Annulé si l'affiche change.
+        let matchCtx = null;       // { home, away } lignes classements_foot complètes
 
         async function fetchJson(path) {
             const res = await fetch(path, { cache: 'no-cache' });
@@ -792,13 +798,19 @@
 
         function readParams() {
             const q = new URLSearchParams(location.search);
-            return { dom: q.get('dom') || '', ext: q.get('ext') || '' };
+            return { dom: q.get('dom') || '', ext: q.get('ext') || '', match: q.get('match') || '' };
         }
         function writeParams(dom, ext) {
             const q = new URLSearchParams();
             if (N8N_TEST) q.set('n8n', 'test');
             if (dom) q.set('dom', dom);
             if (ext) q.set('ext', ext);
+            if (matchCtx && (matchCtx.team_id_domicile !== dom || matchCtx.team_id_exterieur !== ext)) { matchCtx = null; majModeMatch(); }
+            if (matchCtx) {
+                q.set('match', matchCtx.match_id);
+                if (SOURCE !== 'calendrier') q.set('src', SOURCE);
+                if (SOURCE === 'equipe' && QS.get('team')) q.set('team', QS.get('team'));
+            }
             const s = q.toString();
             history.replaceState(null, '', s ? `?${s}` : location.pathname);
         }
@@ -838,8 +850,12 @@
 
         function headerHTML(home, away) {
             const same = home.championnat === away.championnat;
+            const m = matchCtx;
+            const titre = m ? `${FLAG_MAP[m.country] || ''} ${m.championnat}`.trim() : (same ? home.championnat : 'Hors championnat');
+            const meta = m ? `<span>&#128337; ${esc(m.heure || '--:--')}</span><span>&#128250; ${esc((m.chaines || []).join(', ') || 'N/A')}</span>`
+                           : `<span>&#127968; ${esc(home.equipe)} reçoit</span>`;
             return `<div class="match-header-detail">
-                <div class="league-name">${esc(same ? home.championnat : 'Hors championnat')}</div>
+                <div class="league-name">${esc(titre)}</div>
                 <div class="teams-display">
                     <div class="team-big"><div class="name">${teamLink(home.team_id, home.equipe)}</div>
                         <div class="id">${esc(same ? '' : home.championnat + ' · ')}${home.position ? esc(home.position) + 'e' : ''}</div></div>
@@ -847,7 +863,7 @@
                     <div class="team-big"><div class="name">${teamLink(away.team_id, away.equipe)}</div>
                         <div class="id">${esc(same ? '' : away.championnat + ' · ')}${away.position ? esc(away.position) + 'e' : ''}</div></div>
                 </div>
-                <div class="match-meta"><span>&#127968; ${esc(home.equipe)} reçoit</span></div>
+                <div class="match-meta">${meta}</div>
             </div>`;
         }
 
@@ -932,16 +948,15 @@
             resultEl.classList.add('visible');
             resultEl.innerHTML = '<div class="loading-matches"><span class="spinner">&#9917;</span><p>Analyse en cours par l\'Agent IA...</p></div>';
 
-            // Même contrat que le calendrier : le workflow n'utilise que les
-            // noms, les team_id et le championnat. Pas de match_id (affiche libre).
+            // Match du calendrier : match_id, championnat et date du calendrier. Affiche libre : pas de match_id.
             const payload = {
-                match_id: null,
+                match_id: matchCtx ? matchCtx.match_id : null,
                 equipe_domicile: home.equipe,
                 equipe_exterieur: away.equipe,
                 team_id_domicile: home.team_id,
                 team_id_exterieur: away.team_id,
-                championnat: championnatLabel(home, away),
-                date_match: todayISO(),
+                championnat: matchCtx ? matchCtx.championnat : championnatLabel(home, away),
+                date_match: matchCtx ? matchCtx.date_match : todayISO(),
                 // Prédiction du modèle (v3) : l'IA la commente au lieu de choisir un favori.
                 modele: Modele.payloadModele(current.probs, home.equipe, away.equipe),
             };
@@ -965,6 +980,38 @@
             }
         }
 
+        // Match précis (&match=, depuis le Calendrier ou Meilleurs Paris, `&src=paris`) : titre « Match du jour »,
+        // équipes NON modifiables (choix masqué), menu et lien retour vers la page d'origine. Confrontation par le menu
+        // (sans &match) = comparaison libre, réservée aux affiches hors scraping (coupes nationales / européennes).
+        const QS = new URLSearchParams(location.search);
+        const SOURCE = ['paris', 'equipe'].includes(QS.get('src')) ? QS.get('src') : 'calendrier';
+        const ORIGINE = {
+            paris: { href: () => 'meilleurs-paris.html', texte: 'Retour aux meilleurs paris', nav: 'nav-best', page: 'meilleurs-paris.html' },
+            equipe: { href: () => 'equipe.html?team=' + encodeURIComponent(QS.get('team') || (matchCtx && matchCtx.team_id_domicile) || ''),
+                      texte: 'Retour à la fiche de l\'équipe', nav: 'nav-team', page: 'equipe.html' },
+            calendrier: { href: () => 'index.html', texte: 'Retour au calendrier', nav: 'nav-calendar', page: 'index.html' },
+        };
+        function majModeMatch() {
+            const m = matchCtx, o = ORIGINE[SOURCE];
+            document.getElementById('page-h2').textContent = m ? 'Match du jour' : 'Confrontation';
+            document.getElementById('page-sub').textContent = m
+                ? 'Probabilités, comparaison et style de jeu du match, puis analyse IA.'
+                : 'Comparez deux équipes au choix (coupes nationales ou européennes, affiches hors calendrier), puis lancez l\'analyse IA';
+            document.getElementById('picker-bar').style.display = m ? 'none' : '';
+            const back = document.getElementById('back-cal');
+            back.style.display = m ? '' : 'none';
+            back.href = o.href();
+            back.innerHTML = '&#8592; ' + o.texte;
+            // Retour par l'historique quand on vient bien de cette page (garde le championnat / les analyses affichées)
+            back.onclick = () => {
+                const r = document.referrer;
+                if (r && (r.includes(o.page) || (SOURCE === 'calendrier' && /\/(#.*)?$/.test(r)))) { history.back(); return false; }
+            };
+            document.getElementById('nav-versus').classList.toggle('active', !m);
+            for (const k of Object.keys(ORIGINE)) document.getElementById(ORIGINE[k].nav).classList.toggle('active', !!m && k === SOURCE);
+            document.title = m ? `${m.equipe_domicile} – ${m.equipe_exterieur} | Football Analyste` : 'Confrontation | Football Analyste';
+        }
+
         async function main() {
             if (N8N_TEST) document.getElementById('test-banner').style.display = '';
             pruneCache();
@@ -976,7 +1023,16 @@
                 document.getElementById('versus-content').innerHTML = `<div class="empty-state"><p>Erreur de chargement : ${esc(err.message)}</p></div>`;
                 return;
             }
-            const { dom, ext } = readParams();
+            let { dom, ext, match } = readParams();
+            if (match) {
+                try {
+                    const [m] = await supabaseGet('calendrier', `match_id=eq.${encodeURIComponent(match)}&select=*`);
+                    if (m && (!dom || dom === m.team_id_domicile) && (!ext || ext === m.team_id_exterieur)) {
+                        matchCtx = m; dom = m.team_id_domicile; ext = m.team_id_exterieur;
+                    }
+                } catch (err) { console.warn('Match du calendrier introuvable', err); }
+            }
+            majModeMatch();
             fillSelect(selH, byId[dom] ? dom : '');
             fillSelect(selA, byId[ext] ? ext : '');
             selH.onchange = render;

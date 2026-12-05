@@ -5,8 +5,8 @@
 // dans ce championnat (régression sur l'Elo ClubElo, pondération égale). Équipe sans
 // Elo : niveau estimé d'après ses points par match (même régression inversée).
 // Possession et précision des passes = un seul axe « contrôle » (corrélation 0,84).
-// Chargé par equipe.html, index.html et confrontation.html (style-jeu.js?v=<date> :
-// changer le ?v= dans les 3 pages à chaque modification).
+// Chargé par equipe.html et confrontation.html (style-jeu.js?v=<date> : changer le ?v= dans les 2 pages à
+// chaque modification). index.html ne l'affiche plus depuis le 2026-12-05 (un match s'ouvre dans confrontation.html).
 (function (root) {
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const AXES = [
@@ -24,7 +24,9 @@
       { label: 'tacles réussis par match', get: x => x.tacles_reussis, fmt: v => v.toFixed(1).replace('.', ',') }] },
     { key: 'duels', titre: 'Duels gagnés', avecPossession: true, parts: [
       { label: 'duels gagnés par match', get: x => x.duels_gagnes, fmt: v => v.toFixed(1).replace('.', ',') }] },
-    { key: 'centres', titre: 'Précision des centres', parts: [
+    // Exécution, pas style (débrief du 2026-12-05) : la part de centres réussis dit si l'équipe centre BIEN, pas si elle
+    // joue en largeur (il faudrait le NOMBRE de centres, absent de footmercato). Gardé, en dernier, après les axes de style.
+    { key: 'centres', titre: 'Qualité des centres', parts: [
       { label: 'centres réussis', get: x => x.precision_centres_en_pourcentage, fmt: v => Math.round(v) + ' %' }] },
   ];
   // Colonnes de classements_foot nécessaires (requête légère pour index / confrontation)
@@ -109,7 +111,8 @@
   }
   const NOTE = 'Chaque axe est comparé à ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans son championnat — et, pour les tacles et les duels, avec cette possession (avoir le ballon fait tacler moins) — '
     + 'car avoir le ballon ou tirer beaucoup dépend d\'abord de la force de l\'équipe. « Nettement » = parmi les écarts les plus marqués du championnat (plus d\'un écart-type). '
-    + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Pressing, jeu direct ou bloc bas ne sont pas mesurables avec ces données.';
+    + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Pressing, jeu direct ou bloc bas ne sont pas mesurables avec ces données. '
+    + 'La qualité des centres (part de centres réussis) décrit l\'exécution, pas une façon de jouer : le nombre de centres, qui dirait si l\'équipe joue en largeur, n\'est pas disponible.';
 
   // ---- Polygone (2026-12-05, idée « hexagone PES ») ------------------------------------------
   // Six axes où PLUS GRAND = MIEUX, en NOTE façon PES (2026-12-05, remplace le rang 0-100 : « 0 » était mal lu) :
@@ -130,6 +133,15 @@
     return Array.isArray(f) && f.length ? f.reduce((s, r) => s + (r === 'V' ? 3 : r === 'N' ? 1 : 0), 0) : null;
   }
   const un = v => v.toFixed(1).replace('.', ',');
+  // Fiabilité = part des écarts entre équipes qui n'est pas du hasard, à ~13 matchs (tools/mesure_fiabilite_style.js,
+  // branche donnees-reelles, 2026-12-05 : moitiés de saison sur football-data, 120 championnats-saisons). Technique,
+  // Physique, Dribble : NON mesurées (football-data n'a ni possession, ni passes, ni duels, ni dribbles ; le calcul de
+  // Poisson ne donne qu'un maximum). Affichée dans l'infobulle de chaque point ; mesure attendue grâce aux instantanés
+  // hebdomadaires (donnees/classements/).
+  const FIABILITE = {
+    attaque: 'buts marqués 57 %, tirs cadrés 65 % (mesurée)', defense: '38 % (mesurée)', forme: '~30 % (mesurée)',
+    technique: 'non mesurée', physique: 'non mesurée', dribble: 'non mesurée',
+  };
   const POLY_AXES = [
     { key: 'attaque', titre: 'Attaque', ligue: 3.6, parts: [parMatch('buts_pour'), x => x.tirs_cadres],
       det: x => `${un(x.buts_pour / x.matchs_joues)} buts et ${un(+x.tirs_cadres)} tirs cadrés par match` },
@@ -157,6 +169,12 @@
   }
   const ELO_REF = 1672, NOTE_MIN = 40, NOTE_MAX = 99;
   // moyLigues : elo-clubs.json -> moyennes_championnats (absent : pas de correction de niveau, signalé par sansNiveau)
+  // PONDÉRATION PAR LA FIABILITÉ — reportée (2026-12-05) tant que les six fiabilités ne sont pas mesurées (pondérer
+  // trois axes sur six grossirait les trois autres sans raison). Quand elles le seront : note = 70 + 12 × z × √fiabilité,
+  // et PAS × fiabilité. × fiabilité est la meilleure estimation du vrai trait de CHAQUE équipe (moyenne a posteriori
+  // d'un modèle normal-normal), mais elle resserre la dispersion affichée sous la vraie : toutes les équipes
+  // paraîtraient moyennes. √fiabilité garde la bonne dispersion entre équipes, et c'est elle qui compte pour comparer
+  // des équipes. Ne pas « corriger » en × fiabilité.
   function polygone(teamId, league, moyLigues) {
     const t = league.find(x => x.team_id === teamId);
     if (!t) return null;
@@ -179,7 +197,7 @@
       const val = zs.some(x => x == null) ? null
         : Math.max(NOTE_MIN, Math.min(NOTE_MAX, Math.round(70 + 12 * zs.reduce((a, b) => a + b, 0) / zs.length + niveau)));
       let det = null; try { det = val == null ? null : ax.det(t, attendu); } catch { det = null; }
-      return { key: ax.key, titre: ax.titre, val, det, sansNiveau: !!ax.ligue && !eloLigue };
+      return { key: ax.key, titre: ax.titre, val, det, fiabilite: FIABILITE[ax.key], sansNiveau: !!ax.ligue && !eloLigue };
     });
   }
   // series : [{ scores: polygone(...), cls: 'home' | 'away' | 'seul', nom }]
@@ -197,7 +215,7 @@
       const pts = s.scores.map((a, i) => pt(i, rayon(a.val ?? NOTE_MIN)).map(v => v.toFixed(1)).join(',')).join(' ');
       svg += `<polygon points="${pts}" style="fill:${COUL[s.cls]};fill-opacity:0.18;stroke:${COUL[s.cls]};stroke-width:2;stroke-linejoin:round"/>`;
       s.scores.forEach((a, i) => { if (a.val == null) return; const [x, y] = pt(i, rayon(a.val));
-        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" style="fill:${COUL[s.cls]}"><title>${esc(s.nom)} — ${a.titre} : ${a.val}${a.det ? ' (' + esc(a.det) + ')' : ''}</title></circle>`; });
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" style="fill:${COUL[s.cls]}"><title>${esc(s.nom)} — ${a.titre} : ${a.val}${a.det ? ' (' + esc(a.det) + ')' : ''}${a.fiabilite ? ' — fiabilité : ' + esc(a.fiabilite) : ''}</title></circle>`; });
     }
     POLY_AXES.forEach((ax, i) => {
       const [x, y] = pt(i, R + 26), anchor = Math.abs(x - cx) < 5 ? 'middle' : x > cx ? 'start' : 'end';
@@ -210,7 +228,7 @@
   }
   const NOTE_POLY = 'Polygone : note de 40 à 99 façon PES (plus grand = mieux). 70 = équipe moyenne de son championnat (pointillés), +12 par écart-type. '
     + 'Attaque, Défense et Forme tiennent compte du niveau du championnat (Elo moyen) : un 75 de Premier League vaut plus qu\'un 75 de Ligue 2 ; Technique, Physique et Dribble restent relatifs au championnat. '
-    + 'Attaque = buts et tirs cadrés par match, Défense = buts encaissés, Technique = possession et passes, Physique = duels gagnés compte tenu de la possession (avoir le ballon en fait disputer moins), Dribble = dribbles réussis, Forme = points sur les 5 derniers matchs. Survoler un point pour le détail.';
+    + 'Attaque = buts et tirs cadrés par match, Défense = buts encaissés, Technique = possession et passes, Physique = duels gagnés compte tenu de la possession (avoir le ballon en fait disputer moins), Dribble = dribbles réussis, Forme = points sur les 5 derniers matchs. Survoler un point pour le détail et la fiabilité de l\'axe (part des écarts entre équipes qui n\'est pas du hasard : Forme ~30 %, Défense 38 % ; Technique, Physique et Dribble pas encore mesurées).';
 
   // Carte pour un match (index.html, confrontation.html) : deux panneaux de même largeur,
   // un polygone superposé (rang dans le championnat) puis, par équipe, le résumé et l'étiquette de chaque axe.

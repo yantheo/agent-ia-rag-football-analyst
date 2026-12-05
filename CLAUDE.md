@@ -11,15 +11,11 @@ secrets ni de details d'infra privee (hostnames serveur, noms de conteneurs, ide
 donnees personnelles (ex: historique de paris reel — voir `.gitignore`).
 
 Pages actuelles :
-- **`index.html`** — Calendrier du jour, comparaison stats, bouton "Analyser" un match. Vue match : bloc
-  « Probabilités du modèle » (`Modele.v3`, meme rendu que `confrontation.html`, `renderModelBox`). Comparaison
-  (`buildComparisonHTML`, copie identique dans `confrontation.html`) : Defense & Discipline (dont tacles / match,
-  sans couleur), Attaque & Finition, Profil & Classement (V/N/D + % de victoires, bilans domicile / exterieur
-  bruts : l'ecart dom / ext d'une equipe est encore du hasard a ~6 matchs de chaque cote, mesure du 02/12),
-  Joueurs cles, puis Style de jeu. Carte « Possession & Jeu » retiree le 02/12 (doublon du Style de jeu).
-  Menu lateral des championnats du jour (meme style que `championnats.html`, ajout du 2026-11-07) : « Tous les
-  championnats » par defaut, filtre cote client sur les `.league-group` (pas de nouvelle requete), choix dans le
-  hash (`index.html#Serie%20A`).
+- **`index.html`** — Calendrier du jour. Menu lateral des championnats du jour (meme style que
+  `championnats.html`) : « Tous les championnats » par defaut, filtre cote client sur les `.league-group`, choix
+  dans le hash (`index.html#Serie%20A`). Badges d'alerte buteur / passeur sur les noms. **Cliquer un match ouvre
+  `confrontation.html?dom=&ext=&match=<match_id>`** (`ouvrirMatch`) : depuis le 2026-12-05 il n'y a plus de vue
+  match dans `index.html` (c'etait une copie de Confrontation, retiree avec ~400 lignes de JS et ~100 regles CSS).
 - **`bankroll.html`** — Suivi de paris personnel (import bwin, saisie manuelle), 100% `localStorage`,
   aucune communication avec un backend.
 - **`meilleurs-paris.html`** — Pre-filtre statistique local (gratuit, `Modele.v3`) des matchs du jour, puis
@@ -43,26 +39,34 @@ Pages actuelles :
   exterieur), forme, attaque, defense, jeu, joueurs cles, avec le **rang dans le championnat** sur chaque stat
   chiffree ; bloc « Style de jeu » (voir la section dediee) ; menu deroulant de toutes les equipes. Chaque nom
   d'equipe est un lien vers cette page (`teamLink()` + CSS `a.team-link`, duplique dans championnats, meilleures /
-  pires equipes, buteurs-passeurs et l'en-tete de la comparaison d'index / confrontation).
+  pires equipes, buteurs-passeurs et l'en-tete de la comparaison de confrontation).
 
-- **`confrontation.html?dom=<team_id>&ext=<team_id>`** (menu « Confrontation », apres Équipes, ajout du
-  2026-11-05) — deux equipes au choix (toutes ligues), sans passer par le calendrier : probabilites
-  `Modele.v3` (mention si championnats differents), meme comparaison qu'index (`buildComparisonHTML`
-  copiee), bouton « Analyser » -> meme webhook n8n (`match_id: null`, championnat = « A / B (confrontation
-  hors championnat) » si ligues differentes). Analyses en cache `localStorage` (`confrontation_analyses_v1`,
-  par jour + affiche, bouton « Relancer »). Limite : l'IA ne corrige pas la force des ligues (niveau
-  relatif a chaque championnat) — sur une affiche inter-ligues, le modele est plus fiable que le verdict IA.
+- **`confrontation.html?dom=<team_id>&ext=<team_id>[&match=<match_id>]`** — **page unique « un match »**
+  (2026-12-05). Deux equipes au choix (toutes ligues) ou un match du calendrier (`&match=`, lien depuis le
+  Calendrier et Meilleurs Paris) : en-tete (championnat, heure et chaines si `match`), probabilites `Modele.v3`
+  (`modelHTML`, mention si championnats differents, « Favori en méforme »), alertes buteur / passeur, comparaison
+  (`buildComparisonHTML` : Defense & Discipline dont tacles / match sans couleur, Attaque & Finition, Profil &
+  Classement avec V/N/D + % de victoires et bilans domicile / exterieur bruts — l'ecart dom / ext d'une equipe est
+  encore du hasard a ~6 matchs de chaque cote, Joueurs cles), Style de jeu, bouton « Analyser » -> webhook n8n.
+  Avec `match` : titre « Match du jour », **equipes non modifiables** (choix masque, demande de l'utilisateur),
+  menu et lien retour vers la page d'origine (`ORIGINE` : `&src=paris` = Meilleurs Paris, `&src=equipe&team=<id>` =
+  fiche equipe — lien « Joue aujourd'hui » d'`equipe.html` —, sinon Calendrier ; retour par l'historique si on en
+  vient), payload IA avec `match_id`, vrai championnat et `date_match` du calendrier.
+  **Sans `match` (menu « Confrontation »)** : comparaison libre, reservee aux affiches hors scraping (coupes
+  nationales / europeennes) : `match_id: null`, championnat = « A / B (confrontation hors championnat) » si ligues
+  differentes. Analyses en cache
+  `localStorage` (`confrontation_analyses_v1`, par jour + affiche, bouton « Relancer »). Limite : l'IA ne corrige
+  pas la force des ligues — sur une affiche inter-ligues, le modele est plus fiable que le verdict IA.
 
 - **`comparaison.html`** (hors menu, non liee) — outil de suivi des modeles : v1 / v2 / v3 / v2-tirs, cotes
   et marche demarge, scores, bilan Brier / log-loss sur les predictions figees, « Mon prono » (voir la
   section des modeles).
 
-**`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : bloc « Style de jeu », charge par `equipe.html`,
-`index.html` et `confrontation.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=`
-dans ces 3 pages.
+**`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : bloc « Style de jeu », charge par `equipe.html` et
+`confrontation.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=` dans ces 2 pages.
 
-**`model.js?v=<date>`** est charge par `index.html`, `confrontation.html`, `meilleurs-paris.html` et
-`comparaison.html` : a chaque modification de `model.js`, changer ce `?v=` dans les 4 pages.
+**`model.js?v=<date>`** est charge par `confrontation.html`, `meilleurs-paris.html` et `comparaison.html` : a
+chaque modification de `model.js`, changer ce `?v=` dans les 3 pages.
 
 **Header/navigation dupliques dans chaque page** (pas de build, pas d'include) : ajouter une page ou
 modifier le menu implique de modifier le `<nav class="nav-links">` et le CSS `.header-content` de
@@ -71,8 +75,8 @@ toutes les pages. Le menu est centre sous le logo (`flex-direction: column`).
 Ce n'est **pas** un chat libre. Le calendrier (`index.html`) fonctionne ainsi :
 1. Au chargement, le frontend requete directement Supabase (REST, cle anon en dur dans le JS — c'est
    voulu, c'est une cle publique en lecture seule) pour lister les matchs du jour (table `calendrier`).
-2. L'utilisateur clique un match → affichage d'une comparaison stats (requete directe Supabase sur
-   `classements_foot`, filtree par `team_id`).
+2. L'utilisateur clique un match → `confrontation.html?...&match=` : probabilites, comparaison stats (requete
+   directe Supabase sur `classements_foot`, filtree par `team_id`), style de jeu.
 3. Bouton "Analyser" → POST vers le webhook n8n avec le payload structure (voir plus bas) → affichage
    du rapport HTML genere par l'agent IA.
 
@@ -82,7 +86,7 @@ backend n'a ete introduit.
 ## Stack / Architecture
 
 ```
-index.html (GitHub Pages)
+index.html -> confrontation.html (GitHub Pages)
     |-- GET direct --> Supabase REST (calendrier, classements_foot) [cle anon publique]
     |-- POST --------> Webhook n8n --> Postgres (requete fixe, Supabase) --> Code « Preparer »
                        (lecture-contexte.js) --> AI Agent sans outil (OpenAI gpt-4.1-mini, redaction seule)
@@ -91,7 +95,8 @@ index.html (GitHub Pages)
 
 Fichiers versionnes hors pages : `model.js` (+ `model.tests.js`), `style-jeu.js`, `lecture-contexte.js` (source
 du noeud n8n « Preparer », tests : `node lecture-contexte.js`), `elo-clubs.json` / `elo-mapping.json` (+
-`tools/build_elo_snapshot.py`), `predictions-figees.json`. Locaux, jamais versionnes : `TODO.md` (liste de
+`tools/build_elo_snapshot.py`), `predictions-figees.json`, `donnees/classements/` (instantanes hebdomadaires de
+`classements_foot`, `tools/snapshot_classements.py`). Locaux, jamais versionnes : `TODO.md` (liste de
 travail a jour), `suivi-pronos/` (bilans des soirees, `bilan-figees.js`), `prompts-n8n/` (prompts, workflows,
 banc d'essai, archive — voir la section en fin de fichier), `.env`.
 
@@ -222,7 +227,7 @@ exclure les lignes orphelines d'une saison precedente). Le championnat choisi es
   du maximum. Ici il est affiche a cote de "Pts / att." et les equipes d'un meme championnat ont
   quasiment le meme nombre de matchs, donc les vrais points sont comparables et lisibles.
 
-## Niveau d'equipe (colonne `etat_fiabilite`, affichee « Niveau » dans index.html) — 2026-11-05
+## Niveau d'equipe (colonne `etat_fiabilite`, affichee « Niveau » dans la comparaison) — 2026-11-05
 
 Calcule par le scraper backend (`niveaux_championnat`, voir le CLAUDE.md du repo backend) : palier =
 rang dans le championnat selon les points par match lisses (Tête de championnat / Haut de tableau /
@@ -294,7 +299,7 @@ But : mesurer si l'intuition « dynamique / forme » de l'utilisateur apporte qu
 `node model.tests.js` = tests chiffres (valeurs attendues calculees independamment, tolerance 0,005).
 **Cache** : GitHub Pages sert `model.js` avec `max-age=600`. Les pages le chargent en
 `model.js?v=<date>` : **a chaque modification de `model.js`, changer ce `?v=` dans les 4 pages qui le
-chargent** (`index.html`, `confrontation.html`, `meilleurs-paris.html`, `comparaison.html`), sinon un navigateur garde l'ancien `model.js` avec la nouvelle page (vu le
+chargent** (`confrontation.html`, `meilleurs-paris.html`, `comparaison.html`), sinon un navigateur garde l'ancien `model.js` avec la nouvelle page (vu le
 2026-11-04 : `Cannot read properties of undefined (reading 'combiner')`, tableau vide).
 
 **Formules v2 (figees).** `dE = eloDom + advDomLigue - eloExt` (avantage du terrain +65 Elo, par
@@ -332,7 +337,8 @@ silencieux, tous corriges dans le script :
 - ajouts du 05/12 : repli sur la page du club (`club_page_elo`, nom verifie) si une equipe manque a la page
   d'accueil, controle du pays (suffixe du team_id vs pays ClubElo).
 **Rafraichir chaque semaine** (lundi ou mardi ; ecart moyen 12 pts sur un mois) : `python3
-tools/build_elo_snapshot.py`, `node model.tests.js`, commit de `elo-clubs.json`. Cible (decision du 05/12, voir
+tools/build_elo_snapshot.py`, `node model.tests.js`, **`python3 tools/snapshot_classements.py`**, commit de
+`elo-clubs.json` et du nouvel instantane `donnees/classements/classements-AAAA-MM-JJ.json`. Cible (decision du 05/12, voir
 `TODO.md`) : scraper Elo cote backend + tables Supabase lues par le frontend, au lieu de commits sur GitHub.
 
 **Ecartes volontairement (ne pas reintroduire sans test)** : la forme des 5 derniers matchs comme
@@ -416,7 +422,7 @@ modele : les matchs logges (joues ou non pariés) le sont.
 Principe : **les chiffres et les decisions viennent du code, l'IA ne fait que rediger.** Lecon de deux jours de
 tests : chaque reformulation du prompt corrigeait un cas et en deplacait un autre ; ce qui a marche, c'est de
 sortir les decisions du LLM (comme la forme decodee en SQL).
-- **Frontend** (`index.html`, `meilleurs-paris.html`, `confrontation.html`) : envoie un bloc `modele`
+- **Frontend** (`confrontation.html`, `meilleurs-paris.html`) : envoie un bloc `modele`
   (`Modele.payloadModele`, v3) dont `lignes` = lignes du verdict deja redigees (`lignesVerdict` : pronostic,
   nul, buts, conseil par etiquette, `conseil_probas`, equipe jugee). Libelles (niveau, equipe devant, nul,
   buts) calcules sur le pourcentage AFFICHE.
@@ -593,7 +599,7 @@ Rapports : `donnees/rapports/*.md` (locaux). `donnees/` doit etre reconstruit su
 
 `Modele.alerteMeforme(p, formeDom, formeExt)` : favori net (>= 60 % affiché) avec <= 5 pts sur ses 5 derniers
 matchs de championnat (`forme_recente_championnat`, ajoutee au select du contexte modele). Affiche une note
-dans le bloc « Probabilités du modèle » (index, confrontation) et un badge sur Meilleurs Paris. **Affichage
+dans le bloc « Probabilités du modèle » (confrontation) et un badge sur Meilleurs Paris. **Affichage
 seul** : conseil, `lignesVerdict` et payload n8n inchanges. Origine : Groningen – Willem II (73 %, 2 pts sur
 15, contexte FAVORABLE car la regle de forme de `lecture-contexte.js` ne compare que les deux equipes).
 Retro-test (`tools/retro_test_forme.js`, branche `donnees-reelles`) : ces favoris gagnent ~3-5 pts de moins
@@ -618,8 +624,7 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
 ## Style de jeu (`style-jeu.js`, 2026-11-07 -> 2026-12-05)
 
 Descriptif seulement : **jamais utilise par le modele ni par l'IA**. Une seule source, `style-jeu.js` (objet
-`StyleJeu`), chargee par `equipe.html` (carte de l'equipe seule), `index.html` (vue match) et `confrontation.html`
-(carte des deux equipes, `StyleJeu.chargerCarteMatch` : requete des deux championnats + `elo-clubs.json`, chargee
+`StyleJeu`), chargee par `equipe.html` (carte de l'equipe seule) et `confrontation.html` (carte des deux equipes, `StyleJeu.chargerCarteMatch` : requete des deux championnats + `elo-clubs.json`, chargee
 apres la comparaison sans la bloquer, sous Profil & Classement / Joueurs cles).
 
 **1. Polygone facon PES** (`StyleJeu.polygone(id, ligue, moyennes_championnats)`, `polygoneSVG`). 6 axes ou
@@ -634,12 +639,21 @@ Pieges : le rang 0-100 (premiere version) faisait lire « 0 » comme « nul » ;
 : une equipe qui a le ballon en dispute moins (Leverkusen et Bayern derniers de Bundesliga, PSG 6/100) -> Physique
 = rang de l'ecart a l'attendu pour la possession (lien avec pts/match +0,02 brut -> +0,15). Ecartes : vitesse et
 collectif (pas de donnees), tacles et cartons (plus grand ≠ mieux ; cartons ~9 % de vrais ecarts a 12 matchs).
+**Fiabilite par axe** (part des ecarts entre equipes qui n'est pas du hasard, ~13 matchs ; mesure du 05/12,
+`tools/mesure_fiabilite_style.js` sur la branche) : Attaque = buts 57 % / tirs cadres 65 %, Defense 38 %, Forme ~30 % ;
+**Technique, Physique, Dribble NON mesurees** (pas de donnees par match ; Poisson = maximum seulement). Affichee dans
+l'infobulle de chaque point (`FIABILITE`). **Ponderation `70 + 12 x z x √fiabilite` decidee mais REPORTEE** jusqu'a ce
+que les 6 fiabilites soient mesurees (ponderer 3 axes sur 6 grossirait les autres) ; √ et non x fiabilite (raison
+dans le commentaire de `polygone()`). Mesure attendue par les ecarts entre instantanes hebdomadaires
+(`donnees/classements/`, depuis le 04/12 ; attention : valeurs par match arrondies a 0,1 et possession a l'unite,
+erreur amplifiee par J dans un ecart d'une semaine -> travailler sur des blocs de plusieurs semaines).
 
 **2. Commentaires** (`StyleJeu.profil`, `resume`) : 6 axes compares a l'**attendu pour le niveau** dans le
 championnat (regression sur l'Elo ClubElo ; equipe sans Elo : niveau estime d'apres ses points par match),
 car possession, passes, tirs refletent d'abord la force (possession vs pts/match : 0,54). Axes : controle
 (possession + passes, correlation 0,84 -> un seul axe), percussion (dribbles), volume de tirs cadres, intensite
-defensive (tacles) et duels (attendu = niveau ET possession, `fitN`), precision des centres. Etiquette
+defensive (tacles) et duels (attendu = niveau ET possession, `fitN`), qualite des centres (part de centres reussis :
+execution, pas style — le NOMBRE de centres n'existe pas chez footmercato ; en dernier, mention dans `NOTE`). Etiquette
 « nettement au-dessus / au-dessus / dans la norme / en dessous » (seuils 0,5 et 1 ecart-type) + phrase de resume
 des traits marques. Un axe sans donnees dans le championnat (< 8 equipes) est masque.
 
@@ -682,7 +696,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod (rien n'a e
 - **2026-12-01 / 02** : Style de jeu sur Calendrier et Confrontation (`style-jeu.js`) ; scraper : tacles, duels,
   centres ; comparaison reorganisee ; retro-test attaque / defense (branche, non retenu).
 - **2026-12-05** : polygone facon PES ; snapshot Elo ClubElo du 04/12 (3 bugs de lecture corriges) ; menage de la
-  documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`).
+  documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`) ; **page unique
+  « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree).
 
 ## Historique git
 
