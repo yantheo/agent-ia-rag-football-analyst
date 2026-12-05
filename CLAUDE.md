@@ -526,6 +526,15 @@ predictions figees). Donc : v1 / v2 / v3 restent intactes dans `model.js`, chaqu
   - zone favori net (>= 60 %) : un peu mieux calibree (70,4 % gagnes pour 68,3 % annonces vs 69,7 / 68,5), rendement
     -1,5 % vs -2,2 % a la cloture : toujours negatif. => **rien change en prod** ; a retenir si une v4 est batie un jour.
 
+- `tools/retro_test_horaire.js` (2026-12-05, question « le jour et l'heure du match comptent-ils ? ») : 40 219
+  matchs (jour, 2014-2026) dont 23 317 avec l'heure (colonne Time = heure anglaise, depuis 2019/20, convertie en
+  heure locale). Mesure = ecart observe − annonce (v3 et marche) par creneau. **Aucun effet propre au jour ou a
+  l'heure** : le marche est cale sur tous les creneaux (aucun |z| > 2,1), et les ecarts de la v3 sont les memes
+  partout. Ce qu'on voit par creneau, ce sont deux **biais generaux de la v3** (Elo maison, echelle 0,75) : elle
+  sous-estime les nuls de 1,2 pt (z 5,8 ; marche : +0,1) et les favoris nets gagnent 2,6 pts de plus qu'annonce
+  (z 5,2 ; deja vu le 07/11 : 71 % pour 68,5 %). Indices seulement (n petits, une vingtaine de comparaisons) : PL +
+  Championship avant 15 h, favoris nets 61 % pour 67 % (184 paris, z -1,5) ; 18-20 h, -0,11 but (z -2,6). Rien change.
+
 **Constats sur les sources (2026-11-07)** :
 - football-data 2026/27 : 10 championnats, tirs cadres, **xG** (nouveau, source non indiquee : a identifier),
   cotes bwin, **cloture Betfair Exchange** ; **plus de Pinnacle** (present jusqu'en 2025/26 -> mesure contre
