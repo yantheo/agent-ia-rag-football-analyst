@@ -174,24 +174,6 @@
         .player-alert:hover::after, .player-alert:focus-visible::after {
             opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
         }
-        .player-alert-block {
-            display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px;
-        }
-        .player-alert-chip {
-            display: flex; align-items: center; gap: 8px;
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
-            padding: 10px 14px; font-size: 0.85rem;
-        }
-        .player-alert-chip.eleve { border-color: var(--gold); }
-        .player-alert-chip .icon { font-size: 1.1rem; }
-        .player-alert-chip .txt { color: var(--text-secondary); }
-        .player-alert-chip .txt strong { color: var(--text-primary); }
-        .player-alert-chip .lvl {
-            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700;
-            padding: 2px 8px; border-radius: 100px;
-        }
-        .player-alert-chip.eleve .lvl { background: rgba(251,191,36,0.18); color: var(--gold); }
-        .player-alert-chip.moyen .lvl { background: rgba(34,197,94,0.18); color: var(--green-primary); }
         .match-vs {
             font-size: 0.75rem; color: var(--text-muted); font-weight: 700;
             padding: 4px 10px; background: var(--bg-secondary); border-radius: 6px;
@@ -208,138 +190,13 @@
         .match-arrow { color: var(--green-primary); font-size: 1.2rem; margin-left: 8px; }
 
         /* Match Detail Page */
-        .back-btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 8px 16px; border-radius: 100px; font-size: 0.875rem;
-            color: var(--text-secondary); text-decoration: none;
-            border: 1px solid var(--border); cursor: pointer; background: none;
-            transition: all 0.2s; margin-bottom: 24px;
-        }
-        .back-btn:hover { border-color: var(--green-primary); color: var(--green-primary); }
-
-        .match-header-detail {
-            text-align: center; padding: 32px; margin-bottom: 32px;
-            background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 20px;
-        }
-        .match-header-detail .league-name {
-            font-size: 0.85rem; color: var(--green-primary); text-transform: uppercase;
-            letter-spacing: 0.1em; margin-bottom: 16px;
-        }
-        .match-header-detail .teams-display {
-            display: flex; align-items: center; justify-content: center; gap: 32px;
-            margin-bottom: 16px;
-        }
-        .team-big { text-align: center; }
-        .team-big .name { font-size: 1.5rem; font-weight: 700; }
-        .team-big .id { font-size: 0.75rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
-        .vs-big {
-            font-size: 1.2rem; font-weight: 700; color: var(--text-muted);
-            padding: 12px 20px; background: var(--bg-card); border-radius: 12px;
-        }
-        .match-meta { display: flex; justify-content: center; gap: 24px; color: var(--text-muted); font-size: 0.9rem; }
-        .match-meta span { display: flex; align-items: center; gap: 6px; }
 
         /* Comparison Grid */
         /* Style de jeu (style-jeu.js) */
-        .style-jeu-card { margin-top: 20px; }
-        .sj-poly { display: flex; flex-direction: column; align-items: center; padding: 10px 16px 4px; border-bottom: 1px solid var(--border); }
-        .sj-poly-svg { width: 100%; max-width: 460px; height: auto; display: block; }
-        .sj-poly-leg { display: flex; gap: 18px; font-size: 0.8rem; font-weight: 600; margin: 2px 0 8px; }
-        .sj-poly-leg .home { color: var(--green-primary); } .sj-poly-leg .away { color: var(--red); }
-        .sj-grid { display: grid; grid-template-columns: 1fr 1fr; }
-        .sj-team { padding: 14px 18px 16px; min-width: 0; }
-        .sj-team.home { border-right: 1px solid var(--border); }
-        .sj-name { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
-        .sj-team.home .sj-name, .sj-team.home .sj-name a { color: var(--green-primary); }
-        .sj-team.away .sj-name, .sj-team.away .sj-name a { color: var(--red); }
-        .sj-sum { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.45; min-height: 2.9em; margin-bottom: 6px; }
-        .sj-axe { padding: 10px 0; border-top: 1px solid var(--border); }
-        .sj-axe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
-        .sj-det { font-size: 0.74rem; color: var(--text-muted); line-height: 1.5; }
-        .sj-det b { color: var(--text-secondary); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
-        .style-jeu-card .chip {
-            display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 2px 9px; border-radius: 100px;
-            background: rgba(34, 197, 94, 0.12); color: var(--text-secondary); border: 1px solid var(--green-dark);
-        }
-        .style-jeu-card .chip.neg { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border-color: #7f1d1d; }
-        .style-jeu-card .chip.warn { background: rgba(251, 191, 36, 0.12); color: #fde68a; border-color: #78350f; }
-        .style-jeu-card .style-note { padding: 10px 18px; font-size: 0.74rem; color: var(--text-muted); border-top: 1px solid var(--border); line-height: 1.5; }
-        @media (max-width: 640px) {
-            .sj-grid { grid-template-columns: 1fr; }
-            .sj-team.home { border-right: 0; border-bottom: 1px solid var(--border); }
-            .sj-sum { min-height: 0; }
-        }
-        .comparison-grid {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px;
-        }
-        .comparison-grid.two-col { grid-template-columns: repeat(2, 1fr); }
-        .comparison-card {
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
-        }
-        .comparison-card .card-title {
-            padding: 10px 14px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.05em; color: var(--green-primary); background: var(--bg-secondary);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .comparison-table {
-            width: 100%; border-collapse: collapse;
-        }
-        .comparison-table th {
-            padding: 8px 12px; font-size: 0.7rem; text-transform: uppercase;
-            letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600;
-        }
-        .comparison-table th.home { text-align: right; color: var(--green-primary); }
-        .comparison-table th.stat { text-align: center; width: 40%; }
-        .comparison-table th.away { text-align: left; color: var(--red); }
-
-        .comparison-table td { padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
-        .comparison-table td.home-val { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
-        .comparison-table td.stat-name { text-align: center; color: var(--text-muted); font-size: 0.78rem; }
-        .comparison-table td.away-val { text-align: left; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
-        .comparison-table tr:last-child td { border-bottom: none; }
-        .comparison-table tr:hover { background: var(--bg-secondary); }
-
-        .val-better { color: var(--green-primary); }
-        .val-worse { color: var(--red); }
-
-        @media (max-width: 900px) {
-            .comparison-grid { grid-template-columns: 1fr; }
-            .comparison-grid.two-col { grid-template-columns: 1fr; }
-        }
 
         /* Analyze Button */
-        .analyze-section { text-align: center; margin: 40px 0; }
-        .analyze-btn {
-            display: inline-flex; align-items: center; gap: 12px;
-            padding: 16px 40px; border: none; border-radius: 12px;
-            font-size: 1.1rem; font-weight: 600; cursor: pointer;
-            background: linear-gradient(135deg, var(--green-primary), var(--green-secondary));
-            color: #fff; transition: all 0.3s; font-family: 'Inter', sans-serif;
-        }
-        .analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34, 197, 94, 0.3); }
-        .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
-        .analyze-btn .icon { font-size: 1.3rem; }
 
         /* Analysis Result */
-        .analysis-result {
-            margin-top: 24px; padding: 32px;
-            background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px;
-            display: none;
-        }
-        .analysis-result.visible { display: block; }
-        .analysis-result.loading { text-align: center; color: var(--text-muted); }
-        .analysis-result h4 { color: var(--green-primary); margin-bottom: 16px; font-size: 1.1rem; }
-        .analysis-content { color: var(--text-secondary); line-height: 1.8; }
-        .analysis-content h1, .analysis-content h2, .analysis-content h3 { color: var(--green-primary); margin: 16px 0 8px; }
-        .analysis-content strong { color: #4ade80; }
-        .analysis-content table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; background: #0d1a14; border-radius: 8px; overflow: hidden; }
-        .analysis-content thead th { background: #1a3a2a; color: var(--green-primary); font-weight: 600; text-align: left; padding: 10px 12px; border-bottom: 2px solid rgba(34,197,94,0.25); }
-        .analysis-content tbody td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
-        .analysis-content ul, .analysis-content ol { padding-left: 20px; margin: 8px 0; }
-        .analysis-content li { margin: 4px 0; }
-        .analysis-content li::marker { color: var(--green-primary); }
-        .analysis-content blockquote { border-left: 3px solid var(--green-primary); padding: 8px 16px; margin: 8px 0; background: #0d1a14; border-radius: 0 8px 8px 0; color: var(--text-secondary); }
 
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .spinner { display: inline-block; animation: spin 1s linear infinite; font-size: 1.5rem; }
@@ -361,23 +218,9 @@
             .match-teams { flex-direction: column; gap: 4px; }
             .match-team-name.home, .match-team-name.away { text-align: center; min-width: auto; }
             .match-info { margin-left: 0; margin-top: 8px; }
-            .teams-display { flex-direction: column; gap: 16px !important; }
-            .team-big .name { font-size: 1.2rem; }
         }
-            a.team-link { color: inherit; text-decoration: none; } a.team-link:hover { color: var(--green-primary); text-decoration: underline; }
 
         /* ---------- Probabilités du modèle ---------- */
-        .model-box {
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-            padding: 16px 18px; margin-bottom: 24px;
-        }
-        .model-box .title { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--green-primary); margin-bottom: 12px; }
-        .prob-bar { display: flex; height: 34px; border-radius: 8px; overflow: hidden; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; }
-        .prob-bar div { display: flex; align-items: center; justify-content: center; min-width: 0; white-space: nowrap; overflow: hidden; }
-        .prob-bar .h { background: #166534; } .prob-bar .n { background: #854d0e; } .prob-bar .a { background: #991b1b; }
-        .prob-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.82rem; color: var(--text-secondary); flex-wrap: wrap; }
-        .model-note { margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
-        .model-note .warn { color: var(--gold); }
 
 </style>
 </head>
@@ -387,7 +230,7 @@
     <header>
         <div class="container">
             <div class="header-content">
-                <a href="#" class="logo" onclick="showCalendar(); return false;" style="text-decoration:none;color:inherit;">
+                <a href="index.html" class="logo" style="text-decoration:none;color:inherit;">
                     <div class="logo-icon">&#9917;</div>
                     <div class="logo-text">
                         <h1>Football Analyste IA</h1>
@@ -395,7 +238,7 @@
                     </div>
                 </a>
                 <nav class="nav-links">
-                    <a href="#" id="nav-calendar" class="active">Calendrier</a>
+                    <a href="index.html" id="nav-calendar" class="active">Calendrier</a>
                     <a href="championnats.html" id="nav-leagues">Championnats</a>
                     <a href="equipe.html" id="nav-team">Équipes</a>
                     <a href="confrontation.html" id="nav-versus">Confrontation</a>
@@ -421,7 +264,7 @@
                 <section class="league-content">
                 <div class="page-title">
                     <h2 id="calendar-heading">Matchs du jour</h2>
-                    <p>Selectionnez un match pour voir la confrontation et lancer l'analyse IA</p>
+                    <p>Sélectionnez un match pour voir ses statistiques et lancer l'analyse IA</p>
                     <span class="date" id="today-date"></span>
                 </div>
                 <div id="matches-container">
@@ -435,27 +278,6 @@
             </div>
         </div>
 
-        <!-- VIEW: Match Detail -->
-        <div id="view-match" class="view">
-            <div class="container">
-                <button class="back-btn" onclick="showCalendar()">&#8592; Retour au calendrier</button>
-
-                <div id="match-detail-header" class="match-header-detail"></div>
-
-                <div id="model-container"></div>
-
-                <div id="comparison-container"></div>
-
-                <div class="analyze-section">
-                    <button class="analyze-btn" id="analyze-btn" onclick="analyzeMatch()">
-                        <span class="icon">&#9878;</span>
-                        Analyser la confrontation par l'Agent IA
-                    </button>
-                </div>
-
-                <div class="analysis-result" id="analysis-result"></div>
-            </div>
-        </div>
     </main>
 
     <footer>
@@ -464,30 +286,18 @@
         </div>
     </footer>
 
-    <script src="model.js?v=2026-11-28a"></script>
-    <script src="style-jeu.js?v=2026-12-05c"></script>
     <script>
 
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
-  function teamLink(teamId, name) {
-    const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    return teamId ? `<a class="team-link" href="equipe.html?team=${encodeURIComponent(teamId)}">${e(name)}</a>` : e(name);
-  }
         // --- CONFIG ---
         const SUPABASE_URL = 'https://agjemodniueyxubrdtsx.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnamVtb2RuaXVleXh1YnJkdHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2OTY1NDIsImV4cCI6MjA4NTI3MjU0Mn0.kxb9GRa2h0M5-xl1RWqa32ePYeRHB3u109UBjBbrygw';
-        // Webhook de test (workflow n8n séparé) : seulement en local avec ?n8n=test.
-        const N8N_WEBHOOK_URL = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('n8n') === 'test')
-            ? 'https://n8n.scribify.net/webhook/football-analyze-ia-modele'
-            : 'https://n8n.scribify.net/webhook/football-analyze';
 
         const FLAG_MAP = {
             fr: '\u{1F1EB}\u{1F1F7}', esp: '\u{1F1EA}\u{1F1F8}', eng: '\u{1F1EC}\u{1F1E7}',
             it: '\u{1F1EE}\u{1F1F9}', de: '\u{1F1E9}\u{1F1EA}', tr: '\u{1F1F9}\u{1F1F7}',
             pt: '\u{1F1F5}\u{1F1F9}', nl: '\u{1F1F3}\u{1F1F1}', eu: '\u{1F1EA}\u{1F1FA}',
         };
-
-        let currentMatch = null;
 
         // --- SUPABASE REST ---
         async function supabaseGet(table, params = '') {
@@ -556,26 +366,6 @@
         }
 
         // Bloc détaillé pour la vue match (home/away avec nom d'équipe).
-        function alertChipsHTML(alerts, teamLabel) {
-            let html = '';
-            if (alerts.buteur) {
-                const a = alerts.buteur;
-                html += `<div class="player-alert-chip ${a.level}">
-                    <span class="icon">&#9889;</span>
-                    <span class="txt">Alerte Buteur — <strong>${a.nom}</strong> (${teamLabel}) : ${a.stats} buts, ${(a.pct * 100).toFixed(0)}% des buts de l'équipe</span>
-                    <span class="lvl">${a.level === 'eleve' ? 'Élevé' : 'Moyen'}</span>
-                </div>`;
-            }
-            if (alerts.passeur) {
-                const a = alerts.passeur;
-                html += `<div class="player-alert-chip ${a.level}">
-                    <span class="icon">&#127919;</span>
-                    <span class="txt">Alerte Passeur — <strong>${a.nom}</strong> (${teamLabel}) : ${a.stats} passes D., contribue à ${(a.pct * 100).toFixed(0)}% des buts de l'équipe</span>
-                    <span class="lvl">${a.level === 'eleve' ? 'Élevé' : 'Moyen'}</span>
-                </div>`;
-            }
-            return html;
-        }
 
         // --- INIT ---
         document.addEventListener('DOMContentLoaded', () => {
@@ -646,7 +436,7 @@
                         const homeAlerts = teamAlerts(teamStatsMap[m.team_id_domicile]);
                         const awayAlerts = teamAlerts(teamStatsMap[m.team_id_exterieur]);
                         html += `
-                            <div class="match-card" onclick='openMatch(${JSON.stringify(m).replace(/'/g, "&#39;")})'>
+                            <div class="match-card" onclick='ouvrirMatch(${JSON.stringify({ team_id_domicile: m.team_id_domicile, team_id_exterieur: m.team_id_exterieur, match_id: m.match_id }).replace(/'/g, "&#39;")})'>
                                 <div class="match-teams">
                                     <span class="match-team-name home">${m.equipe_domicile}${alertBadgesHTML(homeAlerts)}</span>
                                     <span class="match-vs">VS</span>
@@ -716,386 +506,14 @@
         });
         window.addEventListener('hashchange', () => selectLeague(decodeURIComponent(location.hash.slice(1)), false));
 
-        // --- MATCH DETAIL ---
-        async function openMatch(match) {
-            currentMatch = match;
-
-            // Switch view
-            document.getElementById('view-calendar').classList.remove('active');
-            document.getElementById('view-match').classList.add('active');
-            document.getElementById('nav-calendar').classList.remove('active');
-            window.scrollTo(0, 0);
-
-            // Reset analysis
-            const resultEl = document.getElementById('analysis-result');
-            resultEl.classList.remove('visible');
-            resultEl.innerHTML = '';
-            document.getElementById('analyze-btn').disabled = false;
-
-            // Render header
-            const flag = FLAG_MAP[match.country] || '';
-            const chaines = (match.chaines || []).join(', ') || 'N/A';
-            document.getElementById('match-detail-header').innerHTML = `
-                <div class="league-name">${flag} ${match.championnat}</div>
-                <div class="teams-display">
-                    <div class="team-big">
-                        <div class="name">${match.equipe_domicile}</div>
-                    </div>
-                    <div class="vs-big">VS</div>
-                    <div class="team-big">
-                        <div class="name">${match.equipe_exterieur}</div>
-                    </div>
-                </div>
-                <div class="match-meta">
-                    <span>&#128337; ${match.heure || '--:--'}</span>
-                    <span>&#128250; ${chaines}</span>
-                </div>`;
-
-            // Probabilités du modèle v3 (même bloc que confrontation.html), sans bloquer la comparaison
-            renderModelBox(match);
-
-            // Load team stats for comparison
-            await loadComparison(match.team_id_domicile, match.team_id_exterieur);
+        // --- OUVERTURE D'UN MATCH ---
+        // Page unique « un match » depuis le 2026-12-05 : confrontation.html?dom=&ext=&match= (probabilités,
+        // comparaison, style de jeu, analyse IA). L'ancienne vue intégrée au calendrier, copie de cette page, est retirée.
+        function ouvrirMatch(m) {
+            const q = new URLSearchParams({ dom: m.team_id_domicile, ext: m.team_id_exterieur, match: m.match_id });
+            if (new URLSearchParams(location.search).get('n8n') === 'test') q.set('n8n', 'test');
+            location.href = 'confrontation.html?' + q.toString();
         }
-
-        async function loadComparison(homeId, awayId) {
-            const container = document.getElementById('comparison-container');
-            container.innerHTML = '<div class="loading-matches"><span class="spinner">&#9917;</span><p>Chargement des statistiques...</p></div>';
-
-            try {
-                const [homeArr, awayArr] = await Promise.all([
-                    supabaseGet('classements_foot', `team_id=eq.${homeId}&limit=1`),
-                    supabaseGet('classements_foot', `team_id=eq.${awayId}&limit=1`),
-                ]);
-
-                const home = homeArr[0];
-                const away = awayArr[0];
-
-                if (!home && !away) {
-                    container.innerHTML = '<div class="empty-state"><p>Statistiques non disponibles pour ces equipes</p></div>';
-                    return;
-                }
-
-                container.innerHTML = buildComparisonHTML(home, away);
-                if (home && away) loadStyleJeu(home, away, () => currentMatch && currentMatch.team_id_domicile === homeId && currentMatch.team_id_exterieur === awayId);
-            } catch (err) {
-                container.innerHTML = `<div class="empty-state"><p>Erreur : ${err.message}</p></div>`;
-            }
-        }
-
-        // Style de jeu (style-jeu.js, même calcul que equipe.html) : chargé après la comparaison, sans la bloquer
-        async function loadStyleJeu(home, away, stillCurrent) {
-            const el = document.getElementById('style-jeu-box');
-            if (!el) return;
-            try {
-                const html = await StyleJeu.chargerCarteMatch(home, away, { supabaseGet, teamLink });
-                if (stillCurrent() && html) el.innerHTML = html;
-            } catch (err) { console.warn('Style de jeu indisponible', err); }
-        }
-
-        function buildComparisonHTML(home, away) {
-            const homeName = home ? home.equipe : '?';
-            const awayName = away ? away.equipe : '?';
-
-            function makeRows(stats) {
-                return stats.map(s => {
-                    const hVal = home ? home[s.key] : '-';
-                    const aVal = away ? away[s.key] : '-';
-                    let hClass = '', aClass = '';
-                    if (s.cmp) {
-                        const hc = home ? s.cmp(home) : null, ac = away ? s.cmp(away) : null;
-                        if (hc != null && ac != null) {
-                            hClass = hc > ac ? 'val-better' : hc < ac ? 'val-worse' : '';
-                            aClass = ac > hc ? 'val-better' : ac < hc ? 'val-worse' : '';
-                        }
-                    } else if (hVal !== '-' && aVal !== '-' && hVal !== null && aVal !== null && !s.noCompare) {
-                        if (s.lower) {
-                            hClass = hVal < aVal ? 'val-better' : hVal > aVal ? 'val-worse' : '';
-                            aClass = aVal < hVal ? 'val-better' : aVal > hVal ? 'val-worse' : '';
-                        } else {
-                            hClass = hVal > aVal ? 'val-better' : hVal < aVal ? 'val-worse' : '';
-                            aClass = aVal > hVal ? 'val-better' : aVal < hVal ? 'val-worse' : '';
-                        }
-                    }
-                    const hDisplay = s.html ? (hVal || '-') : (hVal ?? '-');
-                    const aDisplay = s.html ? (aVal || '-') : (aVal ?? '-');
-                    return `<tr><td class="home-val ${hClass}">${hDisplay}</td><td class="stat-name">${s.label}</td><td class="away-val ${aClass}">${aDisplay}</td></tr>`;
-                }).join('');
-            }
-
-            function card(title, stats) {
-                return `<div class="comparison-card">
-                    <div class="card-title">${title}</div>
-                    <table class="comparison-table">
-                        <thead><tr><th class="home">${home ? teamLink(home.team_id, homeName) : homeName}</th><th class="stat"></th><th class="away">${away ? teamLink(away.team_id, awayName) : awayName}</th></tr></thead>
-                        <tbody>${makeRows(stats)}</tbody>
-                    </table>
-                </div>`;
-            }
-
-            // Compute finishing rate
-            const hFinish = (home && home.tirs_cadres > 0) ? (home.moyenne_buts_marques / home.tirs_cadres).toFixed(2) : '-';
-            const aFinish = (away && away.tirs_cadres > 0) ? (away.moyenne_buts_marques / away.tirs_cadres).toFixed(2) : '-';
-
-            // Row 1: 3 cards
-            const generalStats = [
-                { label: 'Niveau', key: 'etat_fiabilite', noCompare: true },
-                { label: 'Forme', key: 'forme_championnat', noCompare: true },
-                { label: 'Position', key: 'position', lower: true },
-                { label: 'Points', key: 'points' },
-                { label: 'V / N / D', key: '_vnd', cmp: t => t.matchs_joues ? t.victoires / t.matchs_joues : null },
-                { label: 'À domicile', key: '_dom', html: true, cmp: t => splitPpm(t, 'classement_domicile') },
-                { label: 'À l\'extérieur', key: '_ext', html: true, cmp: t => splitPpm(t, 'classement_exterieur') },
-                { label: 'Forme champ.', key: '_forme_champ', noCompare: true, html: true },
-                { label: 'Forme globale', key: '_forme_global', noCompare: true, html: true },
-                { label: 'Scores recents', key: '_scores', noCompare: true, html: true },
-            ];
-            // V/N/D + % de victoires (remplace l'ancienne ligne « Taux victoire % »)
-            const vnd = t => `${t.victoires}/${t.nuls}/${t.defaites}` + (t.matchs_joues ? ` · ${Math.round(100 * t.victoires / t.matchs_joues)} %` : '');
-            if (home) home._vnd = vnd(home);
-            if (away) away._vnd = vnd(away);
-            // Bilans domicile / extérieur (classements footmercato, colonnes jsonb {j, v, n, d, pts...}).
-            // Données brutes, sans étiquette : sur ~6 matchs de chaque côté, l'écart domicile / extérieur
-            // d'une équipe est encore du hasard (mesuré le 2026-12-02).
-            function splitObj(t, col) {
-                let o = t[col];
-                if (typeof o === 'string') { try { o = JSON.parse(o); } catch { o = null; } }
-                return o && o.j ? o : null;
-            }
-            function splitPpm(t, col) { const o = splitObj(t, col); return o ? o.pts / o.j : null; }
-            function splitHTML(t, col, repli) {
-                const o = splitObj(t, col);
-                if (!o) return t[repli] != null ? `${t[repli]} pts` : '-';
-                return `${o.v}/${o.n}/${o.d} · ${o.pts} pts <span style="color:var(--text-muted);font-size:0.72rem">(${(o.pts / o.j).toFixed(1).replace('.', ',')}/m)</span>`;
-            }
-            [home, away].forEach(t => { if (!t) return;
-                t._dom = splitHTML(t, 'classement_domicile', 'points_domicile');
-                t._ext = splitHTML(t, 'classement_exterieur', 'points_exterieur'); });
-
-            function formatForme(arr) {
-                if (!arr || !Array.isArray(arr)) return '-';
-                return arr.map(r => {
-                    const c = r === 'V' ? '#22c55e' : r === 'D' ? '#ef4444' : '#fbbf24';
-                    return `<span style="color:${c};font-weight:600">${r}</span>`;
-                }).join(' ');
-            }
-            function formatScores(scores, forme) {
-                if (!scores || !Array.isArray(scores)) return '-';
-                if (!forme || !Array.isArray(forme)) return scores.join(', ');
-                return scores.map((s, i) => {
-                    const r = forme[i];
-                    const bg = r === 'V' ? '#166534' : r === 'D' ? '#991b1b' : '#854d0e';
-                    return `<span style="display:inline-block;padding:2px 7px;border-radius:6px;background:${bg};font-size:0.75rem;margin:1px">${s}</span>`;
-                }).join(' ');
-            }
-            if (home) {
-                home._forme_champ = formatForme(home.forme_recente_championnat);
-                home._forme_global = formatForme(home.forme_recente_globale);
-                home._scores = formatScores(home.scores_recents, home.forme_recente_championnat);
-            }
-            if (away) {
-                away._forme_champ = formatForme(away.forme_recente_championnat);
-                away._forme_global = formatForme(away.forme_recente_globale);
-                away._scores = formatScores(away.scores_recents, away.forme_recente_championnat);
-            }
-
-            const defStats = [
-                { label: 'Profil defensif', key: 'profil_defensif', noCompare: true },
-                { label: 'Buts encaisses', key: 'buts_contre', lower: true },
-                { label: 'Moy. encaisses', key: 'moyenne_buts_encaisses', lower: true },
-                // Pas de couleur : tacler plus n'est ni mieux ni moins bien (dépend aussi de la possession, voir Style de jeu)
-                { label: 'Tacles reussis /match', key: 'tacles_reussis', noCompare: true },
-                { label: 'Cartons jaunes', key: 'cartons_jaunes', lower: true },
-                { label: 'Cartons rouges', key: 'cartons_rouges', lower: true },
-            ];
-
-            const offStats = [
-                { label: 'Profil offensif', key: 'profil_offensif', noCompare: true },
-                { label: 'Buts marques', key: 'buts_pour' },
-                { label: 'Moy. marques', key: 'moyenne_buts_marques' },
-                { label: 'Tirs cadres', key: 'tirs_cadres' },
-                { label: 'Taux finition', key: '_finition' },
-                { label: 'Buts sur penalty', key: 'buts_sur_penalty' },
-            ];
-            if (home) home._finition = hFinish;
-            if (away) away._finition = aFinish;
-
-            function parsePlayers(raw) {
-                if (!raw) return [];
-                try { return typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return []; }
-            }
-
-            function playersCard(title, home, away) {
-                const hButeurs = parsePlayers(home?.meilleurs_buteurs);
-                const hPasseurs = parsePlayers(home?.meilleurs_passeurs);
-                const aButeurs = parsePlayers(away?.meilleurs_buteurs);
-                const aPasseurs = parsePlayers(away?.meilleurs_passeurs);
-                const maxB = Math.max(hButeurs.length, aButeurs.length);
-                const maxP = Math.max(hPasseurs.length, aPasseurs.length);
-
-                let rows = `<tr><td colspan="3" class="stat-name" style="font-weight:600;color:var(--green-primary);padding:8px 12px">Buteurs</td></tr>`;
-                for (let i = 0; i < maxB; i++) {
-                    const h = hButeurs[i]; const a = aButeurs[i];
-                    rows += `<tr><td class="home-val">${h ? h.nom + ' (' + h.stats + ')' : '-'}</td><td class="stat-name">#${i+1}</td><td class="away-val">${a ? a.nom + ' (' + a.stats + ')' : '-'}</td></tr>`;
-                }
-                rows += `<tr><td colspan="3" class="stat-name" style="font-weight:600;color:var(--green-primary);padding:8px 12px">Passeurs</td></tr>`;
-                for (let i = 0; i < maxP; i++) {
-                    const h = hPasseurs[i]; const a = aPasseurs[i];
-                    rows += `<tr><td class="home-val">${h ? h.nom + ' (' + h.stats + ')' : '-'}</td><td class="stat-name">#${i+1}</td><td class="away-val">${a ? a.nom + ' (' + a.stats + ')' : '-'}</td></tr>`;
-                }
-
-                return `<div class="comparison-card">
-                    <div class="card-title">${title}</div>
-                    <table class="comparison-table">
-                        <thead><tr><th class="home">${home ? teamLink(home.team_id, homeName) : homeName}</th><th class="stat"></th><th class="away">${away ? teamLink(away.team_id, awayName) : awayName}</th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>`;
-            }
-
-            const alertsHTML = alertChipsHTML(teamAlerts(home), homeName) + alertChipsHTML(teamAlerts(away), awayName);
-
-            return `
-                ${alertsHTML ? `<div class="player-alert-block">${alertsHTML}</div>` : ''}
-                <div class="comparison-grid two-col">
-                    ${card('Defense & Discipline', defStats)}
-                    ${card('Attaque & Finition', offStats)}
-                </div>
-                <div class="comparison-grid two-col">
-                    ${card('Profil & Classement', generalStats)}
-                    ${playersCard('Joueurs cles', home, away)}
-                </div>
-                <div id="style-jeu-box"></div>`;
-        }
-
-        // --- MODELE v3 (model.js, prod) : transmis à l'IA avec la demande d'analyse ---
-        // Contexte chargé une fois (stats de saison + Elo + correspondance). En cas
-        // d'échec, l'analyse part sans bloc "modele" (l'IA le signale "non fourni").
-        let modelCtxPromise = null;
-        function loadModelContext() {
-            if (!modelCtxPromise) {
-                const getJson = path => fetch(path, { cache: 'no-cache' }).then(r => {
-                    if (!r.ok) throw new Error(`${path} : ${r.status}`);
-                    return r.json();
-                });
-                modelCtxPromise = Promise.all([
-                    supabaseGet('classements_foot', 'select=team_id,championnat,buts_pour,buts_contre,matchs_joues,forme_recente_championnat'),
-                    getJson('elo-clubs.json'), getJson('elo-mapping.json'),
-                ]).then(([teams, elo, mapping]) => {
-                    const ctx = Modele.v3.prepare(teams, elo, mapping);
-                    ctx.forme = Object.fromEntries(teams.map(t => [t.team_id, t.forme_recente_championnat]));
-                    return ctx;
-                });
-                modelCtxPromise.catch(() => { modelCtxPromise = null; });
-            }
-            return modelCtxPromise;
-        }
-
-        // --- PROBABILITÉS DU MODÈLE (même bloc que confrontation.html) ---
-        function renderModelBox(match) {
-            const el = document.getElementById('model-container');
-            el.innerHTML = '';
-            const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-            const pct = v => v == null ? '—' : `${Math.round(v * 100)} %`;
-            const w = v => `${(v * 100).toFixed(1)}%`;
-            loadModelContext().then(ctx => {
-                if (currentMatch !== match) return; // un autre match a été ouvert entre-temps
-                const p = Modele.v3.matchProbabilities(ctx, match.team_id_domicile, match.team_id_exterieur);
-                if (!p) { el.innerHTML = '<div class="model-box"><div class="title">Probabilités du modèle</div><div class="model-note">Probabilités indisponibles pour ce match.</div></div>'; return; }
-                const notes = [];
-                notes.push(p.v3Repli ? 'Modèle v2 seule (Elo + Poisson) : la v1 est incalculable pour une des deux équipes.'
-                                     : 'Modèle v3 : moyenne de la v1 (buts de la saison) et de la v2 (Elo des clubs).');
-                if (p.crossLeague) notes.push('<span class="warn">Équipes de championnats différents</span> : moins fiable qu\'un match de championnat (écart de niveau entre ligues estimé par l\'Elo des clubs).');
-                if (p.eloDegrade) notes.push(`<span class="warn">Elo approximatif</span> (Elo moyen du championnat) : ${esc((p.eloDegradeDetail || []).join(' ; '))}.`);
-const mf = Modele.alerteMeforme(p, (ctx.forme || {})[match.team_id_domicile], (ctx.forme || {})[match.team_id_exterieur]);
-                if (mf) notes.push(`<span class="warn">Favori en méforme</span> : ${esc(mf.cote === 'home' ? match.equipe_domicile : match.equipe_exterieur)} n'a pris que ${mf.pts} point${mf.pts > 1 ? 's' : ''} sur ses 5 derniers matchs de championnat. Sur l'historique, ces favoris gagnent 3 à 5 points de moins qu'annoncé : prudence (conseil non modifié).`);
-                notes.push(`Buts attendus : ${p.lambdaHome.toFixed(2)} – ${p.lambdaAway.toFixed(2)} · avantage du terrain donné à ${esc(match.equipe_domicile)}.`);
-                el.innerHTML = `<div class="model-box">
-                    <div class="title">Probabilités du modèle</div>
-                    <div class="prob-bar">
-                        <div class="h" style="width:${w(p.pHome)}">${p.pHome >= 0.12 ? pct(p.pHome) : ''}</div>
-                        <div class="n" style="width:${w(p.pDraw)}">${p.pDraw >= 0.12 ? pct(p.pDraw) : ''}</div>
-                        <div class="a" style="width:${w(p.pAway)}">${p.pAway >= 0.12 ? pct(p.pAway) : ''}</div>
-                    </div>
-                    <div class="prob-legend">
-                        <span>${esc(match.equipe_domicile)} ${pct(p.pHome)}</span><span>Nul ${pct(p.pDraw)}</span><span>${esc(match.equipe_exterieur)} ${pct(p.pAway)}</span>
-                    </div>
-                    <div class="model-note">${notes.join('<br>')}</div>
-                </div>`;
-            }).catch(err => { console.warn('Modèle indisponible', err); });
-        }
-
-        async function modelBlock(match) {
-            try {
-                const ctx = await loadModelContext();
-                const p = Modele.v3.matchProbabilities(ctx, match.team_id_domicile, match.team_id_exterieur);
-                return Modele.payloadModele(p, match.equipe_domicile, match.equipe_exterieur);
-            } catch (err) {
-                console.warn('Modele v3 indisponible, analyse sans bloc modele', err);
-                return null;
-            }
-        }
-
-        // --- ANALYZE ---
-        async function analyzeMatch() {
-            if (!currentMatch) return;
-
-            const btn = document.getElementById('analyze-btn');
-            const resultEl = document.getElementById('analysis-result');
-
-            btn.disabled = true;
-            resultEl.classList.add('visible');
-            resultEl.innerHTML = '<div class="loading-matches"><span class="spinner">&#9917;</span><p>Analyse en cours par l\'Agent IA...</p></div>';
-
-            try {
-                const payload = {
-                    match_id: currentMatch.match_id,
-                    equipe_domicile: currentMatch.equipe_domicile,
-                    equipe_exterieur: currentMatch.equipe_exterieur,
-                    team_id_domicile: currentMatch.team_id_domicile,
-                    team_id_exterieur: currentMatch.team_id_exterieur,
-                    championnat: currentMatch.championnat,
-                    date_match: currentMatch.date_match,
-                    modele: await modelBlock(currentMatch),
-                };
-
-                const res = await fetch(N8N_WEBHOOK_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                });
-
-                if (!res.ok) throw new Error(`Webhook error: ${res.status}`);
-
-                const text = await res.text();
-                if (!text) throw new Error('Reponse vide du webhook. Verifiez que le workflow est actif dans n8n.');
-                const data = JSON.parse(text);
-                const output = data.output || data.text || data.response || JSON.stringify(data);
-
-                resultEl.innerHTML = `
-                    <h4>&#9878; Analyse IA</h4>
-                    <div class="analysis-content">${output}</div>`;
-
-            } catch (err) {
-                resultEl.innerHTML = `
-                    <h4>&#9888; Erreur</h4>
-                    <p style="color: var(--red);">${err.message}</p>`;
-                btn.disabled = false;
-            }
-        }
-
-        // --- NAVIGATION ---
-        function showCalendar() {
-            document.getElementById('view-match').classList.remove('active');
-            document.getElementById('view-calendar').classList.add('active');
-            document.getElementById('nav-calendar').classList.add('active');
-            window.scrollTo(0, 0);
-        }
-
-        document.getElementById('nav-calendar').addEventListener('click', (e) => {
-            e.preventDefault();
-            showCalendar();
-        });
     </script>
 </body>
 </html>

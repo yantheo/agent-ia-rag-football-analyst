@@ -11,15 +11,11 @@ secrets ni de details d'infra privee (hostnames serveur, noms de conteneurs, ide
 donnees personnelles (ex: historique de paris reel — voir `.gitignore`).
 
 Pages actuelles :
-- **`index.html`** — Calendrier du jour, comparaison stats, bouton "Analyser" un match. Vue match : bloc
-  « Probabilités du modèle » (`Modele.v3`, meme rendu que `confrontation.html`, `renderModelBox`). Comparaison
-  (`buildComparisonHTML`, copie identique dans `confrontation.html`) : Defense & Discipline (dont tacles / match,
-  sans couleur), Attaque & Finition, Profil & Classement (V/N/D + % de victoires, bilans domicile / exterieur
-  bruts : l'ecart dom / ext d'une equipe est encore du hasard a ~6 matchs de chaque cote, mesure du 02/12),
-  Joueurs cles, puis Style de jeu. Carte « Possession & Jeu » retiree le 02/12 (doublon du Style de jeu).
-  Menu lateral des championnats du jour (meme style que `championnats.html`, ajout du 2026-11-07) : « Tous les
-  championnats » par defaut, filtre cote client sur les `.league-group` (pas de nouvelle requete), choix dans le
-  hash (`index.html#Serie%20A`).
+- **`index.html`** — Calendrier du jour. Menu lateral des championnats du jour (meme style que
+  `championnats.html`) : « Tous les championnats » par defaut, filtre cote client sur les `.league-group`, choix
+  dans le hash (`index.html#Serie%20A`). Badges d'alerte buteur / passeur sur les noms. **Cliquer un match ouvre
+  `confrontation.html?dom=&ext=&match=<match_id>`** (`ouvrirMatch`) : depuis le 2026-12-05 il n'y a plus de vue
+  match dans `index.html` (c'etait une copie de Confrontation, retiree avec ~400 lignes de JS et ~100 regles CSS).
 - **`bankroll.html`** — Suivi de paris personnel (import bwin, saisie manuelle), 100% `localStorage`,
   aucune communication avec un backend.
 - **`meilleurs-paris.html`** — Pre-filtre statistique local (gratuit, `Modele.v3`) des matchs du jour, puis
@@ -43,26 +39,30 @@ Pages actuelles :
   exterieur), forme, attaque, defense, jeu, joueurs cles, avec le **rang dans le championnat** sur chaque stat
   chiffree ; bloc « Style de jeu » (voir la section dediee) ; menu deroulant de toutes les equipes. Chaque nom
   d'equipe est un lien vers cette page (`teamLink()` + CSS `a.team-link`, duplique dans championnats, meilleures /
-  pires equipes, buteurs-passeurs et l'en-tete de la comparaison d'index / confrontation).
+  pires equipes, buteurs-passeurs et l'en-tete de la comparaison de confrontation).
 
-- **`confrontation.html?dom=<team_id>&ext=<team_id>`** (menu « Confrontation », apres Équipes, ajout du
-  2026-11-05) — deux equipes au choix (toutes ligues), sans passer par le calendrier : probabilites
-  `Modele.v3` (mention si championnats differents), meme comparaison qu'index (`buildComparisonHTML`
-  copiee), bouton « Analyser » -> meme webhook n8n (`match_id: null`, championnat = « A / B (confrontation
-  hors championnat) » si ligues differentes). Analyses en cache `localStorage` (`confrontation_analyses_v1`,
-  par jour + affiche, bouton « Relancer »). Limite : l'IA ne corrige pas la force des ligues (niveau
-  relatif a chaque championnat) — sur une affiche inter-ligues, le modele est plus fiable que le verdict IA.
+- **`confrontation.html?dom=<team_id>&ext=<team_id>[&match=<match_id>]`** — **page unique « un match »**
+  (2026-12-05). Deux equipes au choix (toutes ligues) ou un match du calendrier (`&match=`, lien depuis le
+  Calendrier et Meilleurs Paris) : en-tete (championnat, heure et chaines si `match`), probabilites `Modele.v3`
+  (`modelHTML`, mention si championnats differents, « Favori en méforme »), alertes buteur / passeur, comparaison
+  (`buildComparisonHTML` : Defense & Discipline dont tacles / match sans couleur, Attaque & Finition, Profil &
+  Classement avec V/N/D + % de victoires et bilans domicile / exterieur bruts — l'ecart dom / ext d'une equipe est
+  encore du hasard a ~6 matchs de chaque cote, Joueurs cles), Style de jeu, bouton « Analyser » -> webhook n8n.
+  Avec `match` : titre « Match du jour », menu sur Calendrier, lien retour, payload IA avec `match_id`, vrai
+  championnat et `date_match` du calendrier ; changer une equipe retire `match` (affiche libre : `match_id: null`,
+  championnat = « A / B (confrontation hors championnat) » si ligues differentes). Analyses en cache
+  `localStorage` (`confrontation_analyses_v1`, par jour + affiche, bouton « Relancer »). Limite : l'IA ne corrige
+  pas la force des ligues — sur une affiche inter-ligues, le modele est plus fiable que le verdict IA.
 
 - **`comparaison.html`** (hors menu, non liee) — outil de suivi des modeles : v1 / v2 / v3 / v2-tirs, cotes
   et marche demarge, scores, bilan Brier / log-loss sur les predictions figees, « Mon prono » (voir la
   section des modeles).
 
-**`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : bloc « Style de jeu », charge par `equipe.html`,
-`index.html` et `confrontation.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=`
-dans ces 3 pages.
+**`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : bloc « Style de jeu », charge par `equipe.html` et
+`confrontation.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=` dans ces 2 pages.
 
-**`model.js?v=<date>`** est charge par `index.html`, `confrontation.html`, `meilleurs-paris.html` et
-`comparaison.html` : a chaque modification de `model.js`, changer ce `?v=` dans les 4 pages.
+**`model.js?v=<date>`** est charge par `confrontation.html`, `meilleurs-paris.html` et `comparaison.html` : a
+chaque modification de `model.js`, changer ce `?v=` dans les 3 pages.
 
 **Header/navigation dupliques dans chaque page** (pas de build, pas d'include) : ajouter une page ou
 modifier le menu implique de modifier le `<nav class="nav-links">` et le CSS `.header-content` de
@@ -71,8 +71,8 @@ toutes les pages. Le menu est centre sous le logo (`flex-direction: column`).
 Ce n'est **pas** un chat libre. Le calendrier (`index.html`) fonctionne ainsi :
 1. Au chargement, le frontend requete directement Supabase (REST, cle anon en dur dans le JS — c'est
    voulu, c'est une cle publique en lecture seule) pour lister les matchs du jour (table `calendrier`).
-2. L'utilisateur clique un match → affichage d'une comparaison stats (requete directe Supabase sur
-   `classements_foot`, filtree par `team_id`).
+2. L'utilisateur clique un match → `confrontation.html?...&match=` : probabilites, comparaison stats (requete
+   directe Supabase sur `classements_foot`, filtree par `team_id`), style de jeu.
 3. Bouton "Analyser" → POST vers le webhook n8n avec le payload structure (voir plus bas) → affichage
    du rapport HTML genere par l'agent IA.
 
@@ -82,7 +82,7 @@ backend n'a ete introduit.
 ## Stack / Architecture
 
 ```
-index.html (GitHub Pages)
+index.html -> confrontation.html (GitHub Pages)
     |-- GET direct --> Supabase REST (calendrier, classements_foot) [cle anon publique]
     |-- POST --------> Webhook n8n --> Postgres (requete fixe, Supabase) --> Code « Preparer »
                        (lecture-contexte.js) --> AI Agent sans outil (OpenAI gpt-4.1-mini, redaction seule)
@@ -222,7 +222,7 @@ exclure les lignes orphelines d'une saison precedente). Le championnat choisi es
   du maximum. Ici il est affiche a cote de "Pts / att." et les equipes d'un meme championnat ont
   quasiment le meme nombre de matchs, donc les vrais points sont comparables et lisibles.
 
-## Niveau d'equipe (colonne `etat_fiabilite`, affichee « Niveau » dans index.html) — 2026-11-05
+## Niveau d'equipe (colonne `etat_fiabilite`, affichee « Niveau » dans la comparaison) — 2026-11-05
 
 Calcule par le scraper backend (`niveaux_championnat`, voir le CLAUDE.md du repo backend) : palier =
 rang dans le championnat selon les points par match lisses (Tête de championnat / Haut de tableau /
@@ -294,7 +294,7 @@ But : mesurer si l'intuition « dynamique / forme » de l'utilisateur apporte qu
 `node model.tests.js` = tests chiffres (valeurs attendues calculees independamment, tolerance 0,005).
 **Cache** : GitHub Pages sert `model.js` avec `max-age=600`. Les pages le chargent en
 `model.js?v=<date>` : **a chaque modification de `model.js`, changer ce `?v=` dans les 4 pages qui le
-chargent** (`index.html`, `confrontation.html`, `meilleurs-paris.html`, `comparaison.html`), sinon un navigateur garde l'ancien `model.js` avec la nouvelle page (vu le
+chargent** (`confrontation.html`, `meilleurs-paris.html`, `comparaison.html`), sinon un navigateur garde l'ancien `model.js` avec la nouvelle page (vu le
 2026-11-04 : `Cannot read properties of undefined (reading 'combiner')`, tableau vide).
 
 **Formules v2 (figees).** `dE = eloDom + advDomLigue - eloExt` (avantage du terrain +65 Elo, par
@@ -416,7 +416,7 @@ modele : les matchs logges (joues ou non pariés) le sont.
 Principe : **les chiffres et les decisions viennent du code, l'IA ne fait que rediger.** Lecon de deux jours de
 tests : chaque reformulation du prompt corrigeait un cas et en deplacait un autre ; ce qui a marche, c'est de
 sortir les decisions du LLM (comme la forme decodee en SQL).
-- **Frontend** (`index.html`, `meilleurs-paris.html`, `confrontation.html`) : envoie un bloc `modele`
+- **Frontend** (`confrontation.html`, `meilleurs-paris.html`) : envoie un bloc `modele`
   (`Modele.payloadModele`, v3) dont `lignes` = lignes du verdict deja redigees (`lignesVerdict` : pronostic,
   nul, buts, conseil par etiquette, `conseil_probas`, equipe jugee). Libelles (niveau, equipe devant, nul,
   buts) calcules sur le pourcentage AFFICHE.
@@ -457,7 +457,7 @@ sortir les decisions du LLM (comme la forme decodee en SQL).
 
 `Modele.alerteMeforme(p, formeDom, formeExt)` : favori net (>= 60 % affiché) avec <= 5 pts sur ses 5 derniers
 matchs de championnat (`forme_recente_championnat`, ajoutee au select du contexte modele). Affiche une note
-dans le bloc « Probabilités du modèle » (index, confrontation) et un badge sur Meilleurs Paris. **Affichage
+dans le bloc « Probabilités du modèle » (confrontation) et un badge sur Meilleurs Paris. **Affichage
 seul** : conseil, `lignesVerdict` et payload n8n inchanges. Origine : Groningen – Willem II (73 %, 2 pts sur
 15, contexte FAVORABLE car la regle de forme de `lecture-contexte.js` ne compare que les deux equipes).
 Retro-test (`tools/retro_test_forme.js`, branche `donnees-reelles`) : ces favoris gagnent ~3-5 pts de moins
@@ -482,8 +482,7 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
 ## Style de jeu (`style-jeu.js`, 2026-11-07 -> 2026-12-05)
 
 Descriptif seulement : **jamais utilise par le modele ni par l'IA**. Une seule source, `style-jeu.js` (objet
-`StyleJeu`), chargee par `equipe.html` (carte de l'equipe seule), `index.html` (vue match) et `confrontation.html`
-(carte des deux equipes, `StyleJeu.chargerCarteMatch` : requete des deux championnats + `elo-clubs.json`, chargee
+`StyleJeu`), chargee par `equipe.html` (carte de l'equipe seule) et `confrontation.html` (carte des deux equipes, `StyleJeu.chargerCarteMatch` : requete des deux championnats + `elo-clubs.json`, chargee
 apres la comparaison sans la bloquer, sous Profil & Classement / Joueurs cles).
 
 **1. Polygone facon PES** (`StyleJeu.polygone(id, ligue, moyennes_championnats)`, `polygoneSVG`). 6 axes ou
@@ -546,7 +545,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod (rien n'a e
 - **2026-12-01 / 02** : Style de jeu sur Calendrier et Confrontation (`style-jeu.js`) ; scraper : tacles, duels,
   centres ; comparaison reorganisee ; retro-test attaque / defense (branche, non retenu).
 - **2026-12-05** : polygone facon PES ; snapshot Elo ClubElo du 04/12 (3 bugs de lecture corriges) ; menage de la
-  documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`).
+  documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`) ; **page unique
+  « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree).
 
 ## Historique git
 

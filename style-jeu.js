@@ -5,8 +5,8 @@
 // dans ce championnat (régression sur l'Elo ClubElo, pondération égale). Équipe sans
 // Elo : niveau estimé d'après ses points par match (même régression inversée).
 // Possession et précision des passes = un seul axe « contrôle » (corrélation 0,84).
-// Chargé par equipe.html, index.html et confrontation.html (style-jeu.js?v=<date> :
-// changer le ?v= dans les 3 pages à chaque modification).
+// Chargé par equipe.html et confrontation.html (style-jeu.js?v=<date> : changer le ?v= dans les 2 pages à
+// chaque modification). index.html ne l'affiche plus depuis le 2026-12-05 (un match s'ouvre dans confrontation.html).
 (function (root) {
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const AXES = [
