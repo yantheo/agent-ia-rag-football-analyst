@@ -123,6 +123,8 @@
             color: var(--gold); min-width: 28px;
         }
         .rank-teams { flex: 1; min-width: 0; }
+        .stats-link { display: inline-block; margin: 4px 0 12px; font-size: 0.85rem; font-weight: 600; color: var(--green-primary); text-decoration: none; }
+        .stats-link:hover { text-decoration: underline; }
         .rank-teams .vs { font-size: 1rem; font-weight: 600; }
         .rank-teams .league { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
         .confidence-badge {
@@ -722,10 +724,13 @@
           </div>
           <span class="rank-arrow">&#8250;</span>
         </div>
-        <div class="rank-detail"><div class="analysis-content">${r.output}</div></div>
+        <div class="rank-detail">
+          <a class="stats-link" href="confrontation.html?dom=${encodeURIComponent(r.match.team_id_domicile)}&ext=${encodeURIComponent(r.match.team_id_exterieur)}">&#128202; Voir les stats complètes du match (comparaison, style de jeu) &rarr;</a>
+          <div class="analysis-content">${r.output}</div>
+        </div>
       `;
       card.addEventListener('click', (e) => {
-        if (e.target.closest('.ia-badge')) return;
+        if (e.target.closest('.ia-badge') || e.target.closest('.stats-link')) return;
         card.classList.toggle('expanded');
       });
       resultsEl.appendChild(card);
