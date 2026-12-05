@@ -69,7 +69,7 @@ sur football-data 2025/26, ~11 % de vrais ecarts a 13 matchs -> pas ajoute. **Po
 jauges ; 6 axes ou plus grand = mieux, chacun = rang dans SON championnat (0-100, `StyleJeu.polygone`) : Attaque
 (buts + tirs cadres /m), Defense (buts encaisses /m), Technique (possession + passes), Physique (duels gagnes),
 Dribble, Forme (pts sur 5). Ecartes : vitesse / collectif (pas de donnees), tacles et cartons (plus grand ≠ mieux ;
-cartons surtout du hasard). Superpose vert / rouge en comparaison, seul sur equipe.html ; les commentaires (ecart a
+cartons surtout du hasard). Physique = rang de l'ECART a l'attendu pour la possession (duels gagnes = un nombre : brut, lien avec pts/m +0,02, Leverkusen / Bayern derniers de Bundesliga ; corrige : +0,15, possession 0,06). Superpose vert / rouge en comparaison, seul sur equipe.html ; les commentaires (ecart a
 l'attendu pour le niveau) restent dessous. Inter-ligues : rangs non comparables entre eux (mention). A chaque modification, changer le
 `?v=` dans les 3 pages. Descriptif, jamais utilise par le modele.
 

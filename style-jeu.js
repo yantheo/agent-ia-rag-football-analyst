@@ -131,7 +131,12 @@
       det: x => `${un(x.buts_contre / x.matchs_joues)} buts encaissés par match` },
     { key: 'technique', titre: 'Technique', parts: [x => x.possession_en_pourcentage, x => x.precision_passes_en_pourcentage],
       det: x => `${Math.round(x.possession_en_pourcentage)} % de possession, ${Math.round(x.precision_passes_en_pourcentage)} % de passes réussies` },
-    { key: 'physique', titre: 'Physique', parts: [x => x.duels_gagnes], det: x => `${un(+x.duels_gagnes)} duels gagnés par match` },
+    // Physique : duels gagnés = un NOMBRE par match (pas un %) ; une équipe qui a le ballon en dispute moins
+    // (Leverkusen et Bayern derniers de Bundesliga, PSG 6/100 en L1). Rang de l'écart à l'attendu pour sa
+    // possession (régression dans le championnat), pas du nombre brut. Mesure du 2026-12-05 : nombre brut vs
+    // points / match = +0,02 en moyenne sur 10 championnats, vs possession = -0,11 (L1 -0,62).
+    { key: 'physique', titre: 'Physique', parts: [x => x.duels_gagnes], selonPossession: true,
+      det: (x, att) => `${un(+x.duels_gagnes)} duels gagnés par match${att != null ? ` (attendu ${un(att)} pour sa possession)` : ''}` },
     { key: 'dribble', titre: 'Dribble', parts: [x => x.dribbles_reussis], det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
     { key: 'forme', titre: 'Forme', parts: [ptsForme], det: x => `${ptsForme(x)} pts sur les 5 derniers matchs` },
   ];
@@ -146,10 +151,22 @@
   function polygone(teamId, league) {
     const t = league.find(x => x.team_id === teamId);
     if (!t) return null;
+    const poss = x => x.possession_en_pourcentage;
     return POLY_AXES.map(ax => {
-      const r = ax.parts.map(g => rangPct(t, league, g));
+      let parts = ax.parts, attendu = null;
+      if (ax.selonPossession) {
+        // Écart à la droite (valeur ~ possession) ajustée sur les équipes du championnat
+        parts = ax.parts.map(g => {
+          const pool = league.filter(x => ok(g(x)) && ok(poss(x)));
+          if (pool.length < 8) return () => null;
+          const f = fit(pool.map(x => +poss(x)), pool.map(x => +g(x)));
+          if (ok(poss(t))) attendu = f.a + f.b * poss(t);
+          return x => ok(g(x)) && ok(poss(x)) ? +g(x) - (f.a + f.b * poss(x)) : null;
+        });
+      }
+      const r = parts.map(g => rangPct(t, league, g));
       const val = r.some(x => x == null) ? null : r.reduce((a, b) => a + b, 0) / r.length;
-      let det = null; try { det = val == null ? null : ax.det(t); } catch { det = null; }
+      let det = null; try { det = val == null ? null : ax.det(t, attendu); } catch { det = null; }
       return { key: ax.key, titre: ax.titre, val, det };
     });
   }
@@ -179,7 +196,7 @@
     return svg + '</svg>';
   }
   const NOTE_POLY = 'Polygone : rang de l\'équipe dans son championnat sur chaque axe (centre = dernier, bord = premier ; plus grand = mieux). '
-    + 'Attaque = buts et tirs cadrés par match, Défense = buts encaissés, Technique = possession et passes, Physique = duels gagnés, Dribble = dribbles réussis, Forme = points sur les 5 derniers matchs. Survoler un point pour le détail.';
+    + 'Attaque = buts et tirs cadrés par match, Défense = buts encaissés, Technique = possession et passes, Physique = duels gagnés compte tenu de la possession (avoir le ballon en fait disputer moins), Dribble = dribbles réussis, Forme = points sur les 5 derniers matchs. Survoler un point pour le détail.';
 
   // Carte pour un match (index.html, confrontation.html) : deux panneaux de même largeur,
   // un polygone superposé (rang dans le championnat) puis, par équipe, le résumé et l'étiquette de chaque axe.
