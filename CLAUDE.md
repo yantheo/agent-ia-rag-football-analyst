@@ -95,7 +95,8 @@ index.html -> confrontation.html (GitHub Pages)
 
 Fichiers versionnes hors pages : `model.js` (+ `model.tests.js`), `style-jeu.js`, `lecture-contexte.js` (source
 du noeud n8n « Preparer », tests : `node lecture-contexte.js`), `elo-clubs.json` / `elo-mapping.json` (+
-`tools/build_elo_snapshot.py`), `predictions-figees.json`. Locaux, jamais versionnes : `TODO.md` (liste de
+`tools/build_elo_snapshot.py`), `predictions-figees.json`, `donnees/classements/` (instantanes hebdomadaires de
+`classements_foot`, `tools/snapshot_classements.py`). Locaux, jamais versionnes : `TODO.md` (liste de
 travail a jour), `suivi-pronos/` (bilans des soirees, `bilan-figees.js`), `prompts-n8n/` (prompts, workflows,
 banc d'essai, archive — voir la section en fin de fichier), `.env`.
 
@@ -336,7 +337,8 @@ silencieux, tous corriges dans le script :
 - ajouts du 05/12 : repli sur la page du club (`club_page_elo`, nom verifie) si une equipe manque a la page
   d'accueil, controle du pays (suffixe du team_id vs pays ClubElo).
 **Rafraichir chaque semaine** (lundi ou mardi ; ecart moyen 12 pts sur un mois) : `python3
-tools/build_elo_snapshot.py`, `node model.tests.js`, commit de `elo-clubs.json`. Cible (decision du 05/12, voir
+tools/build_elo_snapshot.py`, `node model.tests.js`, **`python3 tools/snapshot_classements.py`**, commit de
+`elo-clubs.json` et du nouvel instantane `donnees/classements/classements-AAAA-MM-JJ.json`. Cible (decision du 05/12, voir
 `TODO.md`) : scraper Elo cote backend + tables Supabase lues par le frontend, au lieu de commits sur GitHub.
 
 **Ecartes volontairement (ne pas reintroduire sans test)** : la forme des 5 derniers matchs comme
@@ -501,12 +503,21 @@ Pieges : le rang 0-100 (premiere version) faisait lire « 0 » comme « nul » ;
 : une equipe qui a le ballon en dispute moins (Leverkusen et Bayern derniers de Bundesliga, PSG 6/100) -> Physique
 = rang de l'ecart a l'attendu pour la possession (lien avec pts/match +0,02 brut -> +0,15). Ecartes : vitesse et
 collectif (pas de donnees), tacles et cartons (plus grand ≠ mieux ; cartons ~9 % de vrais ecarts a 12 matchs).
+**Fiabilite par axe** (part des ecarts entre equipes qui n'est pas du hasard, ~13 matchs ; mesure du 05/12,
+`tools/mesure_fiabilite_style.js` sur la branche) : Attaque = buts 57 % / tirs cadres 65 %, Defense 38 %, Forme ~30 % ;
+**Technique, Physique, Dribble NON mesurees** (pas de donnees par match ; Poisson = maximum seulement). Affichee dans
+l'infobulle de chaque point (`FIABILITE`). **Ponderation `70 + 12 x z x √fiabilite` decidee mais REPORTEE** jusqu'a ce
+que les 6 fiabilites soient mesurees (ponderer 3 axes sur 6 grossirait les autres) ; √ et non x fiabilite (raison
+dans le commentaire de `polygone()`). Mesure attendue par les ecarts entre instantanes hebdomadaires
+(`donnees/classements/`, depuis le 04/12 ; attention : valeurs par match arrondies a 0,1 et possession a l'unite,
+erreur amplifiee par J dans un ecart d'une semaine -> travailler sur des blocs de plusieurs semaines).
 
 **2. Commentaires** (`StyleJeu.profil`, `resume`) : 6 axes compares a l'**attendu pour le niveau** dans le
 championnat (regression sur l'Elo ClubElo ; equipe sans Elo : niveau estime d'apres ses points par match),
 car possession, passes, tirs refletent d'abord la force (possession vs pts/match : 0,54). Axes : controle
 (possession + passes, correlation 0,84 -> un seul axe), percussion (dribbles), volume de tirs cadres, intensite
-defensive (tacles) et duels (attendu = niveau ET possession, `fitN`), precision des centres. Etiquette
+defensive (tacles) et duels (attendu = niveau ET possession, `fitN`), qualite des centres (part de centres reussis :
+execution, pas style — le NOMBRE de centres n'existe pas chez footmercato ; en dernier, mention dans `NOTE`). Etiquette
 « nettement au-dessus / au-dessus / dans la norme / en dessous » (seuils 0,5 et 1 ecart-type) + phrase de resume
 des traits marques. Un axe sans donnees dans le championnat (< 8 equipes) est masque.
 
