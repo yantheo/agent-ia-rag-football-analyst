@@ -266,7 +266,7 @@
         </div>
     </footer>
 
-<script src="model.js?v=2026-11-07a"></script>
+<script src="model.js?v=2026-11-28a"></script>
 <script>
 (function () {
   'use strict';
@@ -421,7 +421,7 @@
   // v1 et v2 restent les références, comparées dans comparaison.html.
   async function fetchAllTeams() {
     return supabaseGet('classements_foot',
-      'select=team_id,championnat,buts_pour,buts_contre,matchs_joues');
+      'select=team_id,championnat,buts_pour,buts_contre,matchs_joues,forme_recente_championnat');
   }
 
   async function fetchJson(path) {
@@ -435,11 +435,15 @@
     const [teams, eloData, mapping] = await Promise.all([
       fetchAllTeams(), fetchJson('elo-clubs.json'), fetchJson('elo-mapping.json'),
     ]);
-    return Modele.v3.prepare(teams, eloData, mapping);
+    const ctx = Modele.v3.prepare(teams, eloData, mapping);
+    ctx.forme = Object.fromEntries(teams.map(t => [t.team_id, t.forme_recente_championnat]));
+    return ctx;
   }
 
   function modelProbs(ctx, m) {
-    return Modele.v3.matchProbabilities(ctx, m.team_id_domicile, m.team_id_exterieur);
+    const p = Modele.v3.matchProbabilities(ctx, m.team_id_domicile, m.team_id_exterieur);
+    if (p) p.meforme = Modele.alerteMeforme(p, ctx.forme[m.team_id_domicile], ctx.forme[m.team_id_exterieur]);
+    return p;
   }
 
   // Écart de niveau = probabilité du favori (plus c'est proche de 1, plus le
@@ -665,6 +669,10 @@
       }
       if (r.probs.v3Repli) {
         out += ` &middot; <span class="xleague" title="Pas de stats de saison pour une des équipes : la moitié « buts de la saison » du modèle est incalculable, probabilités de la v2 seule (Elo des clubs)">v2 seule</span>`;
+      }
+      if (r.probs.meforme) {
+        const nom = r.probs.meforme.cote === 'home' ? r.match.equipe_domicile : r.match.equipe_exterieur;
+        out += ` &middot; <span class="xleague" title="${escapeAttr(nom + ' : ' + r.probs.meforme.pts + ' pts sur ses 5 derniers matchs de championnat. Sur l\'historique (2014-2026), ces favoris nets gagnent 3 à 5 points de moins qu\'annoncé. Conseil non modifié.')}">Favori en méforme</span>`;
       }
       if (r.probs.eloDegrade) {
         out += ` &middot; <span class="xleague" title="${escapeAttr('Elo ClubElo indisponible, Elo moyen du championnat utilisé : ' + (r.probs.eloDegradeDetail || []).join(' ; '))}">Elo approximatif</span>`;

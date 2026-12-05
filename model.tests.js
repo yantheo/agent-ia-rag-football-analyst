@@ -207,6 +207,17 @@
     check('marcheButs : P(+2,5) à μ = 2,5', near(M.marcheButs({ lambdaHome: 1.5, lambdaAway: 1.0 }).pOver, 0.45619, 0.0001));
     check('marcheButs : pari plus à 62 %, aucun à 46 %', M.marcheButs({ lambdaHome: 2, lambdaAway: 1.2 }).pari === 'plus' && M.marcheButs({ lambdaHome: 1.5, lambdaAway: 1.0 }).pari === null);
 
+    // Favori en méforme : Groningen – Willem II du 2026-11-28 (73 %, N D D D N = 2 pts) -> alerte ; 6 pts -> rien.
+    const pG = { pHome: 0.733, pDraw: 0.140, pAway: 0.127 };
+    const aG = M.alerteMeforme(pG, ['N', 'D', 'D', 'D', 'N'], ['N', 'D', 'N', 'D', 'D']);
+    check('alerteMeforme : Groningen 2 pts -> alerte domicile', aG && aG.cote === 'home' && aG.pts === 2, JSON.stringify(aG));
+    check('alerteMeforme : favori à 6 pts -> rien', M.alerteMeforme(pG, ['V', 'V', 'D', 'D', 'D'], null) === null);
+    check('alerteMeforme : favori extérieur', (M.alerteMeforme({ pHome: 0.15, pDraw: 0.2, pAway: 0.65 }, null, ['D', 'D', 'N', 'V', 'N']) || {}).cote === 'away');
+    check('alerteMeforme : 59,4 % affiché 59 -> rien ; 59,6 % -> alerte',
+      M.alerteMeforme({ pHome: 0.594, pDraw: 0.2, pAway: 0.206 }, ['D', 'D', 'D', 'D', 'D'], null) === null
+      && M.alerteMeforme({ pHome: 0.596, pDraw: 0.2, pAway: 0.204 }, ['D', 'D', 'D', 'D', 'D'], null) !== null);
+    check('alerteMeforme : moins de 5 matchs -> rien', M.alerteMeforme(pG, ['D', 'D', 'D'], null) === null);
+
     return results;
   }
 

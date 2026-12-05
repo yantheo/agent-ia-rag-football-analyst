@@ -12,7 +12,14 @@ donnees personnelles (ex: historique de paris reel — voir `.gitignore`).
 
 Pages actuelles :
 - **`index.html`** — Calendrier du jour, comparaison stats, bouton "Analyser" un match. Vue match : bloc
-  « Probabilités du modèle » (`Modele.v3`, meme rendu que `confrontation.html`, `renderModelBox`).
+  « Probabilités du modèle » (`Modele.v3`, meme rendu que `confrontation.html`, `renderModelBox`). Comparaison
+  (`buildComparisonHTML`, copie identique dans `confrontation.html`) : Defense & Discipline (dont tacles / match,
+  sans couleur), Attaque & Finition, Profil & Classement (V/N/D + % de victoires, bilans domicile / exterieur
+  bruts : l'ecart dom / ext d'une equipe est encore du hasard a ~6 matchs de chaque cote, mesure du 02/12),
+  Joueurs cles, puis Style de jeu. Carte « Possession & Jeu » retiree le 02/12 (doublon du Style de jeu).
+  Menu lateral des championnats du jour (meme style que `championnats.html`, ajout du 2026-11-07) : « Tous les
+  championnats » par defaut, filtre cote client sur les `.league-group` (pas de nouvelle requete), choix dans le
+  hash (`index.html#Serie%20A`).
 - **`bankroll.html`** — Suivi de paris personnel (import bwin, saisie manuelle), 100% `localStorage`,
   aucune communication avec un backend.
 - **`meilleurs-paris.html`** — Pre-filtre statistique local (gratuit, `Modele.v3`) des matchs du jour, puis
@@ -31,13 +38,12 @@ Pages actuelles :
   que `championnats.html` : "Tous les championnats" par defaut (20 joueurs par tableau), ou un seul
   championnat (10 joueurs — `TOP_N_ALL` / `TOP_N_LEAGUE`), filtre cote client sans nouvelle requete.
 
-- **`equipe.html?team=<team_id>`** — Fiche d'une equipe (menu « Équipes », apres Championnats ; sans `?team=`, liste de toutes les equipes par championnat) : niveau et
-  forme decoupes en palier + nuances, classement (dont domicile / exterieur), forme, attaque, defense, jeu,
-  joueurs cles, avec le **rang dans le championnat** sur chaque stat chiffree ; bloc « Style de jeu »
-  (controle = possession + passes, percussion = dribbles, volume de tirs cadres, chacun rapporte au
-  championnat ET a l'attendu pour le niveau ; descriptif, pas utilise par le modele) ; menu deroulant de toutes les
-  equipes. Chaque nom d'equipe est un lien vers cette page (`teamLink()` + CSS `a.team-link`, duplique
-  dans championnats, meilleures / pires equipes, buteurs-passeurs et l'en-tete de la comparaison d'index).
+- **`equipe.html?team=<team_id>`** — Fiche d'une equipe (menu « Équipes », apres Championnats ; sans `?team=`, liste
+  de toutes les equipes par championnat) : niveau et forme decoupes en palier + nuances, classement (dont domicile /
+  exterieur), forme, attaque, defense, jeu, joueurs cles, avec le **rang dans le championnat** sur chaque stat
+  chiffree ; bloc « Style de jeu » (voir la section dediee) ; menu deroulant de toutes les equipes. Chaque nom
+  d'equipe est un lien vers cette page (`teamLink()` + CSS `a.team-link`, duplique dans championnats, meilleures /
+  pires equipes, buteurs-passeurs et l'en-tete de la comparaison d'index / confrontation).
 
 - **`confrontation.html?dom=<team_id>&ext=<team_id>`** (menu « Confrontation », apres Équipes, ajout du
   2026-11-05) — deux equipes au choix (toutes ligues), sans passer par le calendrier : probabilites
@@ -50,6 +56,10 @@ Pages actuelles :
 - **`comparaison.html`** (hors menu, non liee) — outil de suivi des modeles : v1 / v2 / v3 / v2-tirs, cotes
   et marche demarge, scores, bilan Brier / log-loss sur les predictions figees, « Mon prono » (voir la
   section des modeles).
+
+**`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : bloc « Style de jeu », charge par `equipe.html`,
+`index.html` et `confrontation.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=`
+dans ces 3 pages.
 
 **`model.js?v=<date>`** est charge par `index.html`, `confrontation.html`, `meilleurs-paris.html` et
 `comparaison.html` : a chaque modification de `model.js`, changer ce `?v=` dans les 4 pages.
@@ -79,8 +89,8 @@ index.html (GitHub Pages)
                        --> Code « Lignes du verdict » --> reponse { output: "<html>" }
 ```
 
-Fichiers versionnes hors pages : `model.js` (+ `model.tests.js`), `lecture-contexte.js` (source du noeud n8n
-« Preparer », tests : `node lecture-contexte.js`), `elo-clubs.json` / `elo-mapping.json` (+
+Fichiers versionnes hors pages : `model.js` (+ `model.tests.js`), `style-jeu.js`, `lecture-contexte.js` (source
+du noeud n8n « Preparer », tests : `node lecture-contexte.js`), `elo-clubs.json` / `elo-mapping.json` (+
 `tools/build_elo_snapshot.py`), `predictions-figees.json`. Locaux, jamais versionnes : `TODO.md` (liste de
 travail a jour), `suivi-pronos/` (bilans des soirees, `bilan-figees.js`), `prompts-n8n/` (prompts, workflows,
 banc d'essai, archive — voir la section en fin de fichier), `.env`.
@@ -149,56 +159,22 @@ existe et que `bankroll_date_fix_ack` n'est pas pose) invite a tout effacer et r
 
 ## Page Meilleurs Paris (meilleurs-paris.html)
 
-Pas de nouveau prompt ni de nouveau workflow n8n : reutilise tel quel le webhook `/webhook/football-analyze`
-existant, match par match. La valeur ajoutee est un **pre-filtre statistique local** (gratuit, sans IA)
-qui choisit quels matchs du jour envoyer a l'agent, plutot que les N premiers par ordre chronologique :
-
-- **Modele de buts attendus (Poisson)**, pas un score composite de labels qualitatifs : pour chaque
-  equipe, `attackIndex` = buts marques/match rapportes a la moyenne de SON championnat (1.0 = dans la
-  moyenne), `defenseIndex` = buts encaisses/match, meme logique. Buts attendus d'un match = moyenne du
-  championnat x attackIndex x defenseIndex adverse (+ leger bonus domicile 1.08 / malus exterieur 0.94).
-  P(victoire domicile/nul/victoire exterieur) calculee par sommation de Poisson sur chaque score possible
-  (tronque a 8 buts). Voir `computeLeagueAverages` / `buildTeamIndices` / `matchProbabilities`.
-- **Shrinkage bayesien** : les moyennes de buts sont tirees vers la moyenne du championnat avec un poids
-  de `SHRINK_K = 6` matchs-equivalents, pour qu'une equipe a 2-3 matchs joues ne paraisse pas
-  artificiellement extreme. Les anciens labels qualitatifs (`etat_fiabilite`, `profil_offensif`,
-  `profil_defensif`) ne sont PLUS utilises ici : ils sont deja derives de ces memes stats par le scraper,
-  les reutiliser en plus aurait compte le meme signal deux fois.
-- Les matchs sont tries par probabilite du favori (`max(pHome, pDraw, pAway)`) decroissante ; seuls les
-  `maxMatches` premiers de ce tri sont envoyes a l'IA.
-- L'**indice de confiance** affiche vient du rapport IA lui-meme (deja present dans son prompt existant,
-  `Faible / Moyen / Élevé`), extrait par regex sur le HTML retourne — **non calibre** : rien dans
-  l'architecture actuelle (pas de table de resultats reels en base, pas d'acces en ecriture Supabase
-  depuis le frontend) ne permet de verifier que "Élevé" correspond a un vrai taux de reussite superieur.
-  Mention explicite de cette limite dans l'UI. Pour vraiment calibrer, il faudrait un scraper de
-  resultats + une table dediee + un acces en ecriture — evolution backend, pas frontend.
-  **Depuis le 2026-11-06** : remplace par le badge « Contexte » de l'IA modele (etiquette calculee par
-  `lecture-contexte.js`, voir la section de l'agent IA) — toujours non calibre, meme limite.
-- **REMPLACE le soir meme par le modele v2 (voir section "Modele de prediction v2")** : la page utilise
-  desormais `Modele.v2` (Elo des clubs) ; l'etiquette "inter-ligues" est devenue "Champions League"
-  (ou "Coupe d'Europe"), et "Elo approximatif" signale une equipe sans Elo ClubElo. Le paragraphe
-  ci-dessous decrit la correction v1, conservee dans `Modele.v1` comme reference.
-- **v3 EN PRODUCTION depuis le 2026-11-05** (voir « Piste v3 ») : la page utilise `Modele.v3` (moyenne
-  50/50 v1/v2, `moy-v1v2-w50`). Repli explicite sur la v2 si la v1 est incalculable (equipe sans stats de
-  saison) : badge « v2 seule ». Seuils des badges (60 % / 45 %) gardes tels quels, a revoir avec les
-  donnees (la moyenne resserre un peu les probabilites).
-- **Matchs inter-ligues (ajout du 2026-11-03, v1)** : les indices etant relatifs a CHAQUE championnat, le
-  modele supposait qu'une equipe moyenne de Liga vaut une equipe moyenne de Premier League ou de Super
-  Lig (Barcelone - Aston Villa donne a 83 %). Entre deux championnats differents, les buts attendus sont
-  multiplies / divises par `exp(ELO_GOAL_K x ecart)`, ou ecart = difference d'Elo moyen des deux ligues
-  (table `LEAGUE_ELO`, source ClubElo, classement du 2026-11-02, a rafraichir de temps en temps).
-  `ELO_GOAL_K = 0.00225` calibre pour que deux equipes moyennes de leur ligue donnent la meme esperance
-  de resultat que la formule Elo `1/(1+10^(-ecart/400))` (100 pts = x1,25 sur les buts). Matchs internes a
-  un championnat : inchanges. Effet le 2026-11-03 : Barcelone - Aston Villa 83 % -> 73 %, Man United -
-  Rome 65 % -> 49 % (Rome), Galatasaray - Stuttgart 62 % (Galatasaray) -> 41 % (Stuttgart). Mention
-  "inter-ligues" sur la carte. Limite : la Ligue des Champions a son propre contexte (rotation, enjeu)
-  que le modele ignore.
-- **Badge** : nom du favori devant le pourcentage ("Rome 49%") et les 3 issues au survol — avant, "65%"
-  ne disait pas a quelle equipe il correspondait.
-- **Cache** : au chargement, le modele est recalcule sur les resultats en cache (`refreshModel`, sans
-  appel IA) : un changement de modele s'applique aux analyses deja faites sans consommer de credits.
-- Resultats mis en cache en `localStorage` (cle `meilleurs_paris_cache_v1`) par date du jour, pour ne
-  pas re-declencher des appels OpenAI a chaque visite.
+Pas de nouveau prompt ni de nouveau workflow n8n : reutilise tel quel le webhook `/webhook/football-analyze`,
+match par match. Valeur ajoutee = **pre-filtre statistique local** (gratuit, sans IA) qui choisit quels matchs du
+jour envoyer a l'agent :
+- **Modele : `Modele.v3`** (voir la section des modeles), repli explicite sur la v2 si la v1 est incalculable
+  (badge « v2 seule ») ; « Elo approximatif » = equipe sans Elo ClubElo ; « Champions League » / « Coupe
+  d'Europe » pour les matchs inter-ligues. Historique : v1 (Poisson, 02/11) -> v2 (Elo, 03/11) -> v3 (05/11).
+- Matchs tries par probabilite du favori (`max(pHome, pDraw, pAway)`) decroissante ; seuls les `maxMatches`
+  premiers sont envoyes a l'IA. Seuils des badges 60 % / 45 % (a revoir avec les donnees).
+- **Badge** : nom du favori devant le pourcentage (« Rome 49% »), les 3 issues au survol ; badge « Favori en
+  méforme » (voir cette section).
+- **Badge « Contexte : FAVORABLE / MITIGÉ / DÉFAVORABLE »** lu dans le rapport de l'IA (etiquette calculee par
+  `lecture-contexte.js` ; l'ancien « Indice de confiance » est encore lu pour le cache). **Non calibre** : rien
+  ne permet aujourd'hui de verifier qu'une etiquette correspond a un vrai taux de reussite (il faudrait une table
+  de resultats -> journalisation, voir `TODO.md`). Limite mentionnee dans l'UI.
+- **Cache** `localStorage` (`meilleurs_paris_cache_v1`, par date du jour) pour ne pas relancer d'appels OpenAI ;
+  au chargement, le modele est recalcule sur les resultats en cache (`refreshModel`, sans appel IA).
 
 ## Page Buteurs & Passeurs (buteurs-passeurs.html)
 
@@ -335,15 +311,29 @@ publiques) ; l'avantage eventuel est sur les marches de buts.
 = nouvelle valeur (`v1-poisson-k6`, `v2-elo-k13`, `v2-elo-k13-tirs`...), sinon un log melangeant
 plusieurs versions est inexploitable pour une comparaison appariee.
 
-**Elo des clubs — le piege du mapping des noms.** `elo-mapping.json` (team_id -> nom ClubElo, releve a
-la main) + `elo-clubs.json` (instantane genere par `tools/build_elo_snapshot.py`). Le rapprochement
-automatique des noms donnait **Inter Milan -> "Milan" et PSG -> "Paris FC"** : des Elo credibles mais
-faux, sans aucune erreur (meme famille que les bugs bwin). D'ou : table explicite versionnee, controle
-qu'aucun club ClubElo n'est attribue deux fois, fallback explicite (Elo moyen du championnat + prediction
-`eloDegrade`) et compteur console des equipes sans Elo. Toute nouvelle equipe (promue, adversaire de
-Coupe d'Europe en `-eu`) doit etre ajoutee au mapping. L'API ClubElo n'existe qu'en HTTP : inutilisable
-depuis GitHub Pages (contenu mixte) -> cible = scraper backend + table Supabase ; l'instantane date du
-2026-11-02 et 11 equipes absentes de la page d'accueil ClubElo sont en Elo degrade.
+**Elo des clubs — le piege du mapping des noms.** `elo-mapping.json` (team_id -> nom ClubElo, releve a la main)
++ `elo-clubs.json` (instantane genere par `tools/build_elo_snapshot.py`, avec `moyennes_championnats` = Elo moyen
+de chaque ligue, aussi utilise par le polygone du Style de jeu). Le rapprochement automatique des noms donnait
+**Inter Milan -> "Milan" et PSG -> "Paris FC"** : des Elo credibles mais faux, sans aucune erreur (meme famille que
+les bugs bwin). D'ou : table explicite versionnee, controle qu'aucun club ClubElo n'est attribue deux fois, repli
+explicite (Elo moyen du championnat + prediction `eloDegrade` « Elo approximatif ») et compteur console des equipes
+sans Elo. Toute nouvelle equipe (promue, adversaire de Coupe d'Europe en `-eu`) doit etre ajoutee au mapping.
+`Modele.v1` garde sa propre table `LEAGUE_ELO` (ClubElo du 02/11), figee avec la v1 (reference, ne pas modifier).
+
+**Snapshot actuel : ClubElo du 2026-12-04** (genere le 05/12) : 199 equipes avec Elo, **0 en Elo approximatif**.
+Lecture de la page ClubElo (clubelo.com, HTTPS ; l'API api.clubelo.com ne repondait pas le 05/12) — pieges, tous
+silencieux, tous corriges dans le script :
+- 03/11 : Elo impossibles (Lorient 157, Atalanta 210, Benfica 554... retires le 07/11) -> garde-fou : refus de tout
+  Elo hors 1000-2500 ;
+- 05/12 : (1) la page commence par un tableau des prochains matchs (« ALA | Alaves | 129 », 129 = rang mondial)
+  -> lecture a partir de « Page created on » ; (2) un club sans rang mondial suit directement le precedent et etait
+  saute (le motif consommait le « | » final) — c'est ce bug qui avait laisse 11 equipes « sans Elo » le 02/11 ;
+  (3) codes club non ASCII (BAŞ, ÇOR) refuses ;
+- ajouts du 05/12 : repli sur la page du club (`club_page_elo`, nom verifie) si une equipe manque a la page
+  d'accueil, controle du pays (suffixe du team_id vs pays ClubElo).
+**Rafraichir chaque semaine** (lundi ou mardi ; ecart moyen 12 pts sur un mois) : `python3
+tools/build_elo_snapshot.py`, `node model.tests.js`, commit de `elo-clubs.json`. Cible (decision du 05/12, voir
+`TODO.md`) : scraper Elo cote backend + tables Supabase lues par le frontend, au lieu de commits sur GitHub.
 
 **Ecartes volontairement (ne pas reintroduire sans test)** : la forme des 5 derniers matchs comme
 facteur (deja dans les totaux et dans l'Elo, sur-ajustement mesure), Dixon-Coles (le double Poisson donne
@@ -395,10 +385,9 @@ Brier v2 0,543, v3 0,551, v1 0,569 — trop peu pour conclure, la décision repo
   proches en C1/C3/C4. À juger sur plusieurs soirées de matchs européens (écart au marché journalisé +
   résultats), pas sur Lens – Côme seul (ça ne corrige qu'une partie de l'écart).
 - **Avantage du terrain par championnat** lissé vers 65 (mesuré le 2026-11-03 : Championship ~58,
-  Serie A ~8, Eredivisie ~-24, Bundesliga ~97, bruit ±25) — jamais par équipe (6 matchs = bruit) ; et
-  **K_LISSAGE plus faible** (~7,5 estimé).
-- **Tirs cadrés** : attaque = 35 % buts + 65 % tirs cadrés (plus stables, moins de chance, se stabilisent
-  plus vite ; principe des xG). Limite : pas de tirs cadrés concédés en base -> défense toujours sur les buts.
+  Serie A ~8, Eredivisie ~-24, Bundesliga ~97, bruit ±25) — jamais par équipe (6 matchs = bruit). (K_LISSAGE plus
+  faible : contredit par le rétro-test du 07/11, moins lisser dégrade le +/- 2,5.)
+- **Tirs cadrés** : testé comme v2-tirs (ci-dessous) : = v2 sur 23 000 matchs, pas retenu.
 - **Mesure de la saison = buts seulement** (att/def lissés). Autres stats volontairement exclues du
   modèle : efficacité (composante des buts + forte régression vers la moyenne = double comptage),
   forme 5 matchs (déjà dans les totaux, bruit), possession (style, pouvoir prédictif résiduel ~nul),
@@ -414,7 +403,8 @@ sur le 1X2. Rétro-test reconstruit du 06/11 (15 matchs) : Brier +2,5 0,239 vs 0
 trop peu pour décider. `comparaison.html` l'affiche (1X2 + « +2,5 v2 → tirs ») avec un bilan « Marché des buts » ;
 `predictions-figees.json` stocke depuis le 07/11 `pt` (v2-tirs), `o2` / `ot` (P(+2,5) v2 = prod / v2-tirs) et
 `conseil_probas`. Conséquence pour `lecture-contexte.js` : la phrase « transforme X % de ses tirs cadrés… ce rythme
-devrait baisser » (seuil fixe 0,38) signale surtout du bruit (à ~50 tirs, ~16 % des équipes normales le franchissent).
+devrait baisser » signalait surtout du bruit -> retirée en v10c. Rétro-test du 07/11 (branche) : v2-tirs = v2, pas de
+passage en prod.
 
 **Ce qu'il ne faut pas attendre** : comparer v1 et v2 par Brier score apparie demande ~600 matchs
 logges (6 a 8 semaines) ; la calibration par tranches ~400 matchs par tranche ; detecter un avantage
@@ -572,33 +562,88 @@ node tools/retro_test_1x2.js               # 1/N/2 : v1, v2, v3 (Elo maison) ; E
 Rapports : `donnees/rapports/*.md` (locaux). `donnees/` doit etre reconstruit sur une autre machine (import).
 
 **Prochaines etapes (dans l'ordre, a valider par l'utilisateur)** :
-1. Refaire `retro_test_1x2.js` avec l'Elo historique ClubElo quand l'API repondra (http://api.clubelo.com/,
-   en panne le 2026-11-07 ; ne pas contourner la protection anti-robots du site) : trancher v3 contre v2.
+1. Refaire `retro_test_1x2.js` avec l'Elo historique ClubElo quand l'API repondra (api.clubelo.com : en panne
+   le 2026-11-07, toujours sans reponse le 2026-12-05 alors que le site clubelo.com repond ; ne pas contourner une
+   protection anti-robots) : trancher v3 contre v2.
 2. Version « buts calibres » (lissage plus fort, ex. K 50, eventuellement melangee au taux du championnat) :
    nouvelle `version_modele` testee ici, comparee a v2 sur le +/- 2,5 et sur la regle de conseil.
 3. Plus tard, seulement si les probabilites buteur sont voulues : pages de match footmercato (joueurs, compos,
    absences), stats joueurs en championnat (corrige B1), P(buteur | titulaire).
 
-## Etat actuel (2026-11-07)
+## Avertissement « Favori en méforme » (2026-11-28)
 
-- **En production** : modele **v3** (Calendrier, Confrontation, Meilleurs Paris) ; agent IA **v10c**
-  (gpt-4.1-mini) ; scraper avec libelles « Niveau » / « Forme » ; scrape quotidien a **00h30** (a 00h00,
-  footmercato affichait encore les matchs de la veille ; verifie le 07/11 : 43 matchs du jour en base).
+`Modele.alerteMeforme(p, formeDom, formeExt)` : favori net (>= 60 % affiché) avec <= 5 pts sur ses 5 derniers
+matchs de championnat (`forme_recente_championnat`, ajoutee au select du contexte modele). Affiche une note
+dans le bloc « Probabilités du modèle » (index, confrontation) et un badge sur Meilleurs Paris. **Affichage
+seul** : conseil, `lignesVerdict` et payload n8n inchanges. Origine : Groningen – Willem II (73 %, 2 pts sur
+15, contexte FAVORABLE car la regle de forme de `lecture-contexte.js` ne compare que les deux equipes).
+Retro-test (`tools/retro_test_forme.js`, branche `donnees-reelles`) : ces favoris gagnent ~3-5 pts de moins
+qu'annonce ; « pas de pari » sur eux reduit la perte (-0,9 % -> -0,6 % en v3) mais ~1,5-2 sigma, seuil choisi
+apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soirees et l'Elo ClubElo confirment.
+
+## Etat actuel (2026-12-05)
+
+- **En production** : modele **v3** (Calendrier, Confrontation, Meilleurs Paris) + avertissement « Favori en
+  méforme » ; agent IA **v10c** (gpt-4.1-mini) ; Style de jeu (polygone + commentaires) sur Équipe, Calendrier,
+  Confrontation ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
+  matchs de la veille).
 - **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
-  predictions figees dans `predictions-figees.json` (04/11 et 07/11 ; a completer AVANT chaque soiree si la page
-  n'a pas ete ouverte avant les matchs). Bilans des soirees : `suivi-pronos/` (local).
-- **Bug corrige le 2026-11-07 : 5 Elo impossibles dans `elo-clubs.json`** depuis le snapshot du 2026-11-03
-  (Deportivo 112, Lorient 157, Atalanta 210, Gil Vicente 423, Benfica 554 : erreur de lecture de la page ClubElo,
-  aucune erreur levee). Effet en prod v3 : Espanyol – Deportivo 63/19/19 au lieu de 37/27/36. Retires (Elo moyen
-  du championnat, prediction « Elo approximatif ») ; valeurs gardees dans `elo_invalides_retires`.
-  `build_elo_snapshot.py` refuse desormais un Elo hors 1000-2500. **A refaire** : snapshot complet quand ClubElo
-  repond (403 Cloudflare / API 502 le 07/11). Les predictions figees de ces equipes (03/11 -> 07/11) restent
-  biaisees : a signaler dans les bilans.
-- **Prochaines etapes** (detail et priorites dans `TODO.md`, local) : bilan de la soiree du 07/11, snapshot
-  ClubElo, journalisation des analyses (table Supabase ecrite par n8n), seuils de conseil 60 / 45 %, seuils de
-  `lectureContexte` relatifs au championnat, decision sur la v2-tirs, Elo quotidien.
+  predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
+  soiree suivie). Bilans des soirees : `suivi-pronos/` (local, dernier : 07/11). Les predictions figees du 03/11
+  au 07/11 des 5 equipes a Elo impossible (Deportivo, Lorient, Atalanta, Gil Vicente, Benfica) sont biaisees.
+- **Prochaines etapes** : `TODO.md` (local) — scraper Elo backend, rattraper le gel des predictions,
+  decisions en attente (conseil « moins de 2,5 », v3 contre v2, « Favori en méforme »), journalisation.
 - **Reprendre une session** : lire `TODO.md`, tester localement (`python3 -m http.server 8000` a la racine,
   `?n8n=test` pour l'agent de test), `node model.tests.js` et `node lecture-contexte.js` apres toute modif.
+
+## Style de jeu (`style-jeu.js`, 2026-11-07 -> 2026-12-05)
+
+Descriptif seulement : **jamais utilise par le modele ni par l'IA**. Une seule source, `style-jeu.js` (objet
+`StyleJeu`), chargee par `equipe.html` (carte de l'equipe seule), `index.html` (vue match) et `confrontation.html`
+(carte des deux equipes, `StyleJeu.chargerCarteMatch` : requete des deux championnats + `elo-clubs.json`, chargee
+apres la comparaison sans la bloquer, sous Profil & Classement / Joueurs cles).
+
+**1. Polygone facon PES** (`StyleJeu.polygone(id, ligue, moyennes_championnats)`, `polygoneSVG`). 6 axes ou
+**plus grand = mieux** : Attaque (buts + tirs cadres /match), Defense (buts encaisses /match), Technique
+(possession + precision des passes), Physique (duels gagnes, voir piege), Dribble (dribbles reussis /match), Forme
+(pts sur les 5 derniers matchs). Note = **70 + 12 x z** (z = ecart a la moyenne de SON championnat en
+ecarts-types ; axe a deux composantes = moyenne des z), bornee 40-99, **+ niveau de la ligue** pour Attaque /
+Defense / Forme : (Elo moyen du championnat − 1672) x 3,6 / 4,1 / 6 pts par 100 Elo (derive du x1,25 buts par 100
+Elo du modele et de la dispersion mesuree le 05/12). Technique, Physique, Dribble restent relatifs a la ligue
+(style). Dessin de 40 (centre) a 100 ; pointilles = 70 (equipe moyenne). Superpose vert / rouge en comparaison.
+Pieges : le rang 0-100 (premiere version) faisait lire « 0 » comme « nul » ; **duels gagnes = un NOMBRE** (pas un %)
+: une equipe qui a le ballon en dispute moins (Leverkusen et Bayern derniers de Bundesliga, PSG 6/100) -> Physique
+= rang de l'ecart a l'attendu pour la possession (lien avec pts/match +0,02 brut -> +0,15). Ecartes : vitesse et
+collectif (pas de donnees), tacles et cartons (plus grand ≠ mieux ; cartons ~9 % de vrais ecarts a 12 matchs).
+
+**2. Commentaires** (`StyleJeu.profil`, `resume`) : 6 axes compares a l'**attendu pour le niveau** dans le
+championnat (regression sur l'Elo ClubElo ; equipe sans Elo : niveau estime d'apres ses points par match),
+car possession, passes, tirs refletent d'abord la force (possession vs pts/match : 0,54). Axes : controle
+(possession + passes, correlation 0,84 -> un seul axe), percussion (dribbles), volume de tirs cadres, intensite
+defensive (tacles) et duels (attendu = niveau ET possession, `fitN`), precision des centres. Etiquette
+« nettement au-dessus / au-dessus / dans la norme / en dessous » (seuils 0,5 et 1 ecart-type) + phrase de resume
+des traits marques. Un axe sans donnees dans le championnat (< 8 equipes) est masque.
+
+**Donnees** : colonnes `tacles_reussis`, `duels_gagnes`, `precision_centres_en_pourcentage` ajoutees le 01/12
+(onglet Stats footmercato, backend `scraper_detail_team.py`). Mesures qui ont ecarte d'autres idees (02/12) : % de
+tirs cadres (total des tirs absent de footmercato ; ~11 % de vrais ecarts a 13 matchs sur football-data), % de
+victoires domicile / exterieur (0 % de vrais ecarts a ~6 matchs), age, part du meilleur buteur, penalties (hasard).
+Tests de non-regression faits a chaque etape : memes resultats sur les 192 equipes pour les axes existants.
+
+## Branche experimentale `donnees-reelles` (2026-11-07)
+
+Chantier « donnees reelles » (historique football-data 2012 -> 2026, correspondance des equipes, retro-tests)
+sur la branche `donnees-reelles`, **jamais fusionnee sans accord de l'utilisateur** : l'appli de `main` doit
+garder son essence, et toute nouvelle version doit rester comparable a v1 / v2 / v3. Detail, commandes et
+resultats : CLAUDE.md de la branche. Constats qui concernent la prod (rien n'a ete change) :
+- conseil « moins de 2,5 » trop optimiste (56 % gagnes pour 65 % annonces sur ~4 000 matchs, -6,2 % a la cote
+  de cloture) ; « plus de 2,5 » -3,3 % ; decision utilisateur en attente ;
+- v2-tirs = v2 sur 23 000 matchs (pas de passage en prod) ;
+- 1/N/2 : v1 nettement la moins bonne ; v3 probablement pas meilleure que v2 seule (Elo approche, a confirmer
+  avec l'Elo ClubElo historique) ;
+- favori net en meforme : ~3-5 pts de moins que la calibration (28/11, origine de l'avertissement) ;
+- attaque > defense dans les buts (poids 0,87 / 0,68), mais la variante « defense allegee » ne gagne presque rien
+  en v3 (02/12) : rien change.
 
 ## Chronologie
 
@@ -613,14 +658,19 @@ Rapports : `donnees/rapports/*.md` (locaux). `donnees/` doit etre reconstruit su
 - **2026-11-06** : agent « IA modele » v10 en prod (decisions sorties du LLM), puis rounds 1 + 2 le soir
   (risques ecrits par le code, gpt-4.1-mini) ; probabilites du modele sur le Calendrier.
 - **2026-11-07** : v10c ; v2-tirs suivie dans comparaison ; 5 Elo impossibles retires ; bloc « Style de jeu » ;
-  rangement des fichiers locaux (`prompts-n8n/archive/`).
+  rangement des fichiers locaux (`prompts-n8n/archive/`) ; ouverture de la branche `donnees-reelles`.
+- **2026-11-28** : avertissement « Favori en méforme ».
+- **2026-12-01 / 02** : Style de jeu sur Calendrier et Confrontation (`style-jeu.js`) ; scraper : tacles, duels,
+  centres ; comparaison reorganisee ; retro-test attaque / defense (branche, non retenu).
+- **2026-12-05** : polygone facon PES ; snapshot Elo ClubElo du 04/12 (3 bugs de lecture corriges) ; menage de la
+  documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`).
 
 ## Historique git
 
 L'historique de ce repo a ete force-push/reecrit a un moment (plusieurs versions du frontend ont
 coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version calendrier actuelle).
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
-`main` est la seule branche.
+Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section).
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
