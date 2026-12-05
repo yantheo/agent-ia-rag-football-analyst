@@ -367,6 +367,19 @@ Coupe d'Europe en `-eu`) doit etre ajoutee au mapping. L'API ClubElo n'existe qu
 depuis GitHub Pages (contenu mixte) -> cible = scraper backend + table Supabase ; l'instantane date du
 2026-11-02 et 11 equipes absentes de la page d'accueil ClubElo sont en Elo degrade.
 
+**Snapshot Elo du 2026-12-05 (classement ClubElo du 2026-12-04)** : clubelo.com repond de nouveau (HTTPS, sans
+blocage). 199 equipes avec Elo, **0 en Elo degrade** (avant : 183 + 16 sans Elo). Trois bugs de lecture de
+`build_elo_snapshot.py` corriges, tous silencieux : (1) la page commence desormais par un tableau des prochains
+matchs (« ALA | Alaves | 129 », 129 = rang mondial) lu comme un Elo -> lecture a partir de « Page created on » ;
+(2) un club sans rang mondial suit directement le precedent et etait saute (le motif consommait le « | » final)
+-> lookahead : c'est ce bug qui avait laisse 11 equipes « sans Elo » le 02/11 (Laval, Sochaux, Telstar...), noms
+ajoutes au mapping ; (3) codes club avec lettre turque (BAŞ, ÇOR) refuses -> Başakşehir, Çorum. Ajouts : repli sur
+la page du club (`club_page_elo`, nom verifie) pour une equipe absente de la page d'accueil, et controle du pays
+(suffixe du team_id vs pays ClubElo). Les 5 Elo retires le 07/11 (Atalanta, Benfica, Lorient, Depor, Gil Vicente)
+sont revenus avec des valeurs plausibles. Ecart moyen sur un mois : 11,7 pts (max ±32). **Rafraichir chaque
+semaine** (lundi ou mardi, apres les matchs du week-end) : `python3 tools/build_elo_snapshot.py`, puis
+`node model.tests.js`, commit de `elo-clubs.json`.
+
 **Ecartes volontairement (ne pas reintroduire sans test)** : la forme des 5 derniers matchs comme
 facteur (deja dans les totaux et dans l'Elo, sur-ajustement mesure), Dixon-Coles (le double Poisson donne
 deja 25 % de nuls a T=2,8, dans la fourchette europeenne 24-26 % ; a reconsiderer si les nuls observes
