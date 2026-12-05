@@ -535,6 +535,16 @@ predictions figees). Donc : v1 / v2 / v3 restent intactes dans `model.js`, chaqu
   (z 5,2 ; deja vu le 07/11 : 71 % pour 68,5 %). Indices seulement (n petits, une vingtaine de comparaisons) : PL +
   Championship avant 15 h, favoris nets 61 % pour 67 % (184 paris, z -1,5) ; 18-20 h, -0,11 but (z -2,6). Rien change.
 
+- `tools/mesure_fiabilite_style.js` (2026-12-05, debrief « peut-on determiner un jeu d'equipe ? ») : part de vrais
+  ecarts entre equipes a ~13 matchs pour les axes du polygone. Moities de saison (football-data, 120 championnats-
+  saisons, moities tirees au hasard -> Spearman-Brown) : buts pour 57 %, buts contre 38 %, tirs cadres 65 % ; forme
+  (pts sur 5 matchs) ~30 %, et elle predit les 5 matchs suivants moins bien (r 0,37) que les 8 matchs d'avant (0,43)
+  ou la saison (0,49). Plancher de Poisson (192 equipes au 04/12, borne haute) : dribbles 76 %, duels 72 %, Physique
+  69 %, tacles 49 % ; sur les tirs cadres le vrai bruit est ~1,25x la variance de Poisson (72 % -> 65 %). Possession /
+  passes non mesurables (pas de donnees par match). footmercato ne donne ni le nombre de passes ni le nombre de
+  centres (PPDA et volume de centres impossibles) ; football-data n'a pas la possession (test d'interaction de styles
+  impossible sur l'historique). Rien change en prod.
+
 **Constats sur les sources (2026-11-07)** :
 - football-data 2026/27 : 10 championnats, tirs cadres, **xG** (nouveau, source non indiquee : a identifier),
   cotes bwin, **cloture Betfair Exchange** ; **plus de Pinnacle** (present jusqu'en 2025/26 -> mesure contre
