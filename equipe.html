@@ -90,6 +90,8 @@
         }
         .kpi b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; color: var(--green-primary); }
         .kpi span { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+        .today-link { color: var(--green-primary); font-weight: 600; text-decoration: none; }
+        .today-link:hover { text-decoration: underline; }
         .today {
             margin-top: 14px; display: inline-block; font-size: 0.85rem; color: var(--gold);
             border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 100px; padding: 4px 12px;
@@ -308,8 +310,10 @@
     const R = (get, lower) => rankOf(t, league, get, lower);
     const perMatch = k => x => x.matchs_joues ? x[k] / x.matchs_joues : null;
 
+    // Lien vers la page du match (confrontation.html en mode « Match du jour », retour vers cette fiche)
+    const lienMatch = m => m.match_id ? `confrontation.html?${new URLSearchParams({ dom: m.team_id_domicile, ext: m.team_id_exterieur, match: m.match_id, src: 'equipe', team: t.team_id })}` : null;
     const todayHTML = todayMatch ? `<div class="today">&#9917; Joue aujourd'hui${todayMatch.heure ? ' à ' + esc(todayMatch.heure) : ''} :
-      ${esc(todayMatch.equipe_domicile)} – ${esc(todayMatch.equipe_exterieur)}</div>` : '';
+      ${lienMatch(todayMatch) ? `<a class="today-link" href="${lienMatch(todayMatch)}">${esc(todayMatch.equipe_domicile)} – ${esc(todayMatch.equipe_exterieur)} &rarr;</a>` : `${esc(todayMatch.equipe_domicile)} – ${esc(todayMatch.equipe_exterieur)}`}</div>` : '';
     const stale = fresh(t) ? '' : `<div class="today" style="color:var(--red);border-color:var(--red)">Données de plus de 3 jours (${esc((t.updated_at || '').slice(0, 10))})</div>`;
 
     document.title = `${t.equipe} | Football Analyste`;
@@ -412,7 +416,7 @@
       const tomorrow = new Date(Date.now() + 86400000).toLocaleDateString('sv-SE');
       const [league, matches, eloData] = await Promise.all([
         sb('classements_foot', `championnat=eq.${encodeURIComponent(t.championnat)}&select=*`),
-        sb('calendrier', `date_match=gte.${today}&date_match=lt.${tomorrow}&or=(team_id_domicile.eq.${encodeURIComponent(teamId)},team_id_exterieur.eq.${encodeURIComponent(teamId)})&select=equipe_domicile,equipe_exterieur,heure`).catch(() => []),
+        sb('calendrier', `date_match=gte.${today}&date_match=lt.${tomorrow}&or=(team_id_domicile.eq.${encodeURIComponent(teamId)},team_id_exterieur.eq.${encodeURIComponent(teamId)})&select=equipe_domicile,equipe_exterieur,heure,match_id,team_id_domicile,team_id_exterieur`).catch(() => []),
         fetch('elo-clubs.json').then(r => r.ok ? r.json() : null).catch(() => null),
       ]);
       const lg = league.filter(fresh);

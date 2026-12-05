@@ -806,7 +806,11 @@
             if (dom) q.set('dom', dom);
             if (ext) q.set('ext', ext);
             if (matchCtx && (matchCtx.team_id_domicile !== dom || matchCtx.team_id_exterieur !== ext)) { matchCtx = null; majModeMatch(); }
-            if (matchCtx) { q.set('match', matchCtx.match_id); if (SOURCE === 'paris') q.set('src', 'paris'); }
+            if (matchCtx) {
+                q.set('match', matchCtx.match_id);
+                if (SOURCE !== 'calendrier') q.set('src', SOURCE);
+                if (SOURCE === 'equipe' && QS.get('team')) q.set('team', QS.get('team'));
+            }
             const s = q.toString();
             history.replaceState(null, '', s ? `?${s}` : location.pathname);
         }
@@ -979,9 +983,16 @@
         // Match précis (&match=, depuis le Calendrier ou Meilleurs Paris, `&src=paris`) : titre « Match du jour »,
         // équipes NON modifiables (choix masqué), menu et lien retour vers la page d'origine. Confrontation par le menu
         // (sans &match) = comparaison libre, réservée aux affiches hors scraping (coupes nationales / européennes).
-        const SOURCE = new URLSearchParams(location.search).get('src') === 'paris' ? 'paris' : 'calendrier';
+        const QS = new URLSearchParams(location.search);
+        const SOURCE = ['paris', 'equipe'].includes(QS.get('src')) ? QS.get('src') : 'calendrier';
+        const ORIGINE = {
+            paris: { href: () => 'meilleurs-paris.html', texte: 'Retour aux meilleurs paris', nav: 'nav-best', page: 'meilleurs-paris.html' },
+            equipe: { href: () => 'equipe.html?team=' + encodeURIComponent(QS.get('team') || (matchCtx && matchCtx.team_id_domicile) || ''),
+                      texte: 'Retour à la fiche de l\'équipe', nav: 'nav-team', page: 'equipe.html' },
+            calendrier: { href: () => 'index.html', texte: 'Retour au calendrier', nav: 'nav-calendar', page: 'index.html' },
+        };
         function majModeMatch() {
-            const m = matchCtx, paris = SOURCE === 'paris';
+            const m = matchCtx, o = ORIGINE[SOURCE];
             document.getElementById('page-h2').textContent = m ? 'Match du jour' : 'Confrontation';
             document.getElementById('page-sub').textContent = m
                 ? 'Probabilités, comparaison et style de jeu du match, puis analyse IA.'
@@ -989,16 +1000,15 @@
             document.getElementById('picker-bar').style.display = m ? 'none' : '';
             const back = document.getElementById('back-cal');
             back.style.display = m ? '' : 'none';
-            back.href = paris ? 'meilleurs-paris.html' : 'index.html';
-            back.innerHTML = paris ? '&#8592; Retour aux meilleurs paris' : '&#8592; Retour au calendrier';
+            back.href = o.href();
+            back.innerHTML = '&#8592; ' + o.texte;
             // Retour par l'historique quand on vient bien de cette page (garde le championnat / les analyses affichées)
             back.onclick = () => {
                 const r = document.referrer;
-                if (r && (paris ? r.includes('meilleurs-paris.html') : (r.includes('index.html') || /\/(#.*)?$/.test(r)))) { history.back(); return false; }
+                if (r && (r.includes(o.page) || (SOURCE === 'calendrier' && /\/(#.*)?$/.test(r)))) { history.back(); return false; }
             };
             document.getElementById('nav-versus').classList.toggle('active', !m);
-            document.getElementById('nav-calendar').classList.toggle('active', !!m && !paris);
-            document.getElementById('nav-best').classList.toggle('active', !!m && paris);
+            for (const k of Object.keys(ORIGINE)) document.getElementById(ORIGINE[k].nav).classList.toggle('active', !!m && k === SOURCE);
             document.title = m ? `${m.equipe_domicile} – ${m.equipe_exterieur} | Football Analyste` : 'Confrontation | Football Analyste';
         }
 

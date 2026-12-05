@@ -49,8 +49,9 @@ Pages actuelles :
   Classement avec V/N/D + % de victoires et bilans domicile / exterieur bruts — l'ecart dom / ext d'une equipe est
   encore du hasard a ~6 matchs de chaque cote, Joueurs cles), Style de jeu, bouton « Analyser » -> webhook n8n.
   Avec `match` : titre « Match du jour », **equipes non modifiables** (choix masque, demande de l'utilisateur),
-  menu et lien retour vers la page d'origine (`&src=paris` = Meilleurs Paris, sinon Calendrier ; retour par
-  l'historique si on en vient), payload IA avec `match_id`, vrai championnat et `date_match` du calendrier.
+  menu et lien retour vers la page d'origine (`ORIGINE` : `&src=paris` = Meilleurs Paris, `&src=equipe&team=<id>` =
+  fiche equipe — lien « Joue aujourd'hui » d'`equipe.html` —, sinon Calendrier ; retour par l'historique si on en
+  vient), payload IA avec `match_id`, vrai championnat et `date_match` du calendrier.
   **Sans `match` (menu « Confrontation »)** : comparaison libre, reservee aux affiches hors scraping (coupes
   nationales / europeennes) : `match_id: null`, championnat = « A / B (confrontation hors championnat) » si ligues
   differentes. Analyses en cache
