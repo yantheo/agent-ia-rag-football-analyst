@@ -188,7 +188,7 @@
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
-<script src="style-jeu.js?v=2026-12-05b"></script>
+<script src="style-jeu.js?v=2026-12-05c"></script>
 <script>
 (function () {
   'use strict';
@@ -300,7 +300,7 @@
         ${poly ? '<br>' + StyleJeu.NOTE_POLY : ''}</div></div>`;
   }
 
-  function render(t, league, todayMatch, elo) {
+  function render(t, league, todayMatch, elo, moyLigues) {
     const j = t.matchs_joues || 0;
     const ppm = j ? t.points / j : null;
     const diff = (t.buts_pour ?? 0) - (t.buts_contre ?? 0);
@@ -374,7 +374,7 @@
           row('Âge moyen de l\'effectif', num(t.age_moyen_effectif, 1), null),
         ])}
         ${card('Joueurs clés', [...playersRows('Buteurs', t.meilleurs_buteurs), ...playersRows('Passeurs', t.meilleurs_passeurs)])}
-        ${styleCard(t, styleProfile(t, league, elo), StyleJeu.polygone(t.team_id, league))}
+        ${styleCard(t, styleProfile(t, league, elo), StyleJeu.polygone(t.team_id, league, moyLigues))}
       </div>
       <p class="note">Rang = place de l'équipe dans son championnat (${league.length} équipes) sur la stat, 1<sup>er</sup> = le meilleur
         (pour les buts encaissés et les cartons : le moins). Buteurs et passeurs : probablement toutes compétitions (page principale du club).</p>`;
@@ -417,7 +417,7 @@
       ]);
       const lg = league.filter(fresh);
       const tt = lg.find(x => x.team_id === t.team_id) || t;
-      render(tt, lg.includes(tt) ? lg : lg.concat(tt), matches[0] || null, (eloData && eloData.equipes) || {});
+      render(tt, lg.includes(tt) ? lg : lg.concat(tt), matches[0] || null, (eloData && eloData.equipes) || {}, eloData && eloData.moyennes_championnats);
     } catch (e) {
       console.error(e);
       $('content').innerHTML = `<div class="state err">Erreur de chargement : ${esc(e.message)}</div>`;

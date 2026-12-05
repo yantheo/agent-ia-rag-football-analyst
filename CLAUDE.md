@@ -66,7 +66,7 @@ les bilans domicile / exterieur (`classement_domicile` / `_exterieur`, V/N/D, pt
 etiquette : l'ecart domicile / exterieur d'une equipe est encore du hasard a ~6 matchs de chaque cote (mesure du
 02/12 : dispersion observee 0,65 pt/m, hasard seul 0,73). % de tirs cadres : total des tirs absent de footmercato ;
 sur football-data 2025/26, ~11 % de vrais ecarts a 13 matchs -> pas ajoute. **Polygone (2026-12-05, idee « hexagone PES »)** : remplace les
-jauges ; 6 axes ou plus grand = mieux, chacun = rang dans SON championnat (0-100, `StyleJeu.polygone`) : Attaque
+jauges ; 6 axes ou plus grand = mieux, en NOTE facon PES depuis le 05/12 (le rang 0-100 faisait lire « 0 » comme « nul ») : note = 70 + 12 x z (ecart a la moyenne de SON championnat en ecarts-types), bornee 40-99, + niveau de la ligue pour Attaque / Defense / Forme (Elo moyen du championnat, ref 1672 ; 3,6 / 4,1 / 6 pts par 100 Elo, derives du x1,25 buts / 100 Elo du modele) ; Technique, Physique, Dribble relatifs a la ligue ; dessin de 40 (centre) a 100, pointilles = 70 (`StyleJeu.polygone(id, league, moyennes_championnats)`) : Attaque
 (buts + tirs cadres /m), Defense (buts encaisses /m), Technique (possession + passes), Physique (duels gagnes),
 Dribble, Forme (pts sur 5). Ecartes : vitesse / collectif (pas de donnees), tacles et cartons (plus grand ≠ mieux ;
 cartons surtout du hasard). Physique = rang de l'ECART a l'attendu pour la possession (duels gagnes = un nombre : brut, lien avec pts/m +0,02, Leverkusen / Bayern derniers de Bundesliga ; corrige : +0,15, possession 0,06). Superpose vert / rouge en comparaison, seul sur equipe.html ; les commentaires (ecart a
