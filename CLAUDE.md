@@ -48,9 +48,12 @@ Pages actuelles :
   (`buildComparisonHTML` : Defense & Discipline dont tacles / match sans couleur, Attaque & Finition, Profil &
   Classement avec V/N/D + % de victoires et bilans domicile / exterieur bruts — l'ecart dom / ext d'une equipe est
   encore du hasard a ~6 matchs de chaque cote, Joueurs cles), Style de jeu, bouton « Analyser » -> webhook n8n.
-  Avec `match` : titre « Match du jour », menu sur Calendrier, lien retour, payload IA avec `match_id`, vrai
-  championnat et `date_match` du calendrier ; changer une equipe retire `match` (affiche libre : `match_id: null`,
-  championnat = « A / B (confrontation hors championnat) » si ligues differentes). Analyses en cache
+  Avec `match` : titre « Match du jour », **equipes non modifiables** (choix masque, demande de l'utilisateur),
+  menu et lien retour vers la page d'origine (`&src=paris` = Meilleurs Paris, sinon Calendrier ; retour par
+  l'historique si on en vient), payload IA avec `match_id`, vrai championnat et `date_match` du calendrier.
+  **Sans `match` (menu « Confrontation »)** : comparaison libre, reservee aux affiches hors scraping (coupes
+  nationales / europeennes) : `match_id: null`, championnat = « A / B (confrontation hors championnat) » si ligues
+  differentes. Analyses en cache
   `localStorage` (`confrontation_analyses_v1`, par jour + affiche, bouton « Relancer »). Limite : l'IA ne corrige
   pas la force des ligues — sur une affiche inter-ligues, le modele est plus fiable que le verdict IA.
 

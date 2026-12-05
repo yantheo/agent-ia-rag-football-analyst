@@ -725,7 +725,7 @@
           <span class="rank-arrow">&#8250;</span>
         </div>
         <div class="rank-detail">
-          <a class="stats-link" href="confrontation.html?dom=${encodeURIComponent(r.match.team_id_domicile)}&ext=${encodeURIComponent(r.match.team_id_exterieur)}${r.match.match_id ? '&match=' + encodeURIComponent(r.match.match_id) : ''}">&#128202; Voir les stats complètes du match (comparaison, style de jeu) &rarr;</a>
+          <a class="stats-link" href="confrontation.html?dom=${encodeURIComponent(r.match.team_id_domicile)}&ext=${encodeURIComponent(r.match.team_id_exterieur)}${r.match.match_id ? '&match=' + encodeURIComponent(r.match.match_id) + '&src=paris' : ''}">&#128202; Voir les stats complètes du match (comparaison, style de jeu) &rarr;</a>
           <div class="analysis-content">${r.output}</div>
         </div>
       `;

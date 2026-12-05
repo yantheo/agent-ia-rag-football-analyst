@@ -394,7 +394,7 @@
                     <a href="meilleures-equipes.html">Meilleures Équipes</a>
                     <a href="pires-equipes.html">Pires Équipes</a>
                     <a href="buteurs-passeurs.html">Buteurs &amp; Passeurs</a>
-                    <a href="meilleurs-paris.html">Meilleurs Paris</a>
+                    <a href="meilleurs-paris.html" id="nav-best">Meilleurs Paris</a>
                     <a href="bankroll.html">Bankroll</a>
                 </nav>
             </div>
@@ -404,13 +404,13 @@
     <main>
         <div class="container">
             <div class="page-title">
-                <a href="index.html" id="back-cal" class="back-cal" style="display:none" onclick="if (document.referrer.includes('index.html') || /\/$/.test(document.referrer)) { history.back(); return false; }">&#8592; Retour au calendrier</a>
+                <a href="index.html" id="back-cal" class="back-cal" style="display:none">&#8592; Retour au calendrier</a>
                 <h2 id="page-h2">Confrontation</h2>
                 <p id="page-sub">Comparez deux équipes au choix, même sans match au calendrier, puis lancez l'analyse IA</p>
                 <p id="test-banner" style="display:none;color:var(--gold);margin-top:6px">Mode test : analyse envoyée au workflow n8n de test (prompt « IA modèle »)</p>
             </div>
 
-            <div class="picker-bar">
+            <div class="picker-bar" id="picker-bar">
                 <div class="picker-side home">
                     <label for="sel-home">Équipe A &mdash; reçoit</label>
                     <select id="sel-home"><option value="">Chargement…</option></select>
@@ -806,7 +806,7 @@
             if (dom) q.set('dom', dom);
             if (ext) q.set('ext', ext);
             if (matchCtx && (matchCtx.team_id_domicile !== dom || matchCtx.team_id_exterieur !== ext)) { matchCtx = null; majModeMatch(); }
-            if (matchCtx) q.set('match', matchCtx.match_id);
+            if (matchCtx) { q.set('match', matchCtx.match_id); if (SOURCE === 'paris') q.set('src', 'paris'); }
             const s = q.toString();
             history.replaceState(null, '', s ? `?${s}` : location.pathname);
         }
@@ -976,16 +976,29 @@
             }
         }
 
-        // Ouverte depuis le calendrier : titre « Match du jour », menu sur Calendrier, lien retour.
+        // Match précis (&match=, depuis le Calendrier ou Meilleurs Paris, `&src=paris`) : titre « Match du jour »,
+        // équipes NON modifiables (choix masqué), menu et lien retour vers la page d'origine. Confrontation par le menu
+        // (sans &match) = comparaison libre, réservée aux affiches hors scraping (coupes nationales / européennes).
+        const SOURCE = new URLSearchParams(location.search).get('src') === 'paris' ? 'paris' : 'calendrier';
         function majModeMatch() {
-            const m = matchCtx;
+            const m = matchCtx, paris = SOURCE === 'paris';
             document.getElementById('page-h2').textContent = m ? 'Match du jour' : 'Confrontation';
             document.getElementById('page-sub').textContent = m
-                ? 'Probabilités, comparaison et style de jeu du match, puis analyse IA. Changez une équipe pour comparer librement.'
-                : 'Comparez deux équipes au choix, même sans match au calendrier, puis lancez l\'analyse IA';
-            document.getElementById('back-cal').style.display = m ? '' : 'none';
+                ? 'Probabilités, comparaison et style de jeu du match, puis analyse IA.'
+                : 'Comparez deux équipes au choix (coupes nationales ou européennes, affiches hors calendrier), puis lancez l\'analyse IA';
+            document.getElementById('picker-bar').style.display = m ? 'none' : '';
+            const back = document.getElementById('back-cal');
+            back.style.display = m ? '' : 'none';
+            back.href = paris ? 'meilleurs-paris.html' : 'index.html';
+            back.innerHTML = paris ? '&#8592; Retour aux meilleurs paris' : '&#8592; Retour au calendrier';
+            // Retour par l'historique quand on vient bien de cette page (garde le championnat / les analyses affichées)
+            back.onclick = () => {
+                const r = document.referrer;
+                if (r && (paris ? r.includes('meilleurs-paris.html') : (r.includes('index.html') || /\/(#.*)?$/.test(r)))) { history.back(); return false; }
+            };
             document.getElementById('nav-versus').classList.toggle('active', !m);
-            document.getElementById('nav-calendar').classList.toggle('active', !!m);
+            document.getElementById('nav-calendar').classList.toggle('active', !!m && !paris);
+            document.getElementById('nav-best').classList.toggle('active', !!m && paris);
             document.title = m ? `${m.equipe_domicile} – ${m.equipe_exterieur} | Football Analyste` : 'Confrontation | Football Analyste';
         }
 
