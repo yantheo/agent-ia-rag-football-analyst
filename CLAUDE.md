@@ -65,7 +65,12 @@ a partir du 2026-12-02) ; tacles et duels compares au niveau ET a la possession 
 les bilans domicile / exterieur (`classement_domicile` / `_exterieur`, V/N/D, pts, pts/m), donnees brutes sans
 etiquette : l'ecart domicile / exterieur d'une equipe est encore du hasard a ~6 matchs de chaque cote (mesure du
 02/12 : dispersion observee 0,65 pt/m, hasard seul 0,73). % de tirs cadres : total des tirs absent de footmercato ;
-sur football-data 2025/26, ~11 % de vrais ecarts a 13 matchs -> pas ajoute. A chaque modification, changer le
+sur football-data 2025/26, ~11 % de vrais ecarts a 13 matchs -> pas ajoute. **Polygone (2026-12-05, idee « hexagone PES »)** : remplace les
+jauges ; 6 axes ou plus grand = mieux, chacun = rang dans SON championnat (0-100, `StyleJeu.polygone`) : Attaque
+(buts + tirs cadres /m), Defense (buts encaisses /m), Technique (possession + passes), Physique (duels gagnes),
+Dribble, Forme (pts sur 5). Ecartes : vitesse / collectif (pas de donnees), tacles et cartons (plus grand ≠ mieux ;
+cartons surtout du hasard). Superpose vert / rouge en comparaison, seul sur equipe.html ; les commentaires (ecart a
+l'attendu pour le niveau) restent dessous. Inter-ligues : rangs non comparables entre eux (mention). A chaque modification, changer le
 `?v=` dans les 3 pages. Descriptif, jamais utilise par le modele.
 
 **`model.js?v=<date>`** est charge par `index.html`, `confrontation.html`, `meilleurs-paris.html` et

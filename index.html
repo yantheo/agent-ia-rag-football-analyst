@@ -242,6 +242,10 @@
         /* Comparison Grid */
         /* Style de jeu (style-jeu.js) */
         .style-jeu-card { margin-top: 20px; }
+        .sj-poly { display: flex; flex-direction: column; align-items: center; padding: 10px 16px 4px; border-bottom: 1px solid var(--border); }
+        .sj-poly-svg { width: 100%; max-width: 460px; height: auto; display: block; }
+        .sj-poly-leg { display: flex; gap: 18px; font-size: 0.8rem; font-weight: 600; margin: 2px 0 8px; }
+        .sj-poly-leg .home { color: var(--green-primary); } .sj-poly-leg .away { color: var(--red); }
         .sj-grid { display: grid; grid-template-columns: 1fr 1fr; }
         .sj-team { padding: 14px 18px 16px; min-width: 0; }
         .sj-team.home { border-right: 1px solid var(--border); }
@@ -250,12 +254,7 @@
         .sj-team.away .sj-name, .sj-team.away .sj-name a { color: var(--red); }
         .sj-sum { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.45; min-height: 2.9em; margin-bottom: 6px; }
         .sj-axe { padding: 10px 0; border-top: 1px solid var(--border); }
-        .sj-axe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); }
-        .sj-gauge { position: relative; height: 6px; margin: 8px 0 6px; border-radius: 3px; background: var(--bg-secondary); }
-        .sj-gauge::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-muted); opacity: 0.6; }
-        .sj-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--green-primary); }
-        .sj-fill.neg { background: var(--red); }
-        .sj-fill.warn { background: var(--gold); }
+        .sj-axe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
         .sj-det { font-size: 0.74rem; color: var(--text-muted); line-height: 1.5; }
         .sj-det b { color: var(--text-secondary); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
         .style-jeu-card .chip {
@@ -466,7 +465,7 @@
     </footer>
 
     <script src="model.js?v=2026-11-28a"></script>
-    <script src="style-jeu.js?v=2026-12-02a"></script>
+    <script src="style-jeu.js?v=2026-12-05a"></script>
     <script>
 
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)

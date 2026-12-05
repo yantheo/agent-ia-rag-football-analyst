@@ -28,7 +28,7 @@
       { label: 'centres réussis', get: x => x.precision_centres_en_pourcentage, fmt: v => Math.round(v) + ' %' }] },
   ];
   // Colonnes de classements_foot nécessaires (requête légère pour index / confrontation)
-  const COLONNES = 'team_id,equipe,championnat,points,matchs_joues,updated_at,possession_en_pourcentage,precision_passes_en_pourcentage,dribbles_reussis,tirs_cadres,tacles_reussis,duels_gagnes,precision_centres_en_pourcentage';
+  const COLONNES = 'team_id,equipe,championnat,points,matchs_joues,updated_at,possession_en_pourcentage,precision_passes_en_pourcentage,dribbles_reussis,tirs_cadres,tacles_reussis,duels_gagnes,precision_centres_en_pourcentage,buts_pour,buts_contre,forme_recente_championnat';
   const ok = v => v != null && v !== '' && !Number.isNaN(+v);
   function fit(xs, ys) { // moindres carrés y = a + b·x
     const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
@@ -111,19 +111,86 @@
     + 'car avoir le ballon ou tirer beaucoup dépend d\'abord de la force de l\'équipe. « Nettement » = parmi les écarts les plus marqués du championnat (plus d\'un écart-type). '
     + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Pressing, jeu direct ou bloc bas ne sont pas mesurables avec ces données.';
 
+  // ---- Polygone (2026-12-05, idée « hexagone PES ») ------------------------------------------
+  // Six axes où PLUS GRAND = MIEUX, chacun sur le RANG de l'équipe dans SON championnat (0 = dernier, 100 = premier ;
+  // axe à deux composantes = moyenne des deux rangs). Contrairement aux commentaires (écart à l'attendu pour le
+  // niveau), le polygone montre ce que vaut l'équipe : une grande équipe a un grand polygone.
+  // Écartés : vitesse (aucune donnée), collectif / endurance (pas de minutes de jeu), pressing / tacles et
+  // discipline / cartons (plus grand ≠ meilleur ; cartons surtout du hasard à ~13 matchs).
+  const parMatch = k => x => x.matchs_joues ? x[k] / x.matchs_joues : null;
+  function ptsForme(x) {
+    let f = x.forme_recente_championnat;
+    if (typeof f === 'string') { try { f = JSON.parse(f); } catch { f = null; } }
+    return Array.isArray(f) && f.length ? f.reduce((s, r) => s + (r === 'V' ? 3 : r === 'N' ? 1 : 0), 0) : null;
+  }
+  const un = v => v.toFixed(1).replace('.', ',');
+  const POLY_AXES = [
+    { key: 'attaque', titre: 'Attaque', parts: [parMatch('buts_pour'), x => x.tirs_cadres],
+      det: x => `${un(x.buts_pour / x.matchs_joues)} buts et ${un(+x.tirs_cadres)} tirs cadrés par match` },
+    { key: 'defense', titre: 'Défense', parts: [x => x.matchs_joues ? -x.buts_contre / x.matchs_joues : null],
+      det: x => `${un(x.buts_contre / x.matchs_joues)} buts encaissés par match` },
+    { key: 'technique', titre: 'Technique', parts: [x => x.possession_en_pourcentage, x => x.precision_passes_en_pourcentage],
+      det: x => `${Math.round(x.possession_en_pourcentage)} % de possession, ${Math.round(x.precision_passes_en_pourcentage)} % de passes réussies` },
+    { key: 'physique', titre: 'Physique', parts: [x => x.duels_gagnes], det: x => `${un(+x.duels_gagnes)} duels gagnés par match` },
+    { key: 'dribble', titre: 'Dribble', parts: [x => x.dribbles_reussis], det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
+    { key: 'forme', titre: 'Forme', parts: [ptsForme], det: x => `${ptsForme(x)} pts sur les 5 derniers matchs` },
+  ];
+  // Rang en pourcentage (égalités : rang moyen). null si la donnée manque ou si moins de 8 équipes l'ont.
+  function rangPct(t, league, get) {
+    const v = get(t); if (!ok(v)) return null;
+    const vals = league.filter(x => x !== t).map(get).filter(ok).map(Number);
+    if (vals.length < 7) return null;
+    const dessous = vals.filter(x => x < +v).length, egal = vals.filter(x => x === +v).length;
+    return 100 * (dessous + egal / 2) / vals.length;
+  }
+  function polygone(teamId, league) {
+    const t = league.find(x => x.team_id === teamId);
+    if (!t) return null;
+    return POLY_AXES.map(ax => {
+      const r = ax.parts.map(g => rangPct(t, league, g));
+      const val = r.some(x => x == null) ? null : r.reduce((a, b) => a + b, 0) / r.length;
+      let det = null; try { det = val == null ? null : ax.det(t); } catch { det = null; }
+      return { key: ax.key, titre: ax.titre, val, det };
+    });
+  }
+  // series : [{ scores: polygone(...), cls: 'home' | 'away' | 'seul', nom }]
+  function polygoneSVG(series) {
+    const W = 400, H = 300, cx = W / 2, cy = H / 2 + 4, R = 100, n = POLY_AXES.length;
+    const pt = (i, r) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const poly = r => POLY_AXES.map((_, i) => pt(i, r).map(v => v.toFixed(1)).join(',')).join(' ');
+    const COUL = { home: 'var(--green-primary)', away: 'var(--red)', seul: 'var(--green-primary)' };
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="sj-poly-svg" role="img" aria-label="Polygone : rang dans le championnat sur six axes">`;
+    for (const r of [25, 50, 75, 100]) svg += `<polygon points="${poly(R * r / 100)}" style="fill:none;stroke:var(--border);stroke-width:1"/>`;
+    POLY_AXES.forEach((_, i) => { const [x, y] = pt(i, R); svg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" style="stroke:var(--border);stroke-width:1"/>`; });
+    for (const s of series) {
+      if (!s.scores) continue;
+      const pts = s.scores.map((a, i) => pt(i, R * Math.max(a.val ?? 0, 4) / 100).map(v => v.toFixed(1)).join(',')).join(' ');
+      svg += `<polygon points="${pts}" style="fill:${COUL[s.cls]};fill-opacity:0.18;stroke:${COUL[s.cls]};stroke-width:2;stroke-linejoin:round"/>`;
+      s.scores.forEach((a, i) => { if (a.val == null) return; const [x, y] = pt(i, R * Math.max(a.val, 4) / 100);
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" style="fill:${COUL[s.cls]}"><title>${esc(s.nom)} — ${a.titre} : ${Math.round(a.val)}/100${a.det ? ' (' + esc(a.det) + ')' : ''}</title></circle>`; });
+    }
+    POLY_AXES.forEach((ax, i) => {
+      const [x, y] = pt(i, R + 26), anchor = Math.abs(x - cx) < 5 ? 'middle' : x > cx ? 'start' : 'end';
+      const vals = series.filter(s => s.scores).map(s => { const v = s.scores[i].val;
+        return `<tspan style="fill:${COUL[s.cls]};font-weight:600">${v == null ? '—' : Math.round(v)}</tspan>`; }).join('<tspan style="fill:var(--text-muted)"> · </tspan>');
+      svg += `<text x="${x.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="${anchor}" style="fill:var(--text-secondary);font-size:12px;font-weight:600">${ax.titre}</text>`;
+      svg += `<text x="${x.toFixed(1)}" y="${(y + 9).toFixed(1)}" text-anchor="${anchor}" style="font-size:12px;font-family:'JetBrains Mono',monospace">${vals}</text>`;
+    });
+    return svg + '</svg>';
+  }
+  const NOTE_POLY = 'Polygone : rang de l\'équipe dans son championnat sur chaque axe (centre = dernier, bord = premier ; plus grand = mieux). '
+    + 'Attaque = buts et tirs cadrés par match, Défense = buts encaissés, Technique = possession et passes, Physique = duels gagnés, Dribble = dribbles réussis, Forme = points sur les 5 derniers matchs. Survoler un point pour le détail.';
+
   // Carte pour un match (index.html, confrontation.html) : deux panneaux de même largeur,
-  // une jauge par axe (écart à l'attendu pour son niveau, en écarts-types, borné à ±2).
+  // un polygone superposé (rang dans le championnat) puis, par équipe, le résumé et l'étiquette de chaque axe.
   // teamLink(id, nom) fourni par la page.
-  function carteMatch(home, away, profH, profA, teamLink) {
+  function carteMatch(home, away, profH, profA, teamLink, polyH, polyA) {
     const lien = t => teamLink ? teamLink(t.team_id, t.equipe) : esc(t.equipe);
     const axe = a => {
       if (!a || a.z == null) return `<div class="sj-axe"><div class="sj-axe-top"><span>${a ? a.ax.titre : ''}</span><span class="sj-det">—</span></div></div>`;
       const [mot, cls] = verdict(a.z);
-      const z = Math.max(-2, Math.min(2, a.z)), w = Math.abs(z) * 25;
-      const fill = `left:${z >= 0 ? 50 : 50 - w}%;width:${w}%`;
       return `<div class="sj-axe">
         <div class="sj-axe-top"><span>${a.ax.titre}</span><span class="chip ${cls}">${mot}</span></div>
-        <div class="sj-gauge" title="moins que l'attendu ← → plus que l'attendu"><span class="sj-fill ${cls}" style="${fill}"></span></div>
         <div class="sj-det">${a.details.map(d => `${d.label} <b>${d.val}</b> · attendu ${d.att}`).join('<br>')}</div>
       </div>`;
     };
@@ -136,8 +203,10 @@
     const interLigues = home.championnat !== away.championnat;
     return `<div class="comparison-card style-jeu-card">
       <div class="card-title">Style de jeu</div>
+      ${polyH || polyA ? `<div class="sj-poly">${polygoneSVG([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
+        <div class="sj-poly-leg"><span class="home">■ ${esc(home.equipe)}</span><span class="away">■ ${esc(away.equipe)}</span></div></div>` : ''}
       <div class="sj-grid">${panneau(home, profH, 'home')}${panneau(away, profA, 'away')}</div>
-      <div class="style-note">Jauge : centre = ce qu'on attend d'une équipe de ce niveau ; à droite, plus ; à gauche, moins. ${NOTE}${estime.length ? ` Sans Elo ClubElo (niveau estimé d'après les points par match) : ${estime.join(', ')}.` : ''}${interLigues ? ' Championnats différents : chaque équipe est comparée à son propre championnat.' : ''}</div>
+      <div class="style-note">${NOTE_POLY}<br>Commentaires : ${NOTE}${estime.length ? ` Sans Elo ClubElo (niveau estimé d'après les points par match) : ${estime.join(', ')}.` : ''}${interLigues ? ' <b>Championnats différents</b> : chaque équipe est classée dans son propre championnat, les deux polygones ne se comparent donc pas directement.' : ''}</div>
     </div>`;
   }
 
@@ -152,9 +221,10 @@
     ]);
     const fresh = t => !t.updated_at || Date.now() - Date.parse(t.updated_at) < maxAgeMs;
     const elo = (eloData && eloData.equipes) || {};
-    const prof = t => profil(t.team_id, rows.filter(x => x.championnat === t.championnat && (fresh(x) || x.team_id === t.team_id)), elo);
-    return carteMatch(home, away, prof(home), prof(away), teamLink);
+    const lg = t => rows.filter(x => x.championnat === t.championnat && (fresh(x) || x.team_id === t.team_id));
+    return carteMatch(home, away, profil(home.team_id, lg(home), elo), profil(away.team_id, lg(away), elo), teamLink,
+      polygone(home.team_id, lg(home)), polygone(away.team_id, lg(away)));
   }
 
-  root.StyleJeu = { AXES, COLONNES, profil, verdict, resume, NOTE, carteMatch, chargerCarteMatch };
+  root.StyleJeu = { AXES, POLY_AXES, COLONNES, profil, verdict, resume, NOTE, NOTE_POLY, polygone, polygoneSVG, carteMatch, chargerCarteMatch };
 })(typeof window !== 'undefined' ? window : globalThis);
