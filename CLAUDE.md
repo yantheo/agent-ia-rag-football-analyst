@@ -223,11 +223,13 @@ exclure les lignes orphelines d'une saison precedente). Le championnat choisi es
 (`championnats.html#Serie%20A`), partageable.
 
 - **Calendrier** (`renderCalendar`, 2026-12-06) : matchs ou joue une equipe du championnat (par `team_id`, donc aussi
-  ses matchs de Coupe d'Europe, competition indiquee) — ceux du jour (lien vers la page du match,
-  `&src=championnat&lg=<championnat>` -> retour « Retour au championnat » dans `confrontation.html`) et la derniere
-  journee (jours a moins de 3 jours du dernier jour joue). Une seule requete `calendrier` sur 14 jours, qui sert aussi
+  ses matchs de Coupe d'Europe, competition indiquee) — ceux du jour et de la derniere journee (jours a moins de 3
+  jours du dernier jour joue), chacun lie a sa page (`&src=championnat&lg=<championnat>` -> « Retour au championnat »
+  dans `confrontation.html`). **Match passe** : `confrontation.html` titre « Match du <date> », date dans l'en-tete et
+  avertissement : stats et probabilites d'aujourd'hui, match compris (pas la prediction d'avant-match). Une seule requete `calendrier` sur 14 jours, qui sert aussi
   au badge « joue aujourd'hui ». **Limite** : la table `calendrier` n'a ni journees a venir (le scraper ne lit que le
-  jour meme) ni scores — afficher les prochaines journees ou les resultats demande un ajout au scraper backend.
+  jour meme) ni scores — afficher les prochaines journees ou les resultats demande un ajout au scraper backend
+  (scores : plan, source verifiee et durees dans `TODO.md`, B10).
 - **Classement : `position` et `points` repris tels quels de la source, PAS recalcules.** Verifie le
   2026-11-02 : un recalcul `3V + N` / tri points > diff > BP aurait ete faux dans deux cas reels —
   Southampton (Championship) a une penalite de points (23 en base vs 27 par 3V+N), et la Liga Portugal

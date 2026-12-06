@@ -349,8 +349,8 @@
   }
 
   // Bloc Calendrier du championnat : matchs dont une équipe du championnat est à domicile ou à l'extérieur
-  // (par team_id, donc aussi ses matchs de Coupe d'Europe, compétition indiquée à droite). Matchs du jour
-  // -> page du match ; dernière journée = jours à moins de 3 jours du dernier jour joué (une journée s'étale
+  // (par team_id, donc aussi ses matchs de Coupe d'Europe, compétition indiquée à droite). Chaque match (du jour ou
+  // passé) -> page du match (confrontation.html, qui signale un match déjà joué) ; dernière journée = jours à moins de 3 jours du dernier jour joué (une journée s'étale
   // du vendredi au lundi), sans score (absent de la base).
   function renderCalendar(lg, teams) {
     const ids = new Set(teams.map(t => t.team_id));
@@ -359,11 +359,10 @@
     const today = mine.filter(m => dayOf(m) === todayStr);
     const past = mine.filter(m => dayOf(m) < todayStr);
     const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    const side = (id, nom) => ids.has(id) ? teamLink(id, nom) : esc(nom);
     const row = (m, lien) => {
-      const match = lien
+      const match = m.match_id && m.team_id_domicile && m.team_id_exterieur
         ? `<a class="match-link" href="confrontation.html?dom=${encodeURIComponent(m.team_id_domicile)}&ext=${encodeURIComponent(m.team_id_exterieur)}&match=${encodeURIComponent(m.match_id)}&src=championnat&lg=${encodeURIComponent(lg)}">${esc(m.equipe_domicile)} – ${esc(m.equipe_exterieur)}</a>`
-        : `${side(m.team_id_domicile, m.equipe_domicile)} – ${side(m.team_id_exterieur, m.equipe_exterieur)}`;
+        : `${esc(m.equipe_domicile)} – ${esc(m.equipe_exterieur)}`;
       const infos = [m.championnat !== lg ? m.championnat : null,
         lien && Array.isArray(m.chaines) && m.chaines.length ? m.chaines.join(', ') : null].filter(Boolean);
       return `<tr><td class="cal-heure">${esc(m.heure || '--:--')}</td><td class="cal-match">${match}</td>`
@@ -381,7 +380,7 @@
       const days = [...new Set(past.map(dayOf).filter(d => d >= debut))].sort().reverse();
       html += days.map(d => jour(`Dernière journée — ${fmtDay(d)}`, past.filter(m => dayOf(m) === d), false)).join('');
     }
-    html += `<p class="footnote">Matchs du jour et derniers matchs joués (y compris Coupe d'Europe) : les journées à venir et les scores ne sont pas en base. Cliquer un match du jour ouvre sa page (probabilités, comparaison, analyse IA).</p>`;
+    html += `<p class="footnote">Matchs du jour et derniers matchs joués (y compris Coupe d'Europe) : les journées à venir et les scores ne sont pas en base. Cliquer un match ouvre sa page (probabilités, comparaison, analyse IA) ; pour un match déjà joué, les stats incluent ce match.</p>`;
     document.getElementById('cal-content').innerHTML = html;
   }
 

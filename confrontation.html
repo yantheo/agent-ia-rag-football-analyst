@@ -881,12 +881,22 @@
             </div>`;
         }
 
+        // Match passé (lien « Dernière journée » de championnats.html, 2026-12-06) : date affichée et avertissement,
+        // car les stats et les probabilités sont celles d'aujourd'hui, match inclus (pas la prédiction d'avant-match).
+        const jourMatch = m => m && m.date_match ? new Date(m.date_match).toLocaleDateString('sv-SE') : null;
+        const matchPasse = m => !!m && !!jourMatch(m) && jourMatch(m) < todayISO();
+        const dateLongue = m => new Date(m.date_match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
         function headerHTML(home, away) {
             const same = home.championnat === away.championnat;
             const m = matchCtx;
             const titre = m ? `${FLAG_MAP[m.country] || ''} ${m.championnat}`.trim() : (same ? home.championnat : 'Hors championnat');
-            const meta = m ? `<span>&#128337; ${esc(m.heure || '--:--')}</span><span>&#128250; ${esc((m.chaines || []).join(', ') || 'N/A')}</span>`
+            const meta = m ? (matchPasse(m) ? `<span>&#128197; ${esc(dateLongue(m))}</span>` : '')
+                             + `<span>&#128337; ${esc(m.heure || '--:--')}</span><span>&#128250; ${esc((m.chaines || []).join(', ') || 'N/A')}</span>`
                            : `<span>&#127968; ${esc(home.equipe)} reçoit</span>`;
+            const passe = matchPasse(m)
+                ? `<p style="text-align:center;margin-top:10px;font-size:0.78rem;color:var(--text-muted)">Match déjà joué : stats et probabilités calculées avec les données d'aujourd'hui, ce match compris — ce n'est pas la prédiction d'avant-match.</p>`
+                : '';
             return `<div class="match-header-detail">
                 <div class="league-name">${esc(titre)}</div>
                 <div class="teams-display">
@@ -896,7 +906,7 @@
                     <div class="team-big"><div class="name">${teamLink(away.team_id, away.equipe)}</div>
                         <div class="id">${esc(same ? '' : away.championnat + ' · ')}${away.position ? esc(away.position) + 'e' : ''}</div></div>
                 </div>
-                <div class="match-meta">${meta}</div>
+                <div class="match-meta">${meta}</div>${passe}
             </div>`;
         }
 
@@ -1028,7 +1038,7 @@
         };
         function majModeMatch() {
             const m = matchCtx, o = ORIGINE[SOURCE];
-            document.getElementById('page-h2').textContent = m ? 'Match du jour' : 'Confrontation';
+            document.getElementById('page-h2').textContent = m ? (matchPasse(m) ? 'Match du ' + dateLongue(m) : 'Match du jour') : 'Confrontation';
             document.getElementById('page-sub').textContent = m
                 ? 'Probabilités, comparaison et style de jeu du match, puis analyse IA.'
                 : 'Comparez deux équipes au choix (coupes nationales ou européennes, affiches hors calendrier), puis lancez l\'analyse IA';
