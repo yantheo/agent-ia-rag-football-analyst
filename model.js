@@ -507,9 +507,55 @@
     };
   }
 
+  // ===========================================================================
+  // Correction des nuls de Dixon-Coles (2026-12-06). Le double Poisson
+  // indépendant sous-estime les petits scores nuls : tau multiplie 0-0 par
+  // (1 − λd·λe·ρ), 1-0 par (1 + λe·ρ), 0-1 par (1 + λd·ρ), 1-1 par (1 − ρ) ; la
+  // somme reste 1, seules les issues 1 / N / 2 changent (pas les λ ni les buts).
+  // ρ = −0,04 : réglé sur 2014/15 -> 2018/19 (Brier minimal de la v3 corrigée),
+  // mesuré sur 2019/20 -> 2025/26, 23 317 matchs (tools/retro_test_nuls.js,
+  // branche donnees-reelles, Elo à l'échelle ClubElo) : Brier −0,0003 (z −3,4),
+  // nuls annoncés 24,1 % -> 24,9 % pour 25,6 % observés.
+  // ===========================================================================
+  const dixonColes = (function () {
+    const RHO = -0.04;
+    function corriger(p, rho = RHO) {
+      const lh = p.lambdaHome, la = p.lambdaAway, e = Math.exp(-lh - la);
+      const p00 = e, p10 = e * lh, p01 = e * la, p11 = e * lh * la;
+      return { pHome: p.pHome + la * rho * p10, pDraw: p.pDraw - lh * la * rho * p00 - rho * p11, pAway: p.pAway + lh * rho * p01 };
+    }
+    return { RHO, corriger };
+  })();
+
+  // ===========================================================================
+  // v3-DC — EN PRODUCTION depuis le 2026-12-06 (décision de l'utilisateur) : la
+  // v3 (moyenne 50/50 v1 / v2, INCHANGÉE et toujours disponible en Modele.v3)
+  // avec la correction de Dixon-Coles appliquée à la v1 et à la v2 AVANT la
+  // moyenne. Même interface que la v3. Repli identique à la v3 : v1 incalculable
+  // -> v2 telle quelle (v3Repli: true, version de la v2).
+  // ===========================================================================
+  const v3dc = (function () {
+    const VERSION = 'moy-v1v2-w50-dc04';
+    function matchProbabilities(ctx, homeId, awayId) {
+      const p2 = v2.matchProbabilities(ctx.v2, homeId, awayId);
+      if (!p2) return null;
+      const p1 = v1.matchProbabilities(ctx.v1[homeId], ctx.v1[awayId]);
+      const detail = { probV1: p1 ? { pHome: p1.pHome, pDraw: p1.pDraw, pAway: p1.pAway } : null,
+                       probV2: { pHome: p2.pHome, pDraw: p2.pDraw, pAway: p2.pAway } };
+      if (!p1) return Object.assign({}, p2, detail, { version: v2.VERSION, v3Repli: true });
+      const m = moyenneV1V2.combiner(Object.assign({}, p1, dixonColes.corriger(p1)), Object.assign({}, p2, dixonColes.corriger(p2)));
+      const sansCorrection = moyenneV1V2.combiner(p1, p2);
+      return Object.assign({}, p2, detail, { pHome: m.pHome, pDraw: m.pDraw, pAway: m.pAway, version: VERSION, v3Repli: false,
+        probV3: { pHome: sansCorrection.pHome, pDraw: sansCorrection.pDraw, pAway: sansCorrection.pAway } });
+    }
+    return { VERSION, prepare: v3.prepare, matchProbabilities, eloCoverage: v3.eloCoverage };
+  })();
+
   global.Modele = {
     moyenneV1V2,
     v3,
+    dixonColes,
+    v3dc,
     poissonPmf,
     poissonOutcomes,
     payloadModele, niveauFavori, risqueNul, lignesVerdict, marcheButs, alerteMeforme,

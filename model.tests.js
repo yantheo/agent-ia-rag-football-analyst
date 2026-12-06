@@ -218,6 +218,36 @@
       && M.alerteMeforme({ pHome: 0.596, pDraw: 0.2, pAway: 0.204 }, ['D', 'D', 'D', 'D', 'D'], null) !== null);
     check('alerteMeforme : moins de 5 matchs -> rien', M.alerteMeforme(pG, ['D', 'D', 'D'], null) === null);
 
+        // Dixon-Coles / v3-DC (2026-12-06). Valeurs attendues par la matrice COMPLÈTE des scores (tau appliqué case par
+    // case, i, j <= 10), indépendante de la formule fermée de corriger().
+    {
+      const pois = (k, l) => { let f = 1; for (let i = 2; i <= k; i++) f *= i; return Math.exp(-l) * l ** k / f; };
+      const brut = (lh, la, rho) => { let h = 0, d = 0, a = 0;
+        for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) {
+          const tau = i === 0 && j === 0 ? 1 - lh * la * rho : i === 1 && j === 0 ? 1 + la * rho : i === 0 && j === 1 ? 1 + lh * rho : i === 1 && j === 1 ? 1 - rho : 1;
+          const q = tau * pois(i, lh) * pois(j, la); if (i > j) h += q; else if (i === j) d += q; else a += q; }
+        return { h, d, a }; };
+      for (const [lh, la] of [[1.5, 1.0], [0.9, 1.3], [2.4, 0.6]]) {
+        const base = Object.assign(M.poissonOutcomes(lh, la, 10), { lambdaHome: lh, lambdaAway: la });
+        const c = M.dixonColes.corriger(base), b = brut(lh, la, M.dixonColes.RHO);
+        check(`Dixon-Coles λ ${lh} / ${la} = matrice complète (±0,001)`, near(c.pHome, b.h, 0.001) && near(c.pDraw, b.d, 0.001) && near(c.pAway, b.a, 0.001), JSON.stringify({ c, b }));
+      }
+      const b0 = Object.assign(M.poissonOutcomes(1.4, 1.1, 10), { lambdaHome: 1.4, lambdaAway: 1.1 }), c0 = M.dixonColes.corriger(b0, 0);
+      check('Dixon-Coles rho 0 = double Poisson inchangé', near(c0.pHome, b0.pHome, 1e-12) && near(c0.pDraw, b0.pDraw, 1e-12) && near(c0.pAway, b0.pAway, 1e-12));
+      const teams = [
+        { team_id: 'h', championnat: 'L', buts_pour: 18, buts_contre: 10, matchs_joues: 10 },
+        { team_id: 'a', championnat: 'L', buts_pour: 11, buts_contre: 15, matchs_joues: 10 },
+        { team_id: 'c', championnat: 'L', buts_pour: 14, buts_contre: 14, matchs_joues: 10 },
+      ];
+      const elo = { equipes: { h: { elo: 1700 }, a: { elo: 1580 }, c: { elo: 1620 } }, moyennes_championnats: { L: 1630 } };
+      const ctx = M.v3dc.prepare(teams, elo, { equipes: { h: 'H', a: 'A', c: 'C' } });
+      const pd = M.v3dc.matchProbabilities(ctx, 'h', 'a'), p3 = M.v3.matchProbabilities(ctx, 'h', 'a');
+      check('v3-DC : somme = 1, plus de nul que la v3, mêmes λ, v3 sans correction exposée',
+        near(pd.pHome + pd.pDraw + pd.pAway, 1, 1e-9) && pd.pDraw > p3.pDraw && pd.lambdaHome === p3.lambdaHome
+          && near(pd.probV3.pDraw, p3.pDraw, 1e-12) && pd.version === 'moy-v1v2-w50-dc04' && !pd.v3Repli,
+        JSON.stringify({ pd: [pd.pHome, pd.pDraw, pd.pAway], p3: [p3.pHome, p3.pDraw, p3.pAway] }));
+      check('v3 inchangée (version moy-v1v2-w50)', p3.version === 'moy-v1v2-w50');
+    }
     return results;
   }
 
