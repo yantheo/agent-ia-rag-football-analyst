@@ -180,6 +180,14 @@ jour envoyer a l'agent :
   de resultats -> journalisation, voir `TODO.md`). Limite mentionnee dans l'UI.
 - **Cache** `localStorage` (`meilleurs_paris_cache_v1`, par date du jour) pour ne pas relancer d'appels OpenAI ;
   au chargement, le modele est recalcule sur les resultats en cache (`refreshModel`, sans appel IA).
+- **Onglets (2026-12-06)** : *Favoris (IA)* (ci-dessus, inchange) | *+2,5 buts* | *Nuls* | *Buteurs / Passeurs*, choix
+  dans le hash (`#buts`, `#nuls`, `#buteurs`). Les 3 derniers sont calcules au chargement, **sans IA**, sur tous les
+  matchs du jour (`loadStatTabs`, v3-DC ; λ = buts attendus de la v2 comme le payload) : P(+2,5) (`marcheButs`), P(nul),
+  et chance qu'un joueur marque / fasse une passe D. = `1 − e^(−λ equipe × part du joueur dans les buts de l'equipe)`
+  (top 3 de `classements_foot`, min. 3 buts / 2 passes). **Affichage seul** (conseil et payload n8n inchanges).
+  Limites ecrites dans l'UI : +2,5 trop optimiste (61 % pour 65 %) ; nuls = classement des matchs serres, pas un
+  conseil (probas ~20-32 %) ; buteurs jamais testes, sans temps de jeu / blessures / penalties. Pas de gel des
+  probas buteurs : il faudrait les buteurs reels des matchs, absents de la base.
 
 ## Page Buteurs & Passeurs (buteurs-passeurs.html)
 

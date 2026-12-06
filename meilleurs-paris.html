@@ -185,6 +185,37 @@
         .spinner { display: inline-block; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
+        /* Onglets (2026-12-06) : Favoris (IA) | +2,5 buts | Nuls | Buteurs / Passeurs */
+        .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
+        .tab-btn {
+            padding: 9px 18px; border-radius: 100px; border: 1px solid var(--border); background: none;
+            color: var(--text-secondary); font: 600 0.88rem 'Inter', sans-serif; cursor: pointer; transition: all 0.2s;
+        }
+        .tab-btn:hover, .tab-btn.active { border-color: var(--green-primary); color: var(--green-primary); background: var(--green-dark); }
+        .tab-panel[hidden] { display: none !important; }
+        .stat-note { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 14px; line-height: 1.5; }
+        .stat-note b { color: var(--text-secondary); font-weight: 600; }
+        .table-wrap { overflow-x: auto; }
+        .stat-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .stat-table th {
+            text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em;
+            color: var(--text-muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border);
+        }
+        .stat-table td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .stat-table tr:last-child td { border-bottom: none; }
+        .stat-table .num { text-align: right; white-space: nowrap; font-family: 'JetBrains Mono', monospace; }
+        .stat-table .rang { color: var(--gold); font-family: 'JetBrains Mono', monospace; font-weight: 700; width: 36px; }
+        .stat-table .league { font-size: 0.75rem; color: var(--text-muted); }
+        .stat-table .sub { font-size: 0.75rem; color: var(--text-muted); }
+        .match-link { color: var(--text-primary); font-weight: 600; text-decoration: none; }
+        .match-link:hover { color: var(--green-primary); text-decoration: underline; }
+        .pct-pill { display: inline-block; padding: 3px 10px; border-radius: 100px; font-weight: 700; font-size: 0.82rem; }
+        .pct-pill.fort { background: rgba(34,197,94,0.22); color: var(--green-primary); }
+        .pct-pill.moyen { background: rgba(134,239,172,0.10); color: #86efac; }
+        .pct-pill.faible { background: rgba(148,163,184,0.14); color: #cbd5e1; }
+        .stat-panel h3 { font-size: 1rem; margin: 0 0 6px; color: var(--text-primary); }
+        .stat-panel + .stat-panel { margin-top: 20px; }
+
         footer { padding: 32px 0; border-top: 1px solid var(--border); text-align: center; }
         footer p { font-size: 0.875rem; color: var(--text-muted); }
 
@@ -225,8 +256,19 @@
     <main class="container">
         <div class="page-title">
             <h2>Meilleurs Paris du Jour</h2>
-            <p>Les matchs les plus déséquilibrés du jour (modèle statistique), analysés par l'IA</p>
-            <p style="font-size:0.78rem;margin-top:6px">Badge principal = favori et sa probabilité (modèle statistique v3 : moyenne de deux modèles, l'un fondé sur les buts de la saison, l'autre sur l'Elo des clubs). Badge "Contexte" = forme, bilan sur le lieu du match, défenses, attaques et classement, lus du point de vue du favori (calculé, non calibré contre des résultats réels) ; au survol, le conseil de pari, qui découle des probabilités du modèle (un contexte défavorable le rend plus prudent)</p>
+            <p>Les matchs du jour vus par le modèle statistique : favoris analysés par l'IA, buts, nuls, buteurs et passeurs</p>
+        </div>
+
+        <nav class="tabs" id="tabs">
+            <button class="tab-btn active" data-tab="favoris">Favoris (IA)</button>
+            <button class="tab-btn" data-tab="buts">+2,5 buts</button>
+            <button class="tab-btn" data-tab="nuls">Nuls</button>
+            <button class="tab-btn" data-tab="buteurs">Buteurs / Passeurs</button>
+        </nav>
+
+        <div class="tab-panel" id="tab-favoris">
+        <div class="page-title" style="padding:12px 0 0">
+            <p style="font-size:0.78rem">Les matchs les plus déséquilibrés du jour (modèle statistique), analysés par l'IA. Badge principal = favori et sa probabilité (modèle statistique v3 : moyenne de deux modèles, l'un fondé sur les buts de la saison, l'autre sur l'Elo des clubs). Badge "Contexte" = forme, bilan sur le lieu du match, défenses, attaques et classement, lus du point de vue du favori (calculé, non calibré contre des résultats réels) ; au survol, le conseil de pari, qui découle des probabilités du modèle (un contexte défavorable le rend plus prudent)</p>
         </div>
 
         <div class="panel">
@@ -260,6 +302,37 @@
         </div>
 
         <div id="results"></div>
+        </div>
+
+        <!-- Onglets statistiques : calculés au chargement, sans IA ni crédit OpenAI. -->
+        <div class="tab-panel" id="tab-buts" hidden>
+            <div class="panel stat-panel">
+                <h3>Matchs avec le plus de buts attendus</h3>
+                <p class="stat-note">Probabilité de <b>plus de 2,5 buts</b> selon les buts attendus du modèle (Poisson). En vert : ≥ 60 %, seuil du conseil « Plus de 2,5 buts ». <b>Le modèle est un peu trop optimiste</b> sur ce marché : rétro-test sur ~4 000 matchs (2019-2026), le pari passe 61 % du temps quand il annonce 65 % (−3,3 % de rendement à la cote de clôture).</p>
+                <div class="table-wrap" id="stat-buts"><div class="empty-state"><span class="spinner">&#9917;</span> Chargement…</div></div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="tab-nuls" hidden>
+            <div class="panel stat-panel">
+                <h3>Matchs les plus serrés</h3>
+                <p class="stat-note">Probabilité du <b>match nul</b> (modèle v3-DC, nuls corrigés). Juste en moyenne (24,9 % de nuls annoncés pour 25,6 % observés), mais <b>aucun modèle ne repère bien quel match finira nul</b> : les probabilités restent entre ~20 et ~32 %. À une cote de nul de 3,20, il faut plus de 31 % pour qu'un pari soit rentable : c'est un classement des matchs serrés, <b>pas un conseil de pari</b>. En vert : risque de nul élevé (&gt; 28 %).</p>
+                <div class="table-wrap" id="stat-nuls"><div class="empty-state"><span class="spinner">&#9917;</span> Chargement…</div></div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="tab-buteurs" hidden>
+            <div class="panel stat-panel">
+                <h3>Buteurs les plus probables</h3>
+                <p class="stat-note">Chance que le joueur marque = 1 − e<sup>−λ × part</sup>, avec λ = buts attendus de son équipe dans ce match (modèle) et part = sa part des buts de l'équipe cette saison (min. 3 buts, 3 meilleurs buteurs de chaque équipe). <b>Indication, pas une probabilité calibrée</b> : jamais testé sur des résultats, ne tient pas compte du temps de jeu, des blessures, de la rotation ni des penalties (données absentes) — un joueur sur le banc garde son pourcentage.</p>
+                <div class="table-wrap" id="stat-buteurs"><div class="empty-state"><span class="spinner">&#9917;</span> Chargement…</div></div>
+            </div>
+            <div class="panel stat-panel">
+                <h3>Passeurs les plus probables</h3>
+                <p class="stat-note">Même calcul avec les passes décisives (min. 2) rapportées aux buts de l'équipe (pas de total de passes décisives en base). Mêmes limites.</p>
+                <div class="table-wrap" id="stat-passeurs"><div class="empty-state"><span class="spinner">&#9917;</span> Chargement…</div></div>
+            </div>
+        </div>
     </main>
 
     <footer>
@@ -423,7 +496,7 @@
   // v1 et v2 restent les références, comparées dans comparaison.html.
   async function fetchAllTeams() {
     return supabaseGet('classements_foot',
-      'select=team_id,championnat,buts_pour,buts_contre,matchs_joues,forme_recente_championnat');
+      'select=team_id,championnat,buts_pour,buts_contre,matchs_joues,forme_recente_championnat,meilleurs_buteurs,meilleurs_passeurs');
   }
 
   async function fetchJson(path) {
@@ -439,6 +512,7 @@
     ]);
     const ctx = Modele.v3dc.prepare(teams, eloData, mapping);
     ctx.forme = Object.fromEntries(teams.map(t => [t.team_id, t.forme_recente_championnat]));
+    ctx.equipes = Object.fromEntries(teams.map(t => [t.team_id, t]));
     return ctx;
   }
 
@@ -725,7 +799,7 @@
           <span class="rank-arrow">&#8250;</span>
         </div>
         <div class="rank-detail">
-          <a class="stats-link" href="confrontation.html?dom=${encodeURIComponent(r.match.team_id_domicile)}&ext=${encodeURIComponent(r.match.team_id_exterieur)}${r.match.match_id ? '&match=' + encodeURIComponent(r.match.match_id) + '&src=paris' : ''}">&#128202; Voir les stats complètes du match (comparaison, style de jeu) &rarr;</a>
+          <a class="stats-link" href="${matchUrl(r.match)}">&#128202; Voir les stats complètes du match (comparaison, style de jeu) &rarr;</a>
           <div class="analysis-content">${r.output}</div>
         </div>
       `;
@@ -736,6 +810,131 @@
       resultsEl.appendChild(card);
     });
   }
+
+  // ---------- Onglets statistiques (2026-12-06) : +2,5 buts, nuls, buteurs / passeurs ----------
+  // Calculés au chargement, sans IA : modèle v3-DC (λ = buts attendus de la v2, comme le
+  // payload n8n) + top 3 buteurs / passeurs de classements_foot. Affichage seul : le
+  // conseil, lignesVerdict et le payload n8n ne changent pas.
+  const TOP_MATCHS = 15, TOP_JOUEURS = 20;
+  const MIN_BUTS_JOUEUR = 3, MIN_PASSES_JOUEUR = 2; // mêmes minimums que buteurs-passeurs.html
+  const TABS = ['favoris', 'buts', 'nuls', 'buteurs'];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function matchUrl(m) {
+    return `confrontation.html?dom=${encodeURIComponent(m.team_id_domicile)}&ext=${encodeURIComponent(m.team_id_exterieur)}`
+      + (m.match_id ? '&match=' + encodeURIComponent(m.match_id) + '&src=paris' : '');
+  }
+  const pct = x => Math.round(x * 100) + ' %';
+
+  function matchCell(m, p) {
+    const tags = [];
+    if (p && p.v3Repli) tags.push('v2 seule');
+    if (p && p.eloDegrade) tags.push('Elo approximatif');
+    return `<a class="match-link" href="${matchUrl(m)}">${esc(m.equipe_domicile)} – ${esc(m.equipe_exterieur)}</a>`
+      + `<div class="league">${FLAG_MAP[m.country] || ''} ${esc(m.championnat)} · ${esc(m.heure || '--:--')}${tags.length ? ' · ' + tags.join(' · ') : ''}</div>`;
+  }
+  function table(head, rows, vide) {
+    if (!rows.length) return `<div class="empty-state">${vide}</div>`;
+    return `<table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  }
+
+  function renderButs(lignes) {
+    const rows = lignes.map(l => {
+      const { lambdaHome: lh, lambdaAway: la } = l.probs;
+      return { ...l, pOver: Modele.marcheButs(l.probs).pOver, pBtts: (1 - Math.exp(-lh)) * (1 - Math.exp(-la)) };
+    }).sort((a, b) => b.pOver - a.pOver).slice(0, TOP_MATCHS).map((l, i) => {
+      const v = Math.round(l.pOver * 100);
+      const cls = v >= 60 ? 'fort' : v >= 50 ? 'moyen' : 'faible';
+      return `<tr><td class="rang">#${i + 1}</td><td>${matchCell(l.match, l.probs)}</td>`
+        + `<td class="num"><span class="pct-pill ${cls}">${v} %</span></td>`
+        + `<td class="num">${pct(l.pBtts)}</td>`
+        + `<td class="num">${l.probs.lambdaHome.toFixed(1)} – ${l.probs.lambdaAway.toFixed(1)}</td></tr>`;
+    });
+    document.getElementById('stat-buts').innerHTML = table(
+      '<th></th><th>Match</th><th class="num">+2,5 buts</th><th class="num">Les deux marquent</th><th class="num">Buts attendus</th>',
+      rows, 'Aucun match calculable aujourd\'hui.');
+  }
+
+  function renderNuls(lignes) {
+    const rows = [...lignes].sort((a, b) => b.probs.pDraw - a.probs.pDraw).slice(0, TOP_MATCHS).map((l, i) => {
+      const r = Modele.risqueNul(l.probs.pDraw);
+      const cls = r === 'élevé' ? 'fort' : r === 'normal' ? 'moyen' : 'faible';
+      const p = l.probs;
+      return `<tr><td class="rang">#${i + 1}</td><td>${matchCell(l.match, p)}</td>`
+        + `<td class="num"><span class="pct-pill ${cls}">${pct(p.pDraw)}</span><div class="sub">risque ${r}</div></td>`
+        + `<td class="num">${pct(p.pHome)} / ${pct(p.pAway)}</td>`
+        + `<td class="num">${(p.lambdaHome + p.lambdaAway).toFixed(1)}</td></tr>`;
+    });
+    document.getElementById('stat-nuls').innerHTML = table(
+      '<th></th><th>Match</th><th class="num">Nul</th><th class="num">1 / 2</th><th class="num">Buts attendus</th>',
+      rows, 'Aucun match calculable aujourd\'hui.');
+  }
+
+  // Chance d'au moins un but (ou une passe décisive) : le joueur « reçoit » sa part de la
+  // saison des buts attendus de son équipe dans ce match -> Poisson(λ × part).
+  function joueursProbables(lignes, equipes, champ, minStats) {
+    const out = [];
+    lignes.forEach(l => {
+      [['home', l.match.team_id_domicile, l.match.equipe_domicile, l.probs.lambdaHome],
+       ['away', l.match.team_id_exterieur, l.match.equipe_exterieur, l.probs.lambdaAway]].forEach(([, id, nom, lambda]) => {
+        const t = equipes[id];
+        if (!t || !t.buts_pour || !Array.isArray(t[champ])) return;
+        t[champ].forEach(j => {
+          if (!j || !j.nom || (j.stats || 0) < minStats) return;
+          const part = Math.min(1, j.stats / t.buts_pour);
+          out.push({ joueur: j.nom, stats: j.stats, part, equipe: nom, lambda, p: 1 - Math.exp(-lambda * part), match: l.match, probs: l.probs });
+        });
+      });
+    });
+    return out.sort((a, b) => b.p - a.p).slice(0, TOP_JOUEURS);
+  }
+
+  function renderJoueurs(elId, joueurs, unite) {
+    const rows = joueurs.map((j, i) => {
+      const v = Math.round(j.p * 100);
+      const cls = v >= 40 ? 'fort' : v >= 25 ? 'moyen' : 'faible';
+      return `<tr><td class="rang">#${i + 1}</td>`
+        + `<td><b>${esc(j.joueur)}</b><div class="sub">${esc(j.equipe)}</div></td>`
+        + `<td>${matchCell(j.match, j.probs)}</td>`
+        + `<td class="num">${j.stats} ${unite}<div class="sub">${Math.round(j.part * 100)} % des buts</div></td>`
+        + `<td class="num"><span class="pct-pill ${cls}">${v} %</span><div class="sub">λ équipe ${j.lambda.toFixed(1)}</div></td></tr>`;
+    });
+    document.getElementById(elId).innerHTML = table(
+      '<th></th><th>Joueur</th><th>Match</th><th class="num">Saison</th><th class="num">Chance</th>',
+      rows, 'Aucun joueur au-dessus du minimum aujourd\'hui.');
+  }
+
+  async function loadStatTabs() {
+    const ids = ['stat-buts', 'stat-nuls', 'stat-buteurs', 'stat-passeurs'];
+    const msg = html => ids.forEach(id => { document.getElementById(id).innerHTML = html; });
+    try {
+      const [matches, ctx] = await Promise.all([loadTodayMatches(), loadModelContext()]);
+      if (!matches.length) return msg('<div class="empty-state">Aucun match programmé aujourd\'hui.</div>');
+      const lignes = matches.map(m => ({ match: m, probs: modelProbs(ctx, m) }))
+        .filter(l => l.probs && l.probs.lambdaHome != null);
+      renderButs(lignes);
+      renderNuls(lignes);
+      renderJoueurs('stat-buteurs', joueursProbables(lignes, ctx.equipes, 'meilleurs_buteurs', MIN_BUTS_JOUEUR), 'buts');
+      renderJoueurs('stat-passeurs', joueursProbables(lignes, ctx.equipes, 'meilleurs_passeurs', MIN_PASSES_JOUEUR), 'passes D.');
+    } catch (err) {
+      console.error('Onglets statistiques : chargement échoué', err);
+      msg(`<div class="error-state">Erreur de chargement : ${esc(err.message)}</div>`);
+    }
+  }
+
+  // Onglet choisi dans le hash (meilleurs-paris.html#buts), comme les autres pages à menu.
+  function showTab(name) {
+    if (!TABS.includes(name)) name = 'favoris';
+    TABS.forEach(t => { document.getElementById('tab-' + t).hidden = t !== name; });
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    history.replaceState(null, '', name === 'favoris' ? location.pathname + location.search : '#' + name);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+  showTab(location.hash.slice(1));
+  loadStatTabs();
 
   document.getElementById('generate-btn').addEventListener('click', () => {
     const max = Math.max(MIN_RESULTS, Math.min(10, parseInt(document.getElementById('max-matches').value, 10) || 10));
