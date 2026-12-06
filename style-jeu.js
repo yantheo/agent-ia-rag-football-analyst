@@ -142,6 +142,9 @@
     attaque: 'buts marqués 57 %, tirs cadrés 65 % (mesurée)', defense: '38 % (mesurée)', forme: '~30 % (mesurée)',
     technique: 'non mesurée', physique: 'non mesurée', dribble: 'non mesurée',
   };
+  // Version courte pour la colonne du tableau. Pas de valeur inventée pour les axes non mesurés, et surtout pas 1 :
+  // ce serait se dire le plus sûr des axes qu'on connaît le moins.
+  const FIAB_COURT = { attaque: '57-65 %', defense: '38 %', forme: '~30 %', technique: 'non mesurée', physique: 'non mesurée', dribble: 'non mesurée' };
   const POLY_AXES = [
     { key: 'attaque', titre: 'Attaque', ligue: 3.6, parts: [parMatch('buts_pour'), x => x.tirs_cadres],
       unite: 'buts / match', brut: x => un(x.buts_pour / x.matchs_joues),
@@ -241,8 +244,8 @@
     const tete = S.length > 1 ? S.map(s => `<th class="${COUL[s.cls]}">${esc(s.nom)}</th>`).join('') : `<th>${esc(S[0].nom)}</th>`;
     const lignes = POLY_AXES.map((ax, i) => `<tr><td class="ax">${ax.titre}<span class="u">${ax.unite}</span></td>${S.map(s => {
       const a = s.scores[i];
-      return `<td title="${a.det ? esc(a.det) : ''}">${a.val == null ? '—' : `<span class="n ${COUL[s.cls]}">${a.val}</span><span class="b"> · ${esc(a.brut ?? '—')}</span>`}</td>`; }).join('')}</tr>`);
-    return `<div class="sj-tab-wrap"><table class="sj-tab"><thead><tr><th>Axe <span class="u">note · valeur</span></th>${tete}</tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
+      return `<td title="${a.det ? esc(a.det) : ''}">${a.val == null ? '—' : `<span class="n ${COUL[s.cls]}">${a.val}</span><span class="b"> · ${esc(a.brut ?? '—')}</span>`}</td>`; }).join('')}<td class="fi${FIAB_COURT[ax.key] === 'non mesurée' ? ' nm' : ''}" title="Fiabilité : ${esc(FIABILITE[ax.key])}">${FIAB_COURT[ax.key]}</td></tr>`);
+    return `<div class="sj-tab-wrap"><table class="sj-tab"><thead><tr><th>Axe <span class="u">note · valeur</span></th>${tete}<th class="fi" title="Part des écarts entre équipes qui n'est pas du hasard, à ~13 matchs">Fiabilité<span class="u">signal</span></th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
   }
   const NOTE_POLY = 'Polygone : note de 40 à 99 façon PES (plus grand = mieux). 70 = équipe moyenne de son championnat (pointillés), +12 par écart-type. '
     + 'Attaque, Défense et Forme tiennent compte du niveau du championnat (Elo moyen) : un 75 de Premier League vaut plus qu\'un 75 de Ligue 2 ; Technique, Physique et Dribble restent relatifs au championnat. '
