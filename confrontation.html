@@ -226,6 +226,21 @@
         .style-jeu-card .chip.neg { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border-color: #7f1d1d; }
         .style-jeu-card .chip.warn { background: rgba(251, 191, 36, 0.12); color: #fde68a; border-color: #78350f; }
         .style-jeu-card .style-note { padding: 10px 18px; font-size: 0.74rem; color: var(--text-muted); border-top: 1px solid var(--border); line-height: 1.5; }
+        .sj-tab-wrap { padding: 4px 16px 8px; border-bottom: 1px solid var(--border); }
+        .sj-tab { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        .sj-tab th, .sj-tab td { padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
+        .sj-tab tr:last-child td { border-bottom: 0; }
+        .sj-tab th { font-weight: 600; font-size: 0.74rem; color: var(--text-secondary); }
+        .sj-tab th:first-child, .sj-tab td.ax { text-align: left; padding-left: 0; }
+        .sj-tab td.ax { color: var(--text-secondary); }
+        .sj-tab .u { display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 400; }
+        .sj-tab td { white-space: nowrap; }
+        .sj-tab .n { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+        .sj-tab .b { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-size: 0.74rem; }
+        .sj-tab .home { color: var(--green-primary); } .sj-tab .away { color: var(--red); }
+        .sj-more { border-top: 1px solid var(--border); }
+        .sj-more > summary { cursor: pointer; padding: 10px 18px; font-size: 0.78rem; color: var(--text-muted); }
+        .sj-more > summary:hover { color: var(--text-secondary); }
         @media (max-width: 640px) {
             .sj-grid { grid-template-columns: 1fr; }
             .sj-team.home { border-right: 0; border-bottom: 1px solid var(--border); }
@@ -445,7 +460,7 @@
     </footer>
 
 <script src="model.js?v=2026-11-28a"></script>
-<script src="style-jeu.js?v=2026-12-05e"></script>
+<script src="style-jeu.js?v=2026-12-06a"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
   function teamLink(teamId, name) {

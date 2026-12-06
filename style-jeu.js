@@ -144,19 +144,23 @@
   };
   const POLY_AXES = [
     { key: 'attaque', titre: 'Attaque', ligue: 3.6, parts: [parMatch('buts_pour'), x => x.tirs_cadres],
+      unite: 'buts / match', brut: x => un(x.buts_pour / x.matchs_joues),
       det: x => `${un(x.buts_pour / x.matchs_joues)} buts et ${un(+x.tirs_cadres)} tirs cadrés par match` },
     { key: 'defense', titre: 'Défense', ligue: 4.1, parts: [x => x.matchs_joues ? -x.buts_contre / x.matchs_joues : null],
+      unite: 'encaissés / match', brut: x => un(x.buts_contre / x.matchs_joues),
       det: x => `${un(x.buts_contre / x.matchs_joues)} buts encaissés par match` },
     { key: 'technique', titre: 'Technique', parts: [x => x.possession_en_pourcentage, x => x.precision_passes_en_pourcentage],
+      unite: 'possession', brut: x => Math.round(x.possession_en_pourcentage) + ' %',
       det: x => `${Math.round(x.possession_en_pourcentage)} % de possession, ${Math.round(x.precision_passes_en_pourcentage)} % de passes réussies` },
     // Physique : duels gagnés = un NOMBRE par match (pas un %) ; une équipe qui a le ballon en dispute moins
     // (Leverkusen et Bayern derniers de Bundesliga, PSG 6/100 en L1). Rang de l'écart à l'attendu pour sa
     // possession (régression dans le championnat), pas du nombre brut. Mesure du 2026-12-05 : nombre brut vs
     // points / match = +0,02 en moyenne sur 10 championnats, vs possession = -0,11 (L1 -0,62).
     { key: 'physique', titre: 'Physique', parts: [x => x.duels_gagnes], selonPossession: true,
+      unite: 'duels gagnés / match', brut: x => un(+x.duels_gagnes),
       det: (x, att) => `${un(+x.duels_gagnes)} duels gagnés par match${att != null ? ` (attendu ${un(att)} pour sa possession)` : ''}` },
-    { key: 'dribble', titre: 'Dribble', parts: [x => x.dribbles_reussis], det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
-    { key: 'forme', titre: 'Forme', ligue: 6, parts: [ptsForme], det: x => `${ptsForme(x)} pts sur les 5 derniers matchs` },
+    { key: 'dribble', titre: 'Dribble', parts: [x => x.dribbles_reussis], unite: 'dribbles / match', brut: x => un(+x.dribbles_reussis), det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
+    { key: 'forme', titre: 'Forme', ligue: 6, parts: [ptsForme], unite: 'pts sur 5 matchs', brut: x => String(ptsForme(x)), det: x => `${ptsForme(x)} pts sur les 5 derniers matchs` },
   ];
   // Écart à la moyenne du championnat en écarts-types. null si la donnée manque ou si moins de 8 équipes l'ont.
   function zScore(t, league, get) {
@@ -197,7 +201,8 @@
       const val = zs.some(x => x == null) ? null
         : Math.max(NOTE_MIN, Math.min(NOTE_MAX, Math.round(70 + 12 * zs.reduce((a, b) => a + b, 0) / zs.length + niveau)));
       let det = null; try { det = val == null ? null : ax.det(t, attendu); } catch { det = null; }
-      return { key: ax.key, titre: ax.titre, val, det, fiabilite: FIABILITE[ax.key], sansNiveau: !!ax.ligue && !eloLigue };
+      let brut = null; try { brut = val == null ? null : ax.brut(t); } catch { brut = null; }
+      return { key: ax.key, titre: ax.titre, unite: ax.unite, val, det, brut, fiabilite: FIABILITE[ax.key], sansNiveau: !!ax.ligue && !eloLigue };
     });
   }
   // series : [{ scores: polygone(...), cls: 'home' | 'away' | 'seul', nom }]
@@ -226,12 +231,25 @@
     });
     return svg + '</svg>';
   }
+  // Tableau sous le polygone (2026-12-06) : une ligne par axe, une colonne par équipe, « note · valeur brute ».
+  // Les chiffres ne vont pas dans le SVG (400×300 : une 3e ligne de texte sortirait du cadre en haut et en bas).
+  // series : comme polygoneSVG.
+  function tableauPoly(series) {
+    const S = series.filter(s => s.scores);
+    if (!S.length) return '';
+    const COUL = { home: 'home', away: 'away', seul: 'home' };
+    const tete = S.length > 1 ? S.map(s => `<th class="${COUL[s.cls]}">${esc(s.nom)}</th>`).join('') : `<th>${esc(S[0].nom)}</th>`;
+    const lignes = POLY_AXES.map((ax, i) => `<tr><td class="ax">${ax.titre}<span class="u">${ax.unite}</span></td>${S.map(s => {
+      const a = s.scores[i];
+      return `<td title="${a.det ? esc(a.det) : ''}">${a.val == null ? '—' : `<span class="n ${COUL[s.cls]}">${a.val}</span><span class="b"> · ${esc(a.brut ?? '—')}</span>`}</td>`; }).join('')}</tr>`);
+    return `<div class="sj-tab-wrap"><table class="sj-tab"><thead><tr><th>Axe <span class="u">note · valeur</span></th>${tete}</tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
+  }
   const NOTE_POLY = 'Polygone : note de 40 à 99 façon PES (plus grand = mieux). 70 = équipe moyenne de son championnat (pointillés), +12 par écart-type. '
     + 'Attaque, Défense et Forme tiennent compte du niveau du championnat (Elo moyen) : un 75 de Premier League vaut plus qu\'un 75 de Ligue 2 ; Technique, Physique et Dribble restent relatifs au championnat. '
     + 'Attaque = buts et tirs cadrés par match, Défense = buts encaissés, Technique = possession et passes, Physique = duels gagnés compte tenu de la possession (avoir le ballon en fait disputer moins), Dribble = dribbles réussis, Forme = points sur les 5 derniers matchs. Survoler un point pour le détail et la fiabilité de l\'axe (part des écarts entre équipes qui n\'est pas du hasard : Forme ~30 %, Défense 38 % ; Technique, Physique et Dribble pas encore mesurées).';
 
-  // Carte pour un match (index.html, confrontation.html) : deux panneaux de même largeur,
-  // un polygone superposé (rang dans le championnat) puis, par équipe, le résumé et l'étiquette de chaque axe.
+  // Carte pour un match (confrontation.html) : polygone superposé, tableau des notes, prose par équipe,
+  // détail par axe replié.
   // teamLink(id, nom) fourni par la page.
   function carteMatch(home, away, profH, profA, teamLink, polyH, polyA) {
     const lien = t => teamLink ? teamLink(t.team_id, t.equipe) : esc(t.equipe);
@@ -243,10 +261,15 @@
         <div class="sj-det">${a.details.map(d => `${d.label} <b>${d.val}</b> · attendu ${d.att}`).join('<br>')}</div>
       </div>`;
     };
-    const panneau = (t, prof, cote) => `<div class="sj-team ${cote}">
+    // Trois blocs, un rôle chacun (2026-12-06) : polygone (impression), tableau (chiffres), prose (conclusion).
+    // Le détail par axe des commentaires (comparé à l'attendu pour le niveau) reste disponible, replié.
+    const prose = (t, prof, cote) => `<div class="sj-team ${cote}">
         <div class="sj-name">${lien(t)}</div>
         <div class="sj-sum">${resume(t.equipe, prof)}</div>
-        ${prof ? prof.axes.map(axe).join('') : ''}
+      </div>`;
+    const detail = (t, prof, cote) => `<div class="sj-team ${cote}">
+        <div class="sj-name">${esc(t.equipe)}</div>
+        ${prof ? prof.axes.map(axe).join('') : '<div class="sj-det">Pas assez de données pour ce championnat.</div>'}
       </div>`;
     const estime = [[home, profH], [away, profA]].filter(([, p]) => p && p.eloEstime).map(([t]) => esc(t.equipe));
     const interLigues = home.championnat !== away.championnat;
@@ -254,7 +277,10 @@
       <div class="card-title">Style de jeu</div>
       ${polyH || polyA ? `<div class="sj-poly">${polygoneSVG([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
         <div class="sj-poly-leg"><span class="home">■ ${esc(home.equipe)}</span><span class="away">■ ${esc(away.equipe)}</span></div></div>` : ''}
-      <div class="sj-grid">${panneau(home, profH, 'home')}${panneau(away, profA, 'away')}</div>
+      ${tableauPoly([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
+      <div class="sj-grid">${prose(home, profH, 'home')}${prose(away, profA, 'away')}</div>
+      <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
+        <div class="sj-grid">${detail(home, profH, 'home')}${detail(away, profA, 'away')}</div></details>
       <div class="style-note">${NOTE_POLY}<br>Commentaires : ${NOTE}${estime.length ? ` Sans Elo ClubElo (niveau estimé d'après les points par match) : ${estime.join(', ')}.` : ''}${interLigues ? ' <b>Championnats différents</b> : Attaque, Défense et Forme se comparent (niveau des ligues pris en compte) ; Technique, Physique et Dribble restent relatifs à chaque championnat.' : ''}</div>
     </div>`;
   }
@@ -276,5 +302,5 @@
       polygone(away.team_id, lg(away), eloData && eloData.moyennes_championnats));
   }
 
-  root.StyleJeu = { AXES, POLY_AXES, COLONNES, profil, verdict, resume, NOTE, NOTE_POLY, polygone, polygoneSVG, carteMatch, chargerCarteMatch };
+  root.StyleJeu = { AXES, POLY_AXES, COLONNES, profil, verdict, resume, NOTE, NOTE_POLY, polygone, polygoneSVG, tableauPoly, carteMatch, chargerCarteMatch };
 })(typeof window !== 'undefined' ? window : globalThis);
