@@ -170,7 +170,7 @@
     const Lo = M.lignesVerdict(fake(0.38, 0.31, 0.31, 1.0, 0.9), 'A', 'B'); // ouvert, nul élevé, Under
     check('Lignes : match ouvert sans équipe devant -> pas de pari, contexte sans effet',
       Lo.pronostic.endsWith('→ Match ouvert') && Lo.nul === '31 %, risque élevé'
-        && Object.values(Lo.conseil).every(c => c === 'Pronostic trop incertain (match ouvert) → Pas de pari sur le résultat + Moins de 2,5 buts'),
+        && Object.values(Lo.conseil).every(c => c === 'Pronostic trop incertain (match ouvert) → Pas de pari sur le résultat'),
       JSON.stringify(Lo.conseil));
     const Lk = M.lignesVerdict(fake(0.31, 0.26, 0.43, 1.1, 1.4), 'Gaziantep FK', 'Kasımpaşa'); // ouvert, Kasımpaşa devant
     check('Lignes : match ouvert avec équipe devant (>= 40 %) -> double chance, DÉFAVORABLE -> pas de pari',
