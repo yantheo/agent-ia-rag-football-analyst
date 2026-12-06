@@ -552,6 +552,16 @@ predictions figees). Donc : v1 / v2 / v3 restent intactes dans `model.js`, chaqu
   centres (PPDA et volume de centres impossibles) ; football-data n'a pas la possession (test d'interaction de styles
   impossible sur l'historique). Rien change en prod.
 
+- `tools/retro_test_nuls.js` (2026-12-06, suite de l'etude horaire : la v3 sous-estime les nuls) : variantes fixees avant
+  de regarder, rho / δ regles sur 2014-2018, mesure 2019-2025 (23 317 matchs). **v3-DC** (Dixon-Coles sur les λ de v1 et
+  v2 puis moyenne) : Brier -0,0003 (z -3,4) a l'echelle ClubElo (rho -0,04), -0,0005 (z -4,0) Elo brut (rho -0,06) ;
+  sous-estimation des nuls ramenee de +1,5 a +0,6 pt (0,75) / +2,0 a +0,7 (brut) ; mieux sur 6 saisons sur 7. Favori net
+  : un peu moins de paris (4 822 vs 4 980), 70,4 % gagnes pour 68,5 % annonces, rendement -1,7 % vs -2,2 % (0,75) ;
+  identique Elo brut (-1,7 %) : toujours negatif. 7 % des matchs changent de cote du seuil « nul > 28 % » (rembourse
+  -> double chance). v3-N (inflation simple des nuls, δ 0,02 / 0,05) : meme ordre de gain. Exploratoire (ajoute apres
+  coup) : v2-DC meilleure que tout a l'echelle 0,75 (0,5983), moins bonne que la v3 Elo brut -> la question v3 / v2
+  reste liee a l'echelle de l'Elo (Elo historique ClubElo). Gain reel mais minuscule (v1 -> v2 ~ -0,009) ; rien change.
+
 **Constats sur les sources (2026-11-07)** :
 - football-data 2026/27 : 10 championnats, tirs cadres, **xG** (nouveau, source non indiquee : a identifier),
   cotes bwin, **cloture Betfair Exchange** ; **plus de Pinnacle** (present jusqu'en 2025/26 -> mesure contre
