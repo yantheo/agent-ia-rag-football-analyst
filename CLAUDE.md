@@ -352,8 +352,18 @@ precision des passes (marqueurs de style, pouvoir predictif residuel quasi nul).
 ~7,5, de 3 (Liga) a 37 (Ligue 2) — estimation elle-meme bruitee (18-24 equipes par ligue). N'agit que
 sur T en v2. A reestimer avec plus de journees.
 
-**v3 — moyenne v1/v2 (décision de l'utilisateur, 2026-11-04), EN PRODUCTION sur Meilleurs Paris depuis
-le 2026-11-05 (`Modele.v3`).** v1 et v2 restent les références, comparées à la v3 dans `comparaison.html`
+**v3-DC (`Modele.v3dc`, `moy-v1v2-w50-dc04`) — EN PRODUCTION depuis le 2026-12-06** (Confrontation / page d'un
+match, Meilleurs Paris) : la v3 ci-dessous **inchangee** (toujours `Modele.v3`, l'utilisateur y tient) + correction des
+nuls de Dixon-Coles (`Modele.dixonColes`, rho = -0,04) appliquee a la v1 et a la v2 AVANT la moyenne. Seules les issues
+1 / N / 2 bougent (nul +0,8 pt en moyenne, pris aux deux autres) ; λ, buts, +2,5 inchanges. Retro-test (branche,
+`tools/retro_test_nuls.js`, 23 317 matchs 2019-2025) : Brier -0,0003 (z -3,4), nuls annonces 24,1 % -> 24,9 % pour
+25,6 % observes, favori net -1,7 % au lieu de -2,2 % a la cloture (toujours negatif). Le 06/12 sur 29 matchs : memes
+10 favoris nets, 3 matchs passent le seuil « nul > 28 % ». Repli identique a la v3 (v1 incalculable -> v2 telle
+quelle). `comparaison.html` : colonne et ligne de bilan « v3-DC » (figee `pd` depuis le 06/12, `predictions-figees.json`
+: ajouter `pd` aux nouvelles soirees). Tests : `node model.tests.js` (correction verifiee contre la matrice complete).
+
+**v3 — moyenne v1/v2 (décision de l'utilisateur, 2026-11-04), EN PRODUCTION du 2026-11-05 au 2026-12-06 (`Modele.v3`),
+base de la v3-DC.** v1 et v2 restent les références, comparées à la v3 dans `comparaison.html`
 (résultats, marché, « mon prono »). Bilan des deux premières soirées (23 matchs, avant mise en prod) :
 Brier v2 0,543, v3 0,551, v1 0,569 — trop peu pour conclure, la décision repose sur le raisonnement
 (erreurs complémentaires) et sera jugée sur les soirées suivantes.
@@ -473,7 +483,8 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
 
 ## Etat actuel (2026-12-05)
 
-- **En production** : modele **v3** (Calendrier, Confrontation, Meilleurs Paris) + avertissement « Favori en
+- **En production** : modele **v3-DC** (v3 + correction des nuls, depuis le 06/12 ; page d'un match, Meilleurs Paris ;
+  conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en
   méforme » ; agent IA **v10c** (gpt-4.1-mini) ; Style de jeu (polygone + commentaires) sur Équipe, Calendrier,
   Confrontation ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
   matchs de la veille).

@@ -268,7 +268,7 @@
         </div>
     </footer>
 
-<script src="model.js?v=2026-12-06a"></script>
+<script src="model.js?v=2026-12-06b"></script>
 <script>
 (function () {
   'use strict';
@@ -416,8 +416,8 @@
   }
 
   // ---------- Pré-filtre statistique (gratuit, pas d'appel IA) ----------
-  // Modèle v3 ("moy-v1v2-w50", voir model.js et CLAUDE.md), en production depuis
-  // le 2026-11-05 : moyenne 50/50 de la v1 (buts de la saison, relatifs au
+  // Modèle v3-DC ("moy-v1v2-w50-dc04" = v3 + correction des nuls de Dixon-Coles, depuis le 2026-12-06 ;
+  // v3 "moy-v1v2-w50" du 2026-11-05 au 2026-12-06, voir model.js et CLAUDE.md) : moyenne 50/50 de la v1 (buts de la saison, relatifs au
   // championnat + correction de ligue) et de la v2 (Elo des clubs + Poisson).
   // Repli explicite sur la v2 si la v1 n'est pas calculable (badge "v2 seule").
   // v1 et v2 restent les références, comparées dans comparaison.html.
@@ -437,13 +437,13 @@
     const [teams, eloData, mapping] = await Promise.all([
       fetchAllTeams(), fetchJson('elo-clubs.json'), fetchJson('elo-mapping.json'),
     ]);
-    const ctx = Modele.v3.prepare(teams, eloData, mapping);
+    const ctx = Modele.v3dc.prepare(teams, eloData, mapping);
     ctx.forme = Object.fromEntries(teams.map(t => [t.team_id, t.forme_recente_championnat]));
     return ctx;
   }
 
   function modelProbs(ctx, m) {
-    const p = Modele.v3.matchProbabilities(ctx, m.team_id_domicile, m.team_id_exterieur);
+    const p = Modele.v3dc.matchProbabilities(ctx, m.team_id_domicile, m.team_id_exterieur);
     if (p) p.meforme = Modele.alerteMeforme(p, ctx.forme[m.team_id_domicile], ctx.forme[m.team_id_exterieur]);
     return p;
   }
@@ -454,7 +454,7 @@
   async function preRankMatches(matches) {
     const ctx = await loadModelContext();
     // Compteur console des équipes sans Elo ClubElo (prédiction dégradée).
-    Modele.v3.eloCoverage(ctx, matches.flatMap(m => [m.team_id_domicile, m.team_id_exterieur]));
+    Modele.v3dc.eloCoverage(ctx, matches.flatMap(m => [m.team_id_domicile, m.team_id_exterieur]));
 
     const scored = matches.map(m => {
       const probs = modelProbs(ctx, m);
@@ -700,7 +700,7 @@
     function favTitle(r) {
       if (!r.probs) return 'Probabilité du favori — modèle statistique';
       const p = v => Math.round(v * 100) + '%';
-      return escapeAttr(`Modèle ${r.probs.v3Repli ? 'v2 seule (Elo + Poisson)' : 'v3 (moyenne v1/v2)'} — ${r.match.equipe_domicile} ${p(r.probs.pHome)} · Nul ${p(r.probs.pDraw)} · ${r.match.equipe_exterieur} ${p(r.probs.pAway)}`);
+      return escapeAttr(`Modèle ${r.probs.v3Repli ? 'v2 seule (Elo + Poisson)' : 'v3 (moyenne v1/v2, nuls corrigés)'} — ${r.match.equipe_domicile} ${p(r.probs.pHome)} · Nul ${p(r.probs.pDraw)} · ${r.match.equipe_exterieur} ${p(r.probs.pAway)}`);
     }
 
     resultsEl.innerHTML = '';

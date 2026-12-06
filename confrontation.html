@@ -477,7 +477,7 @@
         </div>
     </footer>
 
-<script src="model.js?v=2026-12-06a"></script>
+<script src="model.js?v=2026-12-06b"></script>
 <script src="style-jeu.js?v=2026-12-06g"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
@@ -812,7 +812,7 @@
                     supabaseGet('classements_foot', 'select=team_id,championnat,buts_pour,buts_contre,matchs_joues,forme_recente_championnat'),
                     fetchJson('elo-clubs.json'), fetchJson('elo-mapping.json'),
                 ]).then(([teams, elo, mapping]) => {
-                    const ctx = Modele.v3.prepare(teams, elo, mapping);
+                    const ctx = Modele.v3dc.prepare(teams, elo, mapping);
                     ctx.forme = Object.fromEntries(teams.map(t => [t.team_id, t.forme_recente_championnat]));
                     return ctx;
                 });
@@ -861,7 +861,7 @@
             const w = v => `${(v * 100).toFixed(1)}%`;
             const notes = [];
             notes.push(p.v3Repli ? 'Modèle v2 seule (Elo + Poisson) : la v1 est incalculable pour une des deux équipes.'
-                                 : 'Modèle v3 : moyenne de la v1 (buts de la saison) et de la v2 (Elo des clubs).');
+                                 : 'Modèle v3 : moyenne de la v1 (buts de la saison) et de la v2 (Elo des clubs), nuls corrigés (Dixon-Coles, depuis le 06/12).');
             if (p.crossLeague) notes.push('<span class="warn">Équipes de championnats différents</span> : moins fiable qu\'un match de championnat (écart de niveau entre ligues estimé par l\'Elo des clubs).');
             if (p.eloDegrade) notes.push(`<span class="warn">Elo approximatif</span> (Elo moyen du championnat) : ${esc((p.eloDegradeDetail || []).join(' ; '))}.`);
             const mf = p.meforme;
@@ -933,7 +933,7 @@
                 if (!home || !away) { content.innerHTML = '<div class="empty-state"><p>Statistiques non disponibles pour ces équipes</p></div>'; return; }
 
                 let probs = null;
-                if (ctx) { probs = Modele.v3.matchProbabilities(ctx, dom, ext); Modele.v3.eloCoverage(ctx, [dom, ext]);
+                if (ctx) { probs = Modele.v3dc.matchProbabilities(ctx, dom, ext); Modele.v3dc.eloCoverage(ctx, [dom, ext]);
                     if (probs) probs.meforme = Modele.alerteMeforme(probs, home.forme_recente_championnat, away.forme_recente_championnat); }
                 current = { home, away, probs };
 
