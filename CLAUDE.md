@@ -18,7 +18,7 @@ Pages actuelles :
   match dans `index.html` (c'etait une copie de Confrontation, retiree avec ~400 lignes de JS et ~100 regles CSS).
 - **`bankroll.html`** — Suivi de paris personnel (import bwin, saisie manuelle), 100% `localStorage`,
   aucune communication avec un backend.
-- **`meilleurs-paris.html`** — Pre-filtre statistique local (gratuit, `Modele.v3`) des matchs du jour, puis
+- **`meilleurs-paris.html`** — Pre-filtre statistique local (gratuit, `Modele.v3dc`) des matchs du jour, puis
   analyse IA des candidats les plus desequilibres ; badge « Contexte : FAVORABLE / MITIGÉ / DÉFAVORABLE » lu
   dans le rapport (l'ancien « Indice de confiance » est encore lu pour le cache).
 - **`championnats.html`** — Menu lateral des championnats scrapes, classement du championnat choisi +
@@ -43,7 +43,7 @@ Pages actuelles :
 
 - **`confrontation.html?dom=<team_id>&ext=<team_id>[&match=<match_id>]`** — **page unique « un match »**
   (2026-12-05). Deux equipes au choix (toutes ligues) ou un match du calendrier (`&match=`, lien depuis le
-  Calendrier et Meilleurs Paris) : en-tete (championnat, heure et chaines si `match`), probabilites `Modele.v3`
+  Calendrier et Meilleurs Paris) : en-tete (championnat, heure et chaines si `match`), probabilites `Modele.v3dc`
   (`modelHTML`, mention si championnats differents, « Favori en méforme »), alertes buteur / passeur, comparaison
   (`buildComparisonHTML` : Defense & Discipline dont tacles / match sans couleur, Attaque & Finition, Profil &
   Classement avec V/N/D + % de victoires et bilans domicile / exterieur bruts — l'ecart dom / ext d'une equipe est
@@ -167,9 +167,9 @@ existe et que `bankroll_date_fix_ack` n'est pas pose) invite a tout effacer et r
 Pas de nouveau prompt ni de nouveau workflow n8n : reutilise tel quel le webhook `/webhook/football-analyze`,
 match par match. Valeur ajoutee = **pre-filtre statistique local** (gratuit, sans IA) qui choisit quels matchs du
 jour envoyer a l'agent :
-- **Modele : `Modele.v3`** (voir la section des modeles), repli explicite sur la v2 si la v1 est incalculable
+- **Modele : `Modele.v3dc`** (v3 + correction des nuls depuis le 06/12, voir la section des modeles), repli explicite sur la v2 si la v1 est incalculable
   (badge « v2 seule ») ; « Elo approximatif » = equipe sans Elo ClubElo ; « Champions League » / « Coupe
-  d'Europe » pour les matchs inter-ligues. Historique : v1 (Poisson, 02/11) -> v2 (Elo, 03/11) -> v3 (05/11).
+  d'Europe » pour les matchs inter-ligues. Historique : v1 (Poisson, 02/11) -> v2 (Elo, 03/11) -> v3 (05/11) -> v3-DC (06/12).
 - Matchs tries par probabilite du favori (`max(pHome, pDraw, pAway)`) decroissante ; seuls les `maxMatches`
   premiers sont envoyes a l'IA. Seuils des badges 60 % / 45 % (a revoir avec les donnees).
 - **Badge** : nom du favori devant le pourcentage (« Rome 49% »), les 3 issues au survol ; badge « Favori en
@@ -265,7 +265,7 @@ de scie, beaucoup de nuls). Prompt n8n v8. Rien a changer cote frontend (afficha
   backend (pull + restart + scrape) -> frontend, mais le repli evite de casser les pages en cas de
   decalage.
 
-## Modeles de prediction v1 / v2 (references) et v3 (en production depuis le 2026-11-05)
+## Modeles de prediction v1 / v2 (references), v3 et v3-DC (en production depuis le 2026-12-06)
 
 Valide le 2026-11-03 apres comparaison sur les 18 matchs du jour : Man United - Roma, cotes 2,00 / 4,20 /
 2,90 demargees en puissance = 47 / 21 / 32 % ; v2 = 46 / 23 / 32 %, v1 = 28 / 23 / 49 % (Roma favorite a
@@ -275,7 +275,7 @@ tort). Un match n'est pas une preuve : la vraie validation passe par les matchs 
 **Seules v1 et v2 sont des modeles de reference.** `Modele.v1` = modele historique (`v1-poisson-k6`),
 deplace a l'identique depuis `meilleurs-paris.html` (ecart 0 verifie), **conserve comme reference : ne pas
 le modifier**. `Modele.v2` = `v2-elo-k13` (production du 2026-11-03 au 2026-11-05, reference).
-**`Modele.v3` = EN PRODUCTION (Meilleurs Paris) depuis le 2026-11-05** : moyenne v1/v2 (`Modele.moyenneV1V2`,
+**`Modele.v3` = production du 2026-11-05 au 2026-12-06, base de la v3-DC (voir plus bas)** : moyenne v1/v2 (`Modele.moyenneV1V2`,
 `moy-v1v2-w50`), meme interface et memes metadonnees que la v2 (`prepare` / `matchProbabilities` /
 `eloCoverage`), repli explicite sur la v2 (`v3Repli: true`, `version = v2-elo-k13`) si la v1 est
 incalculable. `comparaison.html` affiche v1, v2 et v3 (meme calcul que la prod) pour continuer a tester.
@@ -433,7 +433,7 @@ Principe : **les chiffres et les decisions viennent du code, l'IA ne fait que re
 tests : chaque reformulation du prompt corrigeait un cas et en deplacait un autre ; ce qui a marche, c'est de
 sortir les decisions du LLM (comme la forme decodee en SQL).
 - **Frontend** (`confrontation.html`, `meilleurs-paris.html`) : envoie un bloc `modele`
-  (`Modele.payloadModele`, v3) dont `lignes` = lignes du verdict deja redigees (`lignesVerdict` : pronostic,
+  (`Modele.payloadModele`, v3-DC depuis le 06/12) dont `lignes` = lignes du verdict deja redigees (`lignesVerdict` : pronostic,
   nul, buts, conseil par etiquette, `conseil_probas`, equipe jugee). Libelles (niveau, equipe devant, nul,
   buts) calcules sur le pourcentage AFFICHE.
 - **Conseil** : par les seules probabilites (favori net >= 60 % -> victoire ; leger favori >= 45 % ->
@@ -481,21 +481,23 @@ Retro-test (`tools/retro_test_forme.js`, branche `donnees-reelles`) : ces favori
 qu'annonce ; « pas de pari » sur eux reduit la perte (-0,9 % -> -0,6 % en v3) mais ~1,5-2 sigma, seuil choisi
 apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soirees et l'Elo ClubElo confirment.
 
-## Etat actuel (2026-12-05)
+## Etat actuel (2026-12-06)
 
 - **En production** : modele **v3-DC** (v3 + correction des nuls, depuis le 06/12 ; page d'un match, Meilleurs Paris ;
-  conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en
-  méforme » ; agent IA **v10c** (gpt-4.1-mini) ; Style de jeu (polygone + commentaires) sur Équipe, Calendrier,
-  Confrontation ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
+  conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » ; agent IA **v10c**
+  (gpt-4.1-mini, prompt et workflow inchanges depuis le 07/11) ; Style de jeu v2 (polygone, tableau avec fiabilite,
+  prose redigee par le code) sur Équipe et la page d'un match ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
   matchs de la veille).
-- **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
+- **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v3-DC / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
   predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
   soiree suivie). Bilans des soirees : `suivi-pronos/` (local, dernier : 07/11). Les predictions figees du 03/11
   au 07/11 des 5 equipes a Elo impossible (Deportivo, Lorient, Atalanta, Gil Vicente, Benfica) sont biaisees.
-- **Prochaines etapes** : `TODO.md` (local) — scraper Elo backend, rattraper le gel des predictions,
-  decisions en attente (conseil « moins de 2,5 », v3 contre v2, « Favori en méforme »), journalisation.
+- **Prochaines etapes** : `TODO.md` (local) — phrase du Style de jeu dans le rapport IA (workflow de test d'abord),
+  scraper Elo backend, instantane hebdomadaire de `classements_foot` avec l'Elo, rattraper le gel des predictions,
+  decisions en attente (v3 contre v2, « Favori en méforme »), journalisation.
 - **Reprendre une session** : lire `TODO.md`, tester localement (`python3 -m http.server 8000` a la racine,
-  `?n8n=test` pour l'agent de test), `node model.tests.js` et `node lecture-contexte.js` apres toute modif.
+  `?n8n=test` pour l'agent de test), `node model.tests.js`, `node lecture-contexte.js` et `node style-jeu.js` apres
+  toute modif.
 
 ## Style de jeu (`style-jeu.js`, 2026-11-07 -> 2026-12-06)
 
@@ -558,9 +560,10 @@ Tests de non-regression faits a chaque etape : memes resultats sur les 192 equip
 Chantier « donnees reelles » (historique football-data 2012 -> 2026, correspondance des equipes, retro-tests)
 sur la branche `donnees-reelles`, **jamais fusionnee sans accord de l'utilisateur** : l'appli de `main` doit
 garder son essence, et toute nouvelle version doit rester comparable a v1 / v2 / v3. Detail, commandes et
-resultats : CLAUDE.md de la branche. Constats qui concernent la prod (rien n'a ete change) :
+resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
 - conseil « moins de 2,5 » trop optimiste (56 % gagnes pour 65 % annonces sur ~4 000 matchs, -6,2 % a la cote
-  de cloture) ; « plus de 2,5 » -3,3 % ; decision utilisateur en attente ;
+  de cloture) -> **retire le 06/12** ; « plus de 2,5 » -3,3 %, garde ;
+- nuls sous-estimes par la v3 (+1,5 pt) -> **v3-DC en prod le 06/12** (Dixon-Coles, `tools/retro_test_nuls.js`) ;
 - v2-tirs = v2 sur 23 000 matchs (pas de passage en prod) ;
 - 1/N/2 : v1 nettement la moins bonne ; v3 probablement pas meilleure que v2 seule (Elo approche, a confirmer
   avec l'Elo ClubElo historique) ;
@@ -587,7 +590,10 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod (rien n'a e
   centres ; comparaison reorganisee ; retro-test attaque / defense (branche, non retenu).
 - **2026-12-05** : polygone facon PES ; snapshot Elo ClubElo du 04/12 (3 bugs de lecture corriges) ; menage de la
   documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`) ; **page unique
-  « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree).
+  « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree) ;
+  fiabilite des axes du Style de jeu mesuree (branche) ; premier instantane de `classements_foot`.
+- **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
+  retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles).
 
 ## Historique git
 
