@@ -387,6 +387,18 @@
     const S = series.filter(s => s.scores);
     if (!S.length) return '';
     const COUL = { home: 'home', away: 'away', seul: 'home' };
+    if (S.length === 2) {
+      // Page d'un match (demande du 2026-12-06) : domicile à gauche, axe au milieu (avec unité et fiabilité), extérieur
+      // à droite ; cellules en miroir (la note côté bord extérieur).
+      const cell = (s, i, cote) => { const a = s.scores[i];
+        if (a.val == null) return `<td class="${cote}">—</td>`;
+        const n = `<span class="n ${COUL[s.cls]}">${a.val}</span>`, b = `<span class="b">${esc(a.brut ?? '—')}</span>`;
+        return `<td class="${cote}" title="${a.det ? esc(a.det) : ''}">${cote === 'g' ? `${n}<span class="b"> · </span>${b}` : `${b}<span class="b"> · </span>${n}`}</td>`; };
+      const lignes = POLY_AXES.map((ax, i) => `<tr>${cell(S[0], i, 'g')}<td class="mid">${ax.titre}<span class="u">${ax.unite}</span>`
+        + `<span class="u fi-m${FIAB_COURT[ax.key] === 'non mesurée' ? ' nm' : ''}" title="Fiabilité : ${esc(FIABILITE[ax.key])}">fiabilité ${FIAB_COURT[ax.key]}</span></td>${cell(S[1], i, 'd')}</tr>`);
+      return `<div class="sj-tab-wrap"><table class="sj-tab sj-tab-match"><thead><tr><th class="g ${COUL[S[0].cls]}">${esc(S[0].nom)}</th>`
+        + `<th class="mid">Axe<span class="u">note · valeur</span></th><th class="d ${COUL[S[1].cls]}">${esc(S[1].nom)}</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
+    }
     const tete = S.length > 1 ? S.map(s => `<th class="${COUL[s.cls]}">${esc(s.nom)}</th>`).join('') : `<th>${esc(S[0].nom)}</th>`;
     const lignes = POLY_AXES.map((ax, i) => `<tr><td class="ax">${ax.titre}<span class="u">${ax.unite}</span></td>${S.map(s => {
       const a = s.scores[i];

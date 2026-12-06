@@ -247,6 +247,11 @@
         .sj-deplier > summary { cursor: pointer; font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; }
         .sj-deplier[open] > summary { margin-bottom: 8px; }
         .sj-deplier { font-size: 0.84rem; color: var(--text-secondary); }
+        .sj-tab-match th, .sj-tab-match td { width: 28%; }
+        .sj-tab-match .g { text-align: left; padding-left: 0; }
+        .sj-tab-match .d { text-align: right; padding-right: 0; }
+        .sj-tab-match th.mid, .sj-tab-match td.mid { width: 44%; text-align: center; color: var(--text-secondary); white-space: normal; padding-left: 4px; padding-right: 4px; }
+        .sj-tab-match .fi-m { margin-top: 1px; } .sj-tab-match .fi-m.nm { font-style: italic; }
         .sj-more { border-top: 1px solid var(--border); }
         .sj-more > summary { cursor: pointer; padding: 10px 18px; font-size: 0.78rem; color: var(--text-muted); }
         .sj-more > summary:hover { color: var(--text-secondary); }
@@ -469,7 +474,7 @@
     </footer>
 
 <script src="model.js?v=2026-11-28a"></script>
-<script src="style-jeu.js?v=2026-12-06e"></script>
+<script src="style-jeu.js?v=2026-12-06f"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
   function teamLink(teamId, name) {
