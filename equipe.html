@@ -146,6 +146,12 @@
         .sj-tab .home { color: var(--green-primary); } .sj-tab .away { color: var(--red); }
         .sj-tab .fi { color: var(--text-muted); font-size: 0.72rem; white-space: normal; width: 4.6em; line-height: 1.25; }
         .sj-tab td.fi { white-space: nowrap; } .sj-tab td.fi.nm { font-style: italic; white-space: normal; }
+        .sj-titre { font-weight: 700; font-size: 1rem; color: var(--text-primary); margin-bottom: 6px; }
+        .style-sum p, .sj-deplier p { margin: 0 0 8px; line-height: 1.5; }
+        .style-sum p:last-child, .sj-deplier p:last-child { margin-bottom: 0; }
+        .style-sum b, .sj-deplier b { color: var(--text-primary); font-weight: 600; }
+        .sj-deplier > summary { cursor: pointer; font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; }
+        .sj-deplier[open] > summary { margin-bottom: 8px; }
         .sj-more { border-top: 1px solid rgba(45, 59, 53, 0.6); }
         .sj-more > summary { cursor: pointer; padding: 10px 18px; font-size: 0.78rem; color: var(--text-muted); }
         .sj-more > summary:hover { color: var(--text-secondary); }
@@ -207,7 +213,7 @@
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
-<script src="style-jeu.js?v=2026-12-06c"></script>
+<script src="style-jeu.js?v=2026-12-06e"></script>
 <script>
 (function () {
   'use strict';
@@ -299,11 +305,10 @@
   }
 
   // ---- Style de jeu : calcul dans style-jeu.js (partagé avec index et confrontation) ----
-  const { profil: styleProfileId, verdict, resume: styleResume } = StyleJeu;
+  const { profil: styleProfileId, verdict } = StyleJeu;
   const styleProfile = (t, league, elo) => styleProfileId(t.team_id, league, elo);
   function styleCard(t, prof, poly) {
     if (!prof) return `<div class="card wide"><div class="card-title">Style de jeu</div><div class="style-sum">Pas assez de données pour ce championnat.</div></div>`;
-    const resume = styleResume(t.equipe, prof);
     const rows = prof.axes.map(a => {
       if (a.z == null) return `<tr><td class="k">${a.ax.titre}</td><td class="v txt">—</td></tr>`;
       const [mot, cls] = verdict(a.z);
@@ -313,7 +318,7 @@
     // Trois blocs (2026-12-06) : polygone, tableau des notes, prose ; détail par axe replié.
     const serie = [{ scores: poly, cls: 'seul', nom: t.equipe }];
     const polyHTML = poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(serie)}</div>${StyleJeu.tableauPoly(serie)}` : '';
-    return `<div class="card wide"><div class="card-title">Style de jeu</div>${polyHTML}<div class="style-sum">${resume}</div>
+    return `<div class="card wide"><div class="card-title">Style de jeu</div>${polyHTML}<div class="style-sum">${StyleJeu.proseHTML(prof)}</div>
       <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
       <table><tbody>${rows.join('')}</tbody></table></details>
       <div class="style-note">Chaque axe est comparé à ce qu'on attend d'une équipe de ce niveau (Elo ClubElo${prof.eloEstime ? ' — absent pour cette équipe : niveau estimé d\'après ses points par match' : ''}) dans ce championnat — et, pour les tacles et les duels, avec cette possession (avoir le ballon fait tacler moins) —
