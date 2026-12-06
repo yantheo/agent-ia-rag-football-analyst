@@ -133,6 +133,8 @@
         .sj-poly { display: flex; justify-content: center; padding: 10px 16px 0; border-bottom: 1px solid rgba(45, 59, 53, 0.6); }
         .sj-poly-svg { width: 100%; max-width: 460px; height: auto; display: block; }
         .sj-tab-wrap { padding: 4px 16px 8px; border-bottom: 1px solid rgba(45, 59, 53, 0.6); }
+        .sj-poly-leg { display: flex; gap: 18px; justify-content: center; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin: 0 0 6px; }
+        .sj-poly-leg .home { color: var(--green-primary); }
         .sj-res-titre { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin: 8px 0 2px; }
         .sj-tab { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         .sj-tab th, .sj-tab td { padding: 6px 6px; border-bottom: 1px solid rgba(45, 59, 53, 0.6); text-align: right; vertical-align: middle; }
@@ -214,7 +216,7 @@
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
-<script src="style-jeu.js?v=2026-12-06-jeu1"></script>
+<script src="style-jeu.js?v=2026-12-06-jeu2"></script>
 <script>
 (function () {
   'use strict';
@@ -318,7 +320,8 @@
     });
     // Trois blocs (2026-12-06) : polygone, tableau des notes, prose ; détail par axe replié.
     const serie = [{ scores: poly, cls: 'seul', nom: t.equipe }];
-    const polyHTML = (poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(serie)}</div>${StyleJeu.tableauPoly(serie)}` : '')
+    const polyHTML = (poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(StyleJeu.avecAttendu(serie))}
+      <div class="sj-poly-leg"><span class="home">■ ${esc(t.equipe)}</span><span>┄ attendu pour son niveau</span></div></div>${StyleJeu.tableauPoly(serie)}` : '')
       + (res ? StyleJeu.resultatsHTML([{ res, cls: 'seul', nom: t.equipe }]) : '');
     return `<div class="card wide"><div class="card-title">Style de jeu</div>${polyHTML}<div class="style-sum">${StyleJeu.proseHTML(prof)}</div>
       <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
