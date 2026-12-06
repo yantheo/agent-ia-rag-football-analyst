@@ -20,7 +20,9 @@ Pages actuelles :
   aucune communication avec un backend.
 - **`meilleurs-paris.html`** — Pre-filtre statistique local (gratuit, `Modele.v3dc`) des matchs du jour, puis
   analyse IA des candidats les plus desequilibres ; badge « Contexte : FAVORABLE / MITIGÉ / DÉFAVORABLE » lu
-  dans le rapport (l'ancien « Indice de confiance » est encore lu pour le cache).
+  dans le rapport (l'ancien « Indice de confiance » est encore lu pour le cache). Depuis le 2026-12-06, trois
+  onglets de plus, sans IA : **+2,5 buts**, **Nuls**, **Buteurs / Passeurs** (`#buts`, `#nuls`, `#buteurs`, voir la
+  section de la page).
 - **`championnats.html`** — Menu lateral des championnats scrapes, classement du championnat choisi +
   top/flop 5 par championnat (forme, attaque, defense, efficacite, possession, points vs attendus).
 - **`meilleures-equipes.html`** / **`pires-equipes.html`** — Classements toutes ligues confondues sur les
@@ -492,7 +494,8 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
 ## Etat actuel (2026-12-06)
 
 - **En production** : modele **v3-DC** (v3 + correction des nuls, depuis le 06/12 ; page d'un match, Meilleurs Paris ;
-  conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » ; agent IA **v10c**
+  conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » ; onglets +2,5 buts / Nuls /
+  Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c**
   (gpt-4.1-mini, prompt et workflow inchanges depuis le 07/11) ; Style de jeu v2 (polygone, tableau avec fiabilite,
   prose redigee par le code) sur Équipe et la page d'un match ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
   matchs de la veille).
@@ -601,7 +604,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree) ;
   fiabilite des axes du Style de jeu mesuree (branche) ; premier instantane de `classements_foot`.
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
-  retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles).
+  retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
+  Nuls, Buteurs / Passeurs (sans IA).
 
 ## Historique git
 
