@@ -226,7 +226,10 @@ exclure les lignes orphelines d'une saison precedente). Le championnat choisi es
   ses matchs de Coupe d'Europe, competition indiquee) — ceux du jour et de la derniere journee (jours a moins de 3
   jours du dernier jour joue), chacun lie a sa page (`&src=championnat&lg=<championnat>` -> « Retour au championnat »
   dans `confrontation.html`). **Match passe** : `confrontation.html` titre « Match du <date> », date dans l'en-tete et
-  avertissement : stats et probabilites d'aujourd'hui, match compris (pas la prediction d'avant-match). Une seule requete `calendrier` sur 14 jours, qui sert aussi
+  avertissement : stats et probabilites d'aujourd'hui, match compris (pas la prediction d'avant-match). **Pas de flash
+  du mode Confrontation** : un script du `<head>` pose `html.mode-match` d'apres l'URL (`&match=`) avant le premier
+  affichage, le CSS cache titre / selecteurs / contenu jusqu'a `.mode-pret` (pose par `majModeMatch`, qui retire
+  `mode-match` si le match est introuvable). Une seule requete `calendrier` sur 14 jours, qui sert aussi
   au badge « joue aujourd'hui ». **Limite** : la table `calendrier` n'a ni journees a venir (le scraper ne lit que le
   jour meme) ni scores — afficher les prochaines journees ou les resultats demande un ajout au scraper backend
   (scores : plan, source verifiee et durees dans `TODO.md`, B10).

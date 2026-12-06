@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Confrontation | Football Analyste</title>
+    <!-- Page d'un match (&match=) : mode choisi AVANT le premier affichage, d'après l'URL. Sinon le titre, les sélecteurs
+         et le menu « Confrontation » s'affichaient le temps de la requête Supabase (flash signalé le 2026-12-06).
+         majModeMatch() ajoute .mode-pret (et retire .mode-match si le match est introuvable). -->
+    <script>if (new URLSearchParams(location.search).get('match')) document.documentElement.classList.add('mode-match');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -84,6 +88,11 @@
         .page-title p { color: var(--text-muted); font-size: 0.95rem; }
         .back-cal { display: inline-block; margin-bottom: 10px; color: var(--green-primary); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
         .back-cal:hover { text-decoration: underline; }
+        html.mode-match #picker-bar { display: none; }
+        html.mode-match:not(.mode-pret) #page-h2,
+        html.mode-match:not(.mode-pret) #page-sub,
+        html.mode-match:not(.mode-pret) #versus-content { visibility: hidden; }
+        html.mode-match:not(.mode-pret) .nav-links a.active { border-color: var(--border); color: var(--text-secondary); background: none; }
         .page-title .date {
             display: inline-block; margin-top: 12px; padding: 6px 16px;
             background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px;
@@ -1038,6 +1047,8 @@
         };
         function majModeMatch() {
             const m = matchCtx, o = ORIGINE[SOURCE];
+            document.documentElement.classList.toggle('mode-match', !!m);
+            document.documentElement.classList.add('mode-pret');
             document.getElementById('page-h2').textContent = m ? (matchPasse(m) ? 'Match du ' + dateLongue(m) : 'Match du jour') : 'Confrontation';
             document.getElementById('page-sub').textContent = m
                 ? 'Probabilités, comparaison et style de jeu du match, puis analyse IA.'
@@ -1065,6 +1076,7 @@
                 allTeams = (await supabaseGet('classements_foot', 'select=team_id,equipe,championnat,position,updated_at')).filter(fresh);
                 byId = Object.fromEntries(allTeams.map(t => [t.team_id, t]));
             } catch (err) {
+                document.documentElement.classList.add('mode-pret'); // l'erreur doit rester visible
                 document.getElementById('versus-content').innerHTML = `<div class="empty-state"><p>Erreur de chargement : ${esc(err.message)}</p></div>`;
                 return;
             }
