@@ -571,6 +571,13 @@ encaisse dans le quart le plus faible, sinon omis. Mots interdits : pressing, bl
 phrase contient un chiffre ou un nom propre. Auto-tests : **`node style-jeu.js`**. A venir (mission separee) :
 `phrase` dans le payload n8n, inseree APRES l'IA par le noeud « Lignes du verdict » (comme `paragrapheRisque`).
 
+**Donnees avancees (2026-12-06, B11)** : colonne jsonb **`stats_avancees`** de `classements_foot` =
+`{ "<code footmercato>": {"total", "par_match", "rang"}, "_source": {...} }`, 32 classements de stats d'equipe
+footmercato (« Classement complet » de l'onglet Stats : tirs, passes cles, tirs crees, passes, centres reussis / manques,
+interceptions, recuperations, actions defensives, passes adverses, duels aeriens, origine des buts, fautes...). Codes en %
+: valeur dans `total`, `par_match` null. Remplie par `scraper_team_standings.py` (backend, a la fin de `/run/all`, ~11 min),
+192/192 equipes depuis le 06/12. **Pas encore affichee** ; descriptive seulement (ni modele ni IA). Detail, garde-fous et
+verifications : CLAUDE.md du backend. Liste des 81 codes disponibles : `TODO.md`, B11.
 **Donnees** : colonnes `tacles_reussis`, `duels_gagnes`, `precision_centres_en_pourcentage` ajoutees le 01/12
 (onglet Stats footmercato, backend `scraper_detail_team.py`). Mesures qui ont ecarte d'autres idees (02/12) : % de
 tirs cadres (total des tirs absent de footmercato ; ~11 % de vrais ecarts a 13 matchs sur football-data), % de
