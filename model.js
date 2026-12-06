@@ -412,7 +412,7 @@
   // (FAVORABLE / MITIGÉ / DÉFAVORABLE (contexte vu de l'équipe jugée)), d'où un conseil rédigé pour chacune.
   // Fiabilité du pronostic : favori net + confirme = solide ; léger favori ou
   // contexte qui nuance = fragile ; match ouvert ou contexte qui contredit =
-  // trop incertain. Buts : pari seulement si Over 2,5 >= 60 % ou <= 40 %.
+  // trop incertain. Buts : pari seulement si Over 2,5 >= 60 % (« moins de 2,5 » retiré le 2026-12-06).
   // Match ouvert avec une équipe à >= 40 % (2026-11-06, Gaziantep – Kasımpaşa :
   // Kasımpaşa 43 %) : l'équipe est nommée « légèrement devant » et traitée comme
   // un favori fragile (double chance), voir le conseil plus bas.
@@ -420,7 +420,8 @@
   const SEUIL_OVER = 60, SEUIL_UNDER = 40; // pari sur les buts si Over affiché >= 60 % ou <= 40 %
   const pc = x => `${Math.round(x * 100)} %`;
   // Marché des buts d'une prédiction (λ de la v2 ou de la v2-tirs) + pari selon la
-  // même règle que lignesVerdict (Over affiché >= 60 % ou <= 40 %). Pour comparaison.html.
+  // règle d'origine de lignesVerdict (Over affiché >= 60 % ou <= 40 %). Pour comparaison.html : garde le pari
+  // « moins » pour continuer à le mesurer, alors qu'il n'est plus conseillé depuis le 2026-12-06.
   function marcheButs(p) {
     if (!p || p.lambdaHome == null) return null;
     const mu = p.lambdaHome + p.lambdaAway;
@@ -436,7 +437,10 @@
     const mu = p.lambdaHome + p.lambdaAway;
     const pOver = 1 - (poissonPmf(mu, 0) + poissonPmf(mu, 1) + poissonPmf(mu, 2));
     const pBtts = (1 - Math.exp(-p.lambdaHome)) * (1 - Math.exp(-p.lambdaAway));
-    const pariButs = pctAffiche(pOver) >= SEUIL_OVER ? 'Plus de 2,5 buts' : pctAffiche(pOver) <= SEUIL_UNDER ? 'Moins de 2,5 buts' : null;
+    // Conseil « Moins de 2,5 buts » RETIRÉ le 2026-12-06 (décision de l'utilisateur) : rétro-test du 07/11 (branche
+    // donnees-reelles, ~4 000 matchs 2019-2026) -> gagné 56 % pour 65 % annoncés, -6,2 % à la cote de clôture (modèle
+    // des buts trop sûr de lui). « Plus de 2,5 » gardé (61 % pour 65 %, -3,3 %). Les probabilités ne changent pas.
+    const pariButs = pctAffiche(pOver) >= SEUIL_OVER ? 'Plus de 2,5 buts' : null;
     const ouvert = niveau === 'match ouvert' || !fav;
     // Équipe devant en match ouvert : la plus probable des deux (hors nul), si >= 40 %.
     const pDevant = Math.max(p.pHome, p.pAway);

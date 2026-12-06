@@ -428,7 +428,8 @@ sortir les decisions du LLM (comme la forme decodee en SQL).
   buts) calcules sur le pourcentage AFFICHE.
 - **Conseil** : par les seules probabilites (favori net >= 60 % -> victoire ; leger favori >= 45 % ->
   rembourse si nul, double chance si nul > 28 % ; match ouvert avec une equipe >= 40 % -> double chance ;
-  sinon pas de pari ; + plus/moins de 2,5 buts si P(Over) >= 60 % / <= 40 %). **Couplage asymetrique** : un
+  sinon pas de pari ; + plus de 2,5 buts si P(Over) >= 60 % ; **« moins de 2,5 » retire le 2026-12-06** : 56 % gagnes pour
+  65 % annonces, -6,2 % a la cloture, retro-test de la branche ; `marcheButs` le garde pour la mesure dans comparaison). **Couplage asymetrique** : un
   contexte DEFAVORABLE degrade d'un cran (solide -> fragile -> pas de pari), FAVORABLE / MITIGE ne changent
   rien — une etiquette fausse ne peut que faire manquer un pari, jamais en creer un.
 - **Workflow n8n** : Webhook -> Postgres (requete fixe AVANT l'IA, plus d'outil : 1 seul appel LLM) -> Code
@@ -621,11 +622,14 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
 - **Reprendre une session** : lire `TODO.md`, tester localement (`python3 -m http.server 8000` a la racine,
   `?n8n=test` pour l'agent de test), `node model.tests.js` et `node lecture-contexte.js` apres toute modif.
 
-## Style de jeu (`style-jeu.js`, 2026-11-07 -> 2026-12-05)
+## Style de jeu (`style-jeu.js`, 2026-11-07 -> 2026-12-06)
 
 Descriptif seulement : **jamais utilise par le modele ni par l'IA**. Une seule source, `style-jeu.js` (objet
 `StyleJeu`), chargee par `equipe.html` (carte de l'equipe seule) et `confrontation.html` (carte des deux equipes, `StyleJeu.chargerCarteMatch` : requete des deux championnats + `elo-clubs.json`, chargee
 apres la comparaison sans la bloquer, sous Profil & Classement / Joueurs cles).
+**Carte en trois blocs (06/12)** : polygone ; tableau « note · valeur » par axe avec la fiabilite (`tableauPoly` ; page du
+match : domicile a gauche, axe au milieu, exterieur a droite) ; prose par equipe (voir 3). Detail par axe des
+commentaires replie (« Detail par axe »).
 
 **1. Polygone facon PES** (`StyleJeu.polygone(id, ligue, moyennes_championnats)`, `polygoneSVG`). 6 axes ou
 **plus grand = mieux** : Attaque (buts + tirs cadres /match), Defense (buts encaisses /match), Technique
@@ -656,6 +660,17 @@ defensive (tacles) et duels (attendu = niveau ET possession, `fitN`), qualite de
 execution, pas style — le NOMBRE de centres n'existe pas chez footmercato ; en dernier, mention dans `NOTE`). Etiquette
 « nettement au-dessus / au-dessus / dans la norme / en dessous » (seuils 0,5 et 1 ecart-type) + phrase de resume
 des traits marques. Un axe sans donnees dans le championnat (< 8 equipes) est masque.
+
+**3. Prose « commentateur »** (06/12, `StyleJeu.redaction` / `phrase` = texte brut / `proseHTML`) : **le code choisit
+chaque formule**, rien n'est genere librement (lecon de l'agent v10). Titre = paire (axe le plus positif, le plus
+negatif) parmi |z| >= 1 (`TITRES_PAIRE`, repli `TITRES_POSITIF_SEUL` / `TITRES_NEGATIF_SEUL`, sinon « pas de signature
+marquee ») ; trait = rangs dans le championnat + ecart a l'attendu ; « Ce qui manque » = axe au z le plus bas (<= -0,5),
+converti en buts / points SEULEMENT pour les tirs cadres (reussite du championnat x 0,63 pt par but : mesure sur
+2 159 equipes-saisons football-data ; aucun lien mesure pour les autres axes) ; « Ce qui inquiete » = reussite au-dessus
+du championnat de plus de 1,5 erreur-type binomiale (sans seuil : bruit, cf. v10c), sinon tirs cadres crees / but
+encaisse dans le quart le plus faible, sinon omis. Mots interdits : pressing, bloc haut / bas, jeu direct. Chaque
+phrase contient un chiffre ou un nom propre. Auto-tests : **`node style-jeu.js`**. A venir (mission separee) :
+`phrase` dans le payload n8n, inseree APRES l'IA par le noeud « Lignes du verdict » (comme `paragrapheRisque`).
 
 **Donnees** : colonnes `tacles_reussis`, `duels_gagnes`, `precision_centres_en_pourcentage` ajoutees le 01/12
 (onglet Stats footmercato, backend `scraper_detail_team.py`). Mesures qui ont ecarte d'autres idees (02/12) : % de
