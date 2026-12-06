@@ -508,7 +508,8 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
   conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » ; onglets +2,5 buts / Nuls /
   Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c**
   (gpt-4.1-mini, prompt et workflow inchanges depuis le 07/11) ; Style de jeu v2 (polygone, tableau avec fiabilite,
-  prose redigee par le code) sur Équipe et la page d'un match ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
+  prose redigee par le code) sur Équipe et la page d'un match — **remplace le 06/12 au soir par le Style de jeu v3 « brut +
+  attendu » et les Stats pentagone du bandeau du match** (voir leur section) ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
   matchs de la veille).
 - **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v3-DC / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
   predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
@@ -584,7 +585,7 @@ tirs cadres (total des tirs absent de footmercato ; ~11 % de vrais ecarts a 13 m
 victoires domicile / exterieur (0 % de vrais ecarts a ~6 matchs), age, part du meilleur buteur, penalties (hasard).
 Tests de non-regression faits a chaque etape : memes resultats sur les 192 equipes pour les axes existants.
 
-## Branche `polygone-jeu` (2026-12-06) — PAS fusionnee, en attente du feu vert de l'utilisateur
+## Style de jeu v3 et Stats pentagone (2026-12-06, branche `polygone-jeu` fusionnee le meme soir)
 
 Mesure prealable : `tools/mesure_dimensions_style.py` (rapport local `donnees/rapports/dimensions-style-2026-12-06.md` :
 4 dimensions de style stables sur 192 equipes ; les 6 anciens axes n'en couvraient que 2, Attaque / Defense / Forme =
@@ -602,6 +603,8 @@ niveau et resultats, 51 % de la variance des axes « valeur » = une seule « ta
   (960/960 notes identiques sur 192 equipes) ; Vitesse retiree (aucune donnee), Stamina remplacee par Forme (ni minutes ni
   distance). Niveau du championnat compte pour Attaque / Defense / Forme -> comparable entre deux ligues.
 - Fiche equipe : style « brut + attendu » + bloc « Resultats et niveau » (Elo et rang, Attaque / Defense / Forme).
+Les sections « Style de jeu » ci-dessous decrivent la v2 (polygone de « valeur » a 6 axes) : sa logique de note vit
+encore dans le pentagone ; la prose et les commentaires (`profil`, `redaction`) sont inchanges.
 Inchange : prose (mots interdits : pressing, bloc haut / bas, jeu direct ; l'axe peut s'appeler Pressing), ponderation
 √fiabilite reportee, fiabilite des 6 axes de style non mesuree. Tests : `node style-jeu.js`. Comparaison visuelle :
 artefact prive « Polygone Jeu, avant et apres » (claude.ai/artifact/2D9mfQ684pD8M837prurFw, 3e colonne = version retenue).
@@ -646,14 +649,16 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
   Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du
-  classement.
+  classement ; backend : 35 classements de stats d'equipe footmercato (`stats_avancees`) ; mesure des dimensions de style
+  (4 stables sur 192 equipes) ; **Style de jeu v3 « brut + attendu » + Stats pentagone** dans le bandeau du match.
 
 ## Historique git
 
 L'historique de ce repo a ete force-push/reecrit a un moment (plusieurs versions du frontend ont
 coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version calendrier actuelle).
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
-Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section).
+Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). `polygone-jeu` fusionnee dans
+`main` (avance rapide) puis supprimee le 2026-12-06.
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
