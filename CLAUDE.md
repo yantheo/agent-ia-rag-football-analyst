@@ -584,6 +584,23 @@ tirs cadres (total des tirs absent de footmercato ; ~11 % de vrais ecarts a 13 m
 victoires domicile / exterieur (0 % de vrais ecarts a ~6 matchs), age, part du meilleur buteur, penalties (hasard).
 Tests de non-regression faits a chaque etape : memes resultats sur les 192 equipes pour les axes existants.
 
+## Branche `polygone-jeu` (2026-12-06) — PAS fusionnee, en attente de validation visuelle
+
+Polygone du Style de jeu refait en **radar de comportements net du niveau** (decision du 2026-12-06 apres la mesure
+`tools/mesure_dimensions_style.py`, rapport local `donnees/rapports/dimensions-style-2026-12-06.md` : 4 dimensions de
+style stables sur 192 equipes ; les 6 anciens axes n'en couvraient que 2, Physique et Dribble superposes, Attaque /
+Defense / Forme = niveau et resultats). Six axes : **Creation** (tirs + passes menant a un tir), **Controle** (possession,
+precision, part des passes dans le camp adverse), **Pressing** (passes adverses / action defensive, signe inverse),
+**Duels** (taux au sol et aerien), **Percussion** (dribbles), **Intensite** (duels, recuperations, tacles par match), tous
+depuis `stats_avancees` sauf Percussion. Note 70 + 12 z, z dans le championnat **residualise sur l'Elo** (pente mesuree sur
+192 equipes, constante `pente` de chaque axe — une page ne charge qu'un championnat) puis remis a l'echelle. 1re composante
+des 6 axes : 36 % (51 % pour les axes « valeur »). Controle-Pressing : 0,62 brut, 0,37 net -> pas de version « Pressing net
+du Controle ». Bloc **« Resultats et niveau »** sous le polygone (`StyleJeu.resultats` / `resultatsHTML`) : Elo + rang,
+Attaque / Defense / Forme avec les notes d'avant. Prose inchangee (mots interdits : pressing, bloc haut / bas, jeu direct ;
+l'axe peut s'appeler Pressing). Ponderation √fiabilite toujours reportee ; fiabilite des 6 axes non mesuree.
+Controle croise : notes JS = notes Python sur les 192 equipes (1152/1152). Tests : `node style-jeu.js`. Comparaison
+visuelle avant / apres : artefact prive « Polygone Jeu, avant et apres » (claude.ai/artifact/2D9mfQ684pD8M837prurFw).
+
 ## Branche experimentale `donnees-reelles` (2026-11-07)
 
 Chantier « donnees reelles » (historique football-data 2012 -> 2026, correspondance des equipes, retro-tests)

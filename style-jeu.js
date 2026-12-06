@@ -30,7 +30,7 @@
       { label: 'centres réussis', get: x => x.precision_centres_en_pourcentage, fmt: v => Math.round(v) + ' %' }] },
   ];
   // Colonnes de classements_foot nécessaires (requête légère pour index / confrontation)
-  const COLONNES = 'team_id,equipe,championnat,points,matchs_joues,updated_at,possession_en_pourcentage,precision_passes_en_pourcentage,dribbles_reussis,tirs_cadres,tacles_reussis,duels_gagnes,precision_centres_en_pourcentage,buts_pour,buts_contre,forme_recente_championnat';
+  const COLONNES = 'team_id,equipe,championnat,points,matchs_joues,updated_at,possession_en_pourcentage,precision_passes_en_pourcentage,dribbles_reussis,tirs_cadres,tacles_reussis,duels_gagnes,precision_centres_en_pourcentage,buts_pour,buts_contre,forme_recente_championnat,stats_avancees';
   const ok = v => v != null && v !== '' && !Number.isNaN(+v);
   function fit(xs, ys) { // moindres carrés y = a + b·x
     const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
@@ -257,21 +257,26 @@
   }
   const NOTE = 'Chaque axe est comparé à ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans son championnat — et, pour les tacles et les duels, avec cette possession (avoir le ballon fait tacler moins) — '
     + 'car avoir le ballon ou tirer beaucoup dépend d\'abord de la force de l\'équipe. « Nettement » = parmi les écarts les plus marqués du championnat (plus d\'un écart-type). '
-    + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Pressing, jeu direct ou bloc bas ne sont pas mesurables avec ces données. '
-    + 'La qualité des centres (part de centres réussis) décrit l\'exécution, pas une façon de jouer : le nombre de centres, qui dirait si l\'équipe joue en largeur, n\'est pas disponible.';
+    + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Les commentaires n\'attribuent aucune intention tactique : '
+    + 'l\'axe Pressing du polygone est un ratio (passes adverses par action défensive), pas un plan de jeu. '
+    + 'La qualité des centres (part de centres réussis) décrit l\'exécution ; le nombre de centres n\'existe que corners compris.';
 
-  // ---- Polygone (2026-12-05, idée « hexagone PES ») ------------------------------------------
-  // Six axes où PLUS GRAND = MIEUX, en NOTE façon PES (2026-12-05, remplace le rang 0-100 : « 0 » était mal lu) :
-  //   note = 70 + 12 × z  (+ niveau de la ligue pour Attaque, Défense, Forme), bornée 40-99,
-  //   z = écart à la moyenne de SON championnat en écarts-types (axe à deux composantes = moyenne des z).
-  // Niveau de la ligue : Elo moyen du championnat (elo-clubs.json -> moyennes_championnats), référence 1672 =
-  // moyenne des 10. Points de note par 100 Elo, tirés du modèle (100 Elo = ×1,25 sur les buts, moitié attaque /
-  // moitié défense) et de la dispersion mesurée le 2026-12-05 (sd ln buts pour 0,37, contre 0,33, forme 3,7 pts) :
-  // Attaque 3,6, Défense 4,1, Forme 6 (100 Elo ≈ +0,38 pt / match). Technique, Physique, Dribble = style, restent
-  // relatifs à la ligue. Contrairement aux commentaires (écart à l'attendu pour le niveau), le polygone montre ce
-  // que vaut l'équipe : une grande équipe a un grand polygone.
-  // Écartés : vitesse (aucune donnée), collectif / endurance (pas de minutes de jeu), pressing / tacles et
-  // discipline / cartons (plus grand ≠ meilleur ; cartons surtout du hasard à ~13 matchs).
+  // Polygone v1 (2026-12-05 -> 06/12, 6 axes de « valeur » : Attaque, Défense, Technique, Physique, Dribble, Forme) :
+  // remplacé sur la branche polygone-jeu ; Attaque / Défense / Forme passent dans le bloc « Résultats et niveau ».
+  // ---- Polygone « Jeu » (2026-12-06, branche polygone-jeu) ----------------------------------------------
+  // Radar de COMPORTEMENTS, net du niveau (décision du 2026-12-06 après la mesure des dimensions de style,
+  // donnees/rapports/dimensions-style-2026-12-06.md) : sur les 7 axes « valeur » proposés, 51 % de la variance
+  // était une seule « taille » (une bonne équipe grande partout, la forme ne disait rien) ; résidualisés sur l'Elo,
+  // 36 % pour ces 6 axes. La taille (niveau, buts, forme) va dans le bloc « Résultats et niveau », pas dans le dessin.
+  // Note = 70 + 12 × z, bornée 40-99, z = axe dans le championnat, RÉSIDUALISÉ sur l'Elo ClubElo (centré dans le
+  // championnat) avec une pente MESURÉE sur les 192 équipes le 2026-12-06 (une page ne charge qu'un championnat,
+  // 18-24 équipes : trop peu pour estimer la pente), puis remis à l'échelle (écart-type 1) dans le championnat.
+  // 70 = style moyen pour SON niveau dans son championnat ; une grande équipe n'a plus un grand polygone.
+  // Axe à plusieurs composantes = moyenne de leurs z. Admission : comportement distinct (l'r avec l'Elo n'est plus
+  // le critère) ; Contrôle-Pressing : r 0,62 brut, 0,37 net du niveau -> pas de version « Pressing net du Contrôle ».
+  // Fiabilité : AUCUN de ces 6 axes n'est mesuré (instantanés hebdomadaires) ; pondération √fiabilité toujours reportée.
+  // Le titre « Pressing » désigne un ratio (passes adverses / action défensive : 71-79 % des passes adverses, convention
+  // du numérateur d'un PPDA, vérifié le 06/12) ; la prose ne doit affirmer aucune intention tactique.
   const parMatch = k => x => x.matchs_joues ? x[k] / x.matchs_joues : null;
   function ptsForme(x) {
     let f = x.forme_recente_championnat;
@@ -279,80 +284,128 @@
     return Array.isArray(f) && f.length ? f.reduce((s, r) => s + (r === 'V' ? 3 : r === 'N' ? 1 : 0), 0) : null;
   }
   const un = v => v.toFixed(1).replace('.', ',');
-  // Fiabilité = part des écarts entre équipes qui n'est pas du hasard, à ~13 matchs (tools/mesure_fiabilite_style.js,
-  // branche donnees-reelles, 2026-12-05 : moitiés de saison sur football-data, 120 championnats-saisons). Technique,
-  // Physique, Dribble : NON mesurées (football-data n'a ni possession, ni passes, ni duels, ni dribbles ; le calcul de
-  // Poisson ne donne qu'un maximum). Affichée dans l'infobulle de chaque point ; mesure attendue grâce aux instantanés
-  // hebdomadaires (donnees/classements/).
-  const FIABILITE = {
-    attaque: 'buts marqués 57 %, tirs cadrés 65 % (mesurée)', defense: '38 % (mesurée)', forme: '~30 % (mesurée)',
-    technique: 'non mesurée', physique: 'non mesurée', dribble: 'non mesurée',
+  const pc0 = v => Math.round(100 * v) + ' %';
+  // stats_avancees (jsonb, classements de stats footmercato, B11) : total de la saison (ou % pour les codes en %).
+  const sa = (x, code) => {
+    let s = x.stats_avancees;
+    if (typeof s === 'string') { try { s = JSON.parse(s); } catch { s = null; } }
+    const v = s && s[code] && s[code].total;
+    return v == null ? null : +v;
   };
-  // Version courte pour la colonne du tableau. Pas de valeur inventée pour les axes non mesurés, et surtout pas 1 :
-  // ce serait se dire le plus sûr des axes qu'on connaît le moins.
-  const FIAB_COURT = { attaque: '57-65 %', defense: '38 %', forme: '~30 %', technique: 'non mesurée', physique: 'non mesurée', dribble: 'non mesurée' };
+  const mjSa = x => sa(x, 'games played');
+  const pmSa = code => x => { const t = sa(x, code), m = mjSa(x); return t != null && m ? t / m : null; };
+  const div = (a, b) => a != null && b ? a / b : null;
+  const tirsM = pmSa('total shots'), passesClesM = pmSa('key passes (attempt assists)');
+  const partCampAdv = x => div(sa(x, 'successful passes opposition half'), (sa(x, 'total passes') ?? 0) * (sa(x, 'passing accuracy') ?? 0) / 100);
+  const indicePression = x => div(sa(x, 'number of opposition passes'), sa(x, 'number of defensive actions'));
+  const tauxAerien = x => { const g = sa(x, 'aerial duels won'), p = sa(x, 'aerial duels lost'); return g != null && p != null ? div(g, g + p) : null; };
+  const tauxSol = x => { const dg = sa(x, 'duels won'), dp = sa(x, 'duels lost'), ag = sa(x, 'aerial duels won'), ap = sa(x, 'aerial duels lost');
+    if ([dg, dp, ag, ap].some(v => v == null)) return null; const g = dg - ag, p = dp - ap; return div(g, g + p); };
+  const duelsM = x => { const dg = sa(x, 'duels won'), dp = sa(x, 'duels lost'); return dg != null && dp != null ? div(dg + dp, mjSa(x)) : null; };
+  const FIABILITE = {
+    creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', duels: 'non mesurée', percussion: 'non mesurée', intensite: 'non mesurée',
+    attaque: 'buts marqués 57 %, tirs cadrés 65 % (mesurée)', defense: '38 % (mesurée)', forme: '~30 % (mesurée)',
+  };
+  const FIAB_COURT = { creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', duels: 'non mesurée', percussion: 'non mesurée',
+    intensite: 'non mesurée', attaque: '57-65 %', defense: '38 %', forme: '~30 %' };
+  // pente = z de l'axe par 100 Elo (Elo centré dans le championnat), 192 équipes, 2026-12-06
+  // (calcul : tools/mesure_dimensions_style.py, même construction). À re-mesurer avec les instantanés.
   const POLY_AXES = [
-    { key: 'attaque', titre: 'Attaque', ligue: 3.6, parts: [parMatch('buts_pour'), x => x.tirs_cadres],
-      unite: 'buts / match', brut: x => un(x.buts_pour / x.matchs_joues),
-      det: x => `${un(x.buts_pour / x.matchs_joues)} buts et ${un(+x.tirs_cadres)} tirs cadrés par match` },
-    { key: 'defense', titre: 'Défense', ligue: 4.1, parts: [x => x.matchs_joues ? -x.buts_contre / x.matchs_joues : null],
-      unite: 'encaissés / match', brut: x => un(x.buts_contre / x.matchs_joues),
-      det: x => `${un(x.buts_contre / x.matchs_joues)} buts encaissés par match` },
-    { key: 'technique', titre: 'Technique', parts: [x => x.possession_en_pourcentage, x => x.precision_passes_en_pourcentage],
-      unite: 'possession', brut: x => Math.round(x.possession_en_pourcentage) + ' %',
-      det: x => `${Math.round(x.possession_en_pourcentage)} % de possession, ${Math.round(x.precision_passes_en_pourcentage)} % de passes réussies` },
-    // Physique : duels gagnés = un NOMBRE par match (pas un %) ; une équipe qui a le ballon en dispute moins
-    // (Leverkusen et Bayern derniers de Bundesliga, PSG 6/100 en L1). Rang de l'écart à l'attendu pour sa
-    // possession (régression dans le championnat), pas du nombre brut. Mesure du 2026-12-05 : nombre brut vs
-    // points / match = +0,02 en moyenne sur 10 championnats, vs possession = -0,11 (L1 -0,62).
-    { key: 'physique', titre: 'Physique', parts: [x => x.duels_gagnes], selonPossession: true,
-      unite: 'duels gagnés / match', brut: x => un(+x.duels_gagnes),
-      det: (x, att) => `${un(+x.duels_gagnes)} duels gagnés par match${att != null ? ` (attendu ${un(att)} pour sa possession)` : ''}` },
-    { key: 'dribble', titre: 'Dribble', parts: [x => x.dribbles_reussis], unite: 'dribbles / match', brut: x => un(+x.dribbles_reussis), det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
-    { key: 'forme', titre: 'Forme', ligue: 6, parts: [ptsForme], unite: 'pts sur 5 matchs', brut: x => String(ptsForme(x)), det: x => `${ptsForme(x)} pts sur les 5 derniers matchs` },
+    { key: 'creation', titre: 'Création', pente: 0.7208, parts: [[tirsM, 1], [passesClesM, 1]],
+      unite: 'tirs / match', brut: x => un(tirsM(x)),
+      det: x => `${un(tirsM(x))} tirs et ${un(passesClesM(x))} passes menant à un tir par match` },
+    { key: 'controle', titre: 'Contrôle', pente: 0.7983, parts: [[x => sa(x, 'possession percentage'), 1], [x => sa(x, 'passing accuracy'), 1], [partCampAdv, 1]],
+      unite: 'possession', brut: x => Math.round(sa(x, 'possession percentage')) + ' %',
+      det: x => `${Math.round(sa(x, 'possession percentage'))} % de possession, ${Math.round(sa(x, 'passing accuracy'))} % de passes réussies, ${pc0(partCampAdv(x))} des passes réussies dans le camp adverse` },
+    { key: 'pressing', titre: 'Pressing', pente: 0.5914, parts: [[indicePression, -1]],
+      unite: 'passes adv. / action déf.', brut: x => un(indicePression(x)),
+      det: x => `${un(indicePression(x))} passes adverses par action défensive (plus bas = plus d'actions défensives par passe adverse)` },
+    { key: 'duels', titre: 'Duels', pente: 0.4174, parts: [[tauxSol, 1], [tauxAerien, 1]],
+      unite: 'gagnés au sol / airs', brut: x => `${pc0(tauxSol(x))} / ${pc0(tauxAerien(x))}`,
+      det: x => `${pc0(tauxSol(x))} des duels au sol et ${pc0(tauxAerien(x))} des duels aériens gagnés` },
+    { key: 'percussion', titre: 'Percussion', pente: 0.4003, parts: [[x => x.dribbles_reussis, 1]],
+      unite: 'dribbles / match', brut: x => un(+x.dribbles_reussis), det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
+    { key: 'intensite', titre: 'Intensité', pente: -0.0657, parts: [[duelsM, 1], [pmSa('recoveries'), 1], [pmSa('tackles won'), 1]],
+      unite: 'duels / match', brut: x => un(duelsM(x)),
+      det: x => `${un(duelsM(x))} duels, ${un(pmSa('recoveries')(x))} récupérations et ${un(pmSa('tackles won')(x))} tacles réussis par match` },
   ];
-  // Écart à la moyenne du championnat en écarts-types. null si la donnée manque ou si moins de 8 équipes l'ont.
-  function zScore(t, league, get) {
-    const v = get(t); if (!ok(v)) return null;
-    const vals = league.map(get).filter(ok).map(Number);
-    if (vals.length < 8) return null;
-    const m = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const sd = Math.sqrt(vals.reduce((a, b) => a + (b - m) ** 2, 0) / vals.length);
-    return sd ? (+v - m) / sd : 0;
+  // Écart à la moyenne du championnat en écarts-types, pour toutes les équipes (Map team_id -> z). Équipes sans la
+  // donnée : absentes. Moins de 8 équipes avec la donnée : Map vide.
+  function zLigue(league, get) {
+    const pts = league.map(x => [x.team_id, get(x)]).filter(([, v]) => ok(v)).map(([id, v]) => [id, +v]);
+    if (pts.length < 8) return new Map();
+    const m = pts.reduce((a, [, v]) => a + v, 0) / pts.length;
+    const sd = Math.sqrt(pts.reduce((a, [, v]) => a + (v - m) ** 2, 0) / pts.length);
+    return new Map(pts.map(([id, v]) => [id, sd ? (v - m) / sd : 0]));
   }
+  function zScore(t, league, get) { const z = zLigue(league, get).get(t.team_id); return z == null ? null : z; }
   const ELO_REF = 1672, NOTE_MIN = 40, NOTE_MAX = 99;
-  // moyLigues : elo-clubs.json -> moyennes_championnats (absent : pas de correction de niveau, signalé par sansNiveau)
-  // PONDÉRATION PAR LA FIABILITÉ — reportée (2026-12-05) tant que les six fiabilités ne sont pas mesurées (pondérer
-  // trois axes sur six grossirait les trois autres sans raison). Quand elles le seront : note = 70 + 12 × z × √fiabilité,
-  // et PAS × fiabilité. × fiabilité est la meilleure estimation du vrai trait de CHAQUE équipe (moyenne a posteriori
-  // d'un modèle normal-normal), mais elle resserre la dispersion affichée sous la vraie : toutes les équipes
-  // paraîtraient moyennes. √fiabilité garde la bonne dispersion entre équipes, et c'est elle qui compte pour comparer
-  // des équipes. Ne pas « corriger » en × fiabilité.
-  function polygone(teamId, league, moyLigues) {
+  const note = z => Math.max(NOTE_MIN, Math.min(NOTE_MAX, Math.round(70 + 12 * z)));
+  // eloData : elo-clubs.json complet ({ equipes, moyennes_championnats }) ; accepte aussi l'ancien argument
+  // (moyennes_championnats seules) : pas de résidualisation possible, signalé par sansElo.
+  function polygone(teamId, league, eloData) {
     const t = league.find(x => x.team_id === teamId);
     if (!t) return null;
-    const poss = x => x.possession_en_pourcentage;
+    const equipes = eloData && eloData.equipes;
+    const eloDe = x => equipes && equipes[x.team_id] && equipes[x.team_id].elo;
+    const avecElo = league.filter(x => ok(eloDe(x)));
+    const eloMoy = avecElo.length ? avecElo.reduce((a, x) => a + eloDe(x), 0) / avecElo.length : null;
+    // Équipe sans Elo : Elo moyen du championnat (écart 0) -> pas de correction de niveau pour elle.
+    const eloc = x => eloMoy == null || !ok(eloDe(x)) ? 0 : (eloDe(x) - eloMoy) / 100;
     return POLY_AXES.map(ax => {
-      let parts = ax.parts, attendu = null;
-      if (ax.selonPossession) {
-        // Écart à la droite (valeur ~ possession) ajustée sur les équipes du championnat
-        parts = ax.parts.map(g => {
-          const pool = league.filter(x => ok(g(x)) && ok(poss(x)));
-          if (pool.length < 8) return () => null;
-          const f = fit(pool.map(x => +poss(x)), pool.map(x => +g(x)));
-          if (ok(poss(t))) attendu = f.a + f.b * poss(t);
-          return x => ok(g(x)) && ok(poss(x)) ? +g(x) - (f.a + f.b * poss(x)) : null;
-        });
+      const zs = ax.parts.map(([g, signe]) => zLigue(league, x => { const v = g(x); return ok(v) ? signe * v : null; }));
+      const ids = league.map(x => x.team_id).filter(id => zs.every(m => m.has(id)));
+      let val = null;
+      if (ids.length >= 8 && ids.includes(teamId)) {
+        const comp = zLigue(league.filter(x => ids.includes(x.team_id)), x => zs.reduce((a, m) => a + m.get(x.team_id), 0) / zs.length);
+        const res = zLigue(league.filter(x => ids.includes(x.team_id)), x => comp.get(x.team_id) - (equipes ? ax.pente * eloc(x) : 0));
+        val = note(res.get(teamId));
       }
-      const zs = parts.map(g => zScore(t, league, g));
-      const eloLigue = moyLigues && moyLigues[t.championnat];
-      const niveau = ax.ligue && eloLigue ? ax.ligue * (eloLigue - ELO_REF) / 100 : 0;
-      const val = zs.some(x => x == null) ? null
-        : Math.max(NOTE_MIN, Math.min(NOTE_MAX, Math.round(70 + 12 * zs.reduce((a, b) => a + b, 0) / zs.length + niveau)));
-      let det = null; try { det = val == null ? null : ax.det(t, attendu); } catch { det = null; }
+      let det = null; try { det = val == null ? null : ax.det(t); } catch { det = null; }
       let brut = null; try { brut = val == null ? null : ax.brut(t); } catch { brut = null; }
-      return { key: ax.key, titre: ax.titre, unite: ax.unite, val, det, brut, fiabilite: FIABILITE[ax.key], sansNiveau: !!ax.ligue && !eloLigue };
+      return { key: ax.key, titre: ax.titre, unite: ax.unite, val, det, brut, fiabilite: FIABILITE[ax.key],
+        sansElo: !equipes, eloManquant: !!equipes && !ok(eloDe(t)) };
     });
+  }
+  // ---- Bloc « Résultats et niveau » : la taille sortie du polygone ----
+  // Mêmes notes qu'avant pour Attaque / Défense / Forme (70 + 12 × z + niveau de la ligue : Attaque 3,6, Défense 4,1,
+  // Forme 6 points de note par 100 Elo de moyenne de championnat, référence 1672), plus l'Elo et son rang.
+  const RES_AXES = [
+    { key: 'attaque', titre: 'Attaque', ligue: 3.6, parts: [parMatch('buts_pour'), x => x.tirs_cadres],
+      brut: x => `${un(x.buts_pour / x.matchs_joues)} buts / match`, det: x => `${un(x.buts_pour / x.matchs_joues)} buts et ${un(+x.tirs_cadres)} tirs cadrés par match` },
+    { key: 'defense', titre: 'Défense', ligue: 4.1, parts: [x => x.matchs_joues ? -x.buts_contre / x.matchs_joues : null],
+      brut: x => `${un(x.buts_contre / x.matchs_joues)} encaissés / match`, det: x => `${un(x.buts_contre / x.matchs_joues)} buts encaissés par match` },
+    { key: 'forme', titre: 'Forme', ligue: 6, parts: [ptsForme], brut: x => `${ptsForme(x)} pts sur 5 matchs`, det: x => `${ptsForme(x)} pts sur les 5 derniers matchs` },
+  ];
+  function resultats(teamId, league, eloData) {
+    const t = league.find(x => x.team_id === teamId);
+    if (!t) return null;
+    const moyLigues = eloData && (eloData.moyennes_championnats || eloData);
+    const eloLigue = moyLigues && moyLigues[t.championnat];
+    const lignes = RES_AXES.map(ax => {
+      const zs = ax.parts.map(g => zScore(t, league, g));
+      const niveau = eloLigue ? ax.ligue * (eloLigue - ELO_REF) / 100 : 0;
+      const val = zs.some(z => z == null) ? null : Math.max(NOTE_MIN, Math.min(NOTE_MAX, Math.round(70 + 12 * zs.reduce((a, b) => a + b, 0) / zs.length + niveau)));
+      let brut = null, det = null; try { brut = val == null ? null : ax.brut(t); det = val == null ? null : ax.det(t); } catch { /* donnée absente */ }
+      return { key: ax.key, titre: ax.titre, val, brut, det, fiabilite: FIABILITE[ax.key] };
+    });
+    const equipes = eloData && eloData.equipes;
+    const elo = equipes && equipes[t.team_id] && equipes[t.team_id].elo;
+    let rangElo = null, nElo = null;
+    if (elo) { const es = league.map(x => equipes[x.team_id] && equipes[x.team_id].elo).filter(Boolean); nElo = es.length; rangElo = 1 + es.filter(e => e > elo).length; }
+    return { lignes, elo: elo || null, rangElo, nElo, eloLigue: eloLigue || null };
+  }
+  function resultatsHTML(series) {
+    const S = series.filter(s => s.res);
+    if (!S.length) return '';
+    const tete = S.map(s => `<th class="${s.cls === 'away' ? 'away' : 'home'}">${esc(s.nom)}</th>`).join('');
+    const niv = `<tr><td class="ax">Niveau<span class="u">Elo ClubElo · rang dans le championnat</span></td>${S.map(s =>
+      `<td>${s.res.elo ? `<span class="n">${s.res.elo}</span><span class="b"> · ${s.res.rangElo}e / ${s.res.nElo}</span>` : '—'}</td>`).join('')}<td class="fi">—</td></tr>`;
+    const lignes = RES_AXES.map((ax, i) => `<tr><td class="ax">${ax.titre}<span class="u">note · valeur</span></td>${S.map(s => { const a = s.res.lignes[i];
+      return `<td title="${a.det ? esc(a.det) : ''}">${a.val == null ? '—' : `<span class="n ${s.cls === 'away' ? 'away' : 'home'}">${a.val}</span><span class="b"> · ${esc(a.brut)}</span>`}</td>`; }).join('')}`
+      + `<td class="fi" title="Fiabilité : ${esc(FIABILITE[ax.key])}">${FIAB_COURT[ax.key]}</td></tr>`);
+    return `<div class="sj-tab-wrap"><div class="sj-res-titre">Résultats et niveau</div><table class="sj-tab"><thead><tr><th>Ce que vaut l'équipe</th>${tete}`
+      + `<th class="fi" title="Part des écarts entre équipes qui n'est pas du hasard, à ~13 matchs">Fiabilité<span class="u">signal</span></th></tr></thead><tbody>${niv}${lignes.join('')}</tbody></table></div>`;
   }
   // series : [{ scores: polygone(...), cls: 'home' | 'away' | 'seul', nom }]
   function polygoneSVG(series) {
@@ -405,14 +458,17 @@
       return `<td title="${a.det ? esc(a.det) : ''}">${a.val == null ? '—' : `<span class="n ${COUL[s.cls]}">${a.val}</span><span class="b"> · ${esc(a.brut ?? '—')}</span>`}</td>`; }).join('')}<td class="fi${FIAB_COURT[ax.key] === 'non mesurée' ? ' nm' : ''}" title="Fiabilité : ${esc(FIABILITE[ax.key])}">${FIAB_COURT[ax.key]}</td></tr>`);
     return `<div class="sj-tab-wrap"><table class="sj-tab"><thead><tr><th>Axe <span class="u">note · valeur</span></th>${tete}<th class="fi" title="Part des écarts entre équipes qui n'est pas du hasard, à ~13 matchs">Fiabilité<span class="u">signal</span></th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
   }
-  const NOTE_POLY = 'Polygone : note de 40 à 99 façon PES (plus grand = mieux). 70 = équipe moyenne de son championnat (pointillés), +12 par écart-type. '
-    + 'Attaque, Défense et Forme tiennent compte du niveau du championnat (Elo moyen) : un 75 de Premier League vaut plus qu\'un 75 de Ligue 2 ; Technique, Physique et Dribble restent relatifs au championnat. '
-    + 'Attaque = buts et tirs cadrés par match, Défense = buts encaissés, Technique = possession et passes, Physique = duels gagnés compte tenu de la possession (avoir le ballon en fait disputer moins), Dribble = dribbles réussis, Forme = points sur les 5 derniers matchs. Survoler un point pour le détail et la fiabilité de l\'axe (part des écarts entre équipes qui n\'est pas du hasard : Forme ~30 %, Défense 38 % ; Technique, Physique et Dribble pas encore mesurées).';
+  const NOTE_POLY = 'Polygone « Jeu » : comment l\'équipe joue, NET DE SON NIVEAU. Note de 40 à 99 façon PES ; 70 (pointillés) = ce qu\'on attend '
+    + 'd\'une équipe de son niveau (Elo ClubElo) dans son championnat, +12 par écart-type. Une grande équipe n\'a donc pas un grand polygone : '
+    + 'ce qu\'elle vaut est dans « Résultats et niveau ». Création = tirs et passes menant à un tir par match ; Contrôle = possession, précision '
+    + 'des passes et part des passes jouées dans le camp adverse ; Pressing = passes adverses par action défensive (plus bas = note plus haute) ; '
+    + 'Duels = part des duels gagnés au sol et dans les airs ; Percussion = dribbles réussis ; Intensité = duels, récupérations et tacles réussis par match. '
+    + 'Fiabilité de ces six axes pas encore mesurée (instantanés hebdomadaires à venir).';
 
   // Carte pour un match (confrontation.html) : polygone superposé, tableau des notes, prose par équipe,
   // détail par axe replié.
   // teamLink(id, nom) fourni par la page.
-  function carteMatch(home, away, profH, profA, teamLink, polyH, polyA) {
+  function carteMatch(home, away, profH, profA, teamLink, polyH, polyA, resH, resA) {
     const lien = t => teamLink ? teamLink(t.team_id, t.equipe) : esc(t.equipe);
     const axe = a => {
       if (!a || a.z == null) return `<div class="sj-axe"><div class="sj-axe-top"><span>${a ? a.ax.titre : ''}</span><span class="sj-det">—</span></div></div>`;
@@ -439,10 +495,11 @@
       ${polyH || polyA ? `<div class="sj-poly">${polygoneSVG([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
         <div class="sj-poly-leg"><span class="home">■ ${esc(home.equipe)}</span><span class="away">■ ${esc(away.equipe)}</span></div></div>` : ''}
       ${tableauPoly([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
+      ${resultatsHTML([{ res: resH, cls: 'home', nom: home.equipe }, { res: resA, cls: 'away', nom: away.equipe }])}
       <div class="sj-grid">${prose(home, profH, 'home')}${prose(away, profA, 'away')}</div>
       <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
         <div class="sj-grid">${detail(home, profH, 'home')}${detail(away, profA, 'away')}</div></details>
-      <div class="style-note">${NOTE_POLY}<br>Commentaires : ${NOTE}${estime.length ? ` Sans Elo ClubElo (niveau estimé d'après les points par match) : ${estime.join(', ')}.` : ''}${interLigues ? ' <b>Championnats différents</b> : Attaque, Défense et Forme se comparent (niveau des ligues pris en compte) ; Technique, Physique et Dribble restent relatifs à chaque championnat.' : ''}</div>
+      <div class="style-note">${NOTE_POLY}<br>Commentaires : ${NOTE}${estime.length ? ` Sans Elo ClubElo (niveau estimé d'après les points par match) : ${estime.join(', ')}.` : ''}${interLigues ? ' <b>Championnats différents</b> : les notes de « Résultats et niveau » se comparent (niveau des ligues pris en compte) ; celles du polygone sont relatives à chaque championnat et au niveau de chaque équipe.' : ''}</div>
     </div>`;
   }
 
@@ -459,12 +516,12 @@
     const elo = (eloData && eloData.equipes) || {};
     const lg = t => rows.filter(x => x.championnat === t.championnat && (fresh(x) || x.team_id === t.team_id));
     return carteMatch(home, away, profil(home.team_id, lg(home), elo), profil(away.team_id, lg(away), elo), teamLink,
-      polygone(home.team_id, lg(home), eloData && eloData.moyennes_championnats),
-      polygone(away.team_id, lg(away), eloData && eloData.moyennes_championnats));
+      polygone(home.team_id, lg(home), eloData), polygone(away.team_id, lg(away), eloData),
+      resultats(home.team_id, lg(home), eloData), resultats(away.team_id, lg(away), eloData));
   }
 
   root.StyleJeu = { AXES, POLY_AXES, COLONNES, profil, verdict, resume, choixTitre, redaction, phrase, proseHTML,
-    TITRES_PAIRE, TITRES_POSITIF_SEUL, TITRES_NEGATIF_SEUL, SANS_SIGNATURE, PTS_PAR_BUT, NOTE, NOTE_POLY, polygone, polygoneSVG, tableauPoly, carteMatch, chargerCarteMatch };
+    TITRES_PAIRE, TITRES_POSITIF_SEUL, TITRES_NEGATIF_SEUL, SANS_SIGNATURE, PTS_PAR_BUT, NOTE, NOTE_POLY, polygone, polygoneSVG, tableauPoly, carteMatch, chargerCarteMatch, RES_AXES, resultats, resultatsHTML };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Auto-tests de la prose : `node style-jeu.js` (rien ne s'exécute dans le navigateur).
@@ -499,6 +556,36 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   verif('aucune formule interdite (pressing, bloc haut / bas, jeu direct)', interdits === 0, interdits);
   verif('chaque phrase contient un chiffre ou un nom propre', vides.length === 0, vides.slice(0, 3));
   verif('tous les titres de paire ont des clés d\'axes existantes', Object.keys(S.TITRES_PAIRE).every(k => k.split('|').every(a => keys.includes(a))));
+  // ---- Polygone « Jeu » (branche polygone-jeu) ----
+  // Contrôle croisé avec la mesure Python (tools/mesure_dimensions_style.py) fait le 2026-12-06 : 1152/1152 notes
+  // identiques sur les 192 équipes. Ici : propriétés qui ne dépendent pas des données.
+  const sa0 = { 'games played': 10, 'total shots': 120, 'key passes (attempt assists)': 90, 'possession percentage': 50, 'passing accuracy': 80,
+    'total passes': 4000, 'successful passes opposition half': 1600, 'number of opposition passes': 3000, 'number of defensive actions': 300,
+    'duels won': 500, 'duels lost': 500, 'aerial duels won': 150, 'aerial duels lost': 150, 'recoveries': 450, 'tackles won': 120 };
+  const equipe = (i, delta = {}) => ({ team_id: 't' + i, championnat: 'L', matchs_joues: 10, dribbles_reussis: 8 + (delta.drib || 0),
+    stats_avancees: Object.fromEntries(Object.entries(sa0).map(([k, v]) => [k, { total: v + ((delta[k] || 0)) }])) });
+  const ligue = Array.from({ length: 12 }, (_, i) => equipe(i, { 'total shots': i * 5, 'possession percentage': i, drib: i % 3, 'recoveries': (i * 7) % 11,
+    'number of defensive actions': i * 4, 'aerial duels won': i, 'duels won': i * 3 }));
+  const eloL = { equipes: Object.fromEntries(ligue.map((t, i) => [t.team_id, { elo: 1600 + 10 * i }])), moyennes_championnats: { L: 1700 } };
+  const P = S.polygone('t5', ligue, eloL);
+  verif('polygone : 6 axes notés, entre 40 et 99', P.length === 6 && P.every(a => a.val >= 40 && a.val <= 99), P.map(a => a.val));
+  verif('polygone : titres attendus', P.map(a => a.titre).join() === 'Création,Contrôle,Pressing,Duels,Percussion,Intensité');
+  const decale = { ...eloL, equipes: Object.fromEntries(Object.entries(eloL.equipes).map(([k, v]) => [k, { elo: v.elo + 300 }])) };
+  verif('polygone : un décalage d\'Elo de tout le championnat ne change rien (Elo centré dans le championnat)',
+    JSON.stringify(S.polygone('t5', ligue, decale).map(a => a.val)) === JSON.stringify(P.map(a => a.val)));
+  const plate = Array.from({ length: 10 }, (_, i) => equipe(i));
+  const eloPlat = { equipes: Object.fromEntries(plate.map(t => [t.team_id, { elo: 1700 }])), moyennes_championnats: { L: 1700 } };
+  verif('polygone : mêmes stats et même Elo -> 70 partout', S.polygone('t3', plate, eloPlat).every(a => a.val === 70));
+  // Mêmes stats, Elo différents : net du niveau, la plus faible fait mieux qu'attendu sur les axes à pente positive.
+  const faible = S.polygone('t0', plate, eloL), forte = S.polygone('t9', plate, eloL);
+  verif('polygone : stats égales, Elo plus faible -> note plus haute (Création, Contrôle)',
+    faible[0].val > forte[0].val && faible[1].val > forte[1].val, [faible[0].val, forte[0].val]);
+  const sansSa = ligue.map(t => ({ ...t, stats_avancees: null }));
+  verif('polygone : sans stats_avancees -> pas de note inventée (sauf Percussion, colonne de l\'onglet Stats)',
+    S.polygone('t5', sansSa, eloL).filter(a => a.val != null).map(a => a.key).join() === 'percussion');
+  verif('polygone : aucun mot interdit dans les détails générés', !S.polygone('t5', ligue, eloL).some(a => /pressing|bloc haut|bloc bas|jeu direct/i.test(a.det || '')));
+  const R = S.resultats('t5', ligue.map((t, i) => ({ ...t, buts_pour: 10 + i, buts_contre: 12 - i, tirs_cadres: 4, forme_recente_championnat: ['V', 'N', 'D', 'V', 'V'] })), eloL);
+  verif('résultats : Attaque / Défense / Forme + Elo et rang', R.lignes.length === 3 && R.elo === 1650 && R.rangElo === 7 && R.nElo === 12, R);
   console.log(ko ? `${ko} ÉCHEC(S)` : 'Tous les tests passent.');
   process.exitCode = ko ? 1 : 0;
 }
