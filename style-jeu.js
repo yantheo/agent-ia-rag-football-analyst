@@ -426,7 +426,7 @@
     // Le détail par axe des commentaires (comparé à l'attendu pour le niveau) reste disponible, replié.
     const prose = (t, prof, cote) => `<div class="sj-team ${cote}">
         <div class="sj-name">${lien(t)}</div>
-        ${proseHTML(prof, { plie: true })}
+        ${proseHTML(prof)}
       </div>`;
     const detail = (t, prof, cote) => `<div class="sj-team ${cote}">
         <div class="sj-name">${esc(t.equipe)}</div>
