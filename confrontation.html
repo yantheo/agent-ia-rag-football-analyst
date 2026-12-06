@@ -1017,11 +1017,13 @@
         // équipes NON modifiables (choix masqué), menu et lien retour vers la page d'origine. Confrontation par le menu
         // (sans &match) = comparaison libre, réservée aux affiches hors scraping (coupes nationales / européennes).
         const QS = new URLSearchParams(location.search);
-        const SOURCE = ['paris', 'equipe'].includes(QS.get('src')) ? QS.get('src') : 'calendrier';
+        const SOURCE = ['paris', 'equipe', 'championnat'].includes(QS.get('src')) ? QS.get('src') : 'calendrier';
         const ORIGINE = {
             paris: { href: () => 'meilleurs-paris.html', texte: 'Retour aux meilleurs paris', nav: 'nav-best', page: 'meilleurs-paris.html' },
             equipe: { href: () => 'equipe.html?team=' + encodeURIComponent(QS.get('team') || (matchCtx && matchCtx.team_id_domicile) || ''),
                       texte: 'Retour à la fiche de l\'équipe', nav: 'nav-team', page: 'equipe.html' },
+            championnat: { href: () => 'championnats.html' + (QS.get('lg') ? '#' + encodeURIComponent(QS.get('lg')) : ''),
+                           texte: 'Retour au championnat', nav: 'nav-leagues', page: 'championnats.html' },
             calendrier: { href: () => 'index.html', texte: 'Retour au calendrier', nav: 'nav-calendar', page: 'index.html' },
         };
         function majModeMatch() {

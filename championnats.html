@@ -161,6 +161,17 @@
 
         .footnote { font-size: 0.75rem; color: var(--text-muted); margin-top: 12px; }
 
+        /* Calendrier du championnat (au-dessus du classement, 2026-12-06) */
+        #cal-block { margin-bottom: 20px; }
+        .cal-day { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);
+            font-weight: 600; margin: 14px 0 6px; }
+        .cal-day:first-of-type { margin-top: 4px; }
+        td.cal-heure { font-family: 'JetBrains Mono', monospace; color: var(--gold); width: 56px; }
+        td.cal-match a.match-link { color: var(--text-primary); font-weight: 600; text-decoration: none; }
+        td.cal-match a.match-link:hover { color: var(--green-primary); text-decoration: underline; }
+        td.cal-comp { color: var(--text-muted); font-size: 0.78rem; text-align: right; }
+        .cal-empty { color: var(--text-muted); font-size: 0.85rem; padding: 6px 0; }
+
         .loading-state, .empty-state, .error-state { text-align: center; padding: 40px 0; color: var(--text-muted); font-size: 0.9rem; }
         .error-state { color: var(--red); }
         .spinner { display: inline-block; animation: spin 1s linear infinite; font-size: 1.4rem; }
@@ -232,6 +243,11 @@
                         <p id="league-meta"></p>
                     </div>
 
+                    <div class="table-block" id="cal-block">
+                        <h3>&#128197; Calendrier</h3>
+                        <div id="cal-content"></div>
+                    </div>
+
                     <div class="table-block">
                         <h3>&#127942; Classement</h3>
                         <div class="tbl-scroll">
@@ -283,6 +299,8 @@
 
   let byLeague = {};
   let todayMap = {};
+  let recentMatches = []; // calendrier des CAL_JOURS derniers jours (aujourd'hui inclus)
+  const CAL_JOURS = 14;
 
   async function supabaseGet(table, params = '') {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, {
@@ -310,18 +328,61 @@
     return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  // Calendrier : la table `calendrier` ne contient que les matchs du jour et des jours passés (le scraper ne lit
+  // pas les journées à venir) et aucun score. Une seule requête : les CAL_JOURS derniers jours, pour le bloc
+  // Calendrier (matchs du jour + dernière journée) et le badge « joue aujourd'hui ».
+  const dayOf = m => new Date(m.date_match).toLocaleDateString('sv-SE');
   async function fetchTodayMatchMap() {
     const todayStr = new Date().toLocaleDateString('sv-SE');
+    const fromStr = new Date(Date.now() - CAL_JOURS * 86400000).toLocaleDateString('sv-SE');
     const tomorrowStr = new Date(Date.now() + 86400000).toLocaleDateString('sv-SE');
-    const matches = await supabaseGet('calendrier',
-      `date_match=gte.${todayStr}&date_match=lt.${tomorrowStr}&` +
-      'select=team_id_domicile,team_id_exterieur,equipe_domicile,equipe_exterieur,heure');
+    recentMatches = await supabaseGet('calendrier',
+      `date_match=gte.${fromStr}&date_match=lt.${tomorrowStr}&order=date_match.asc&` +
+      'select=match_id,championnat,date_match,heure,chaines,team_id_domicile,team_id_exterieur,equipe_domicile,equipe_exterieur');
+    const matches = recentMatches.filter(m => dayOf(m) === todayStr);
     const map = {};
     matches.forEach(m => {
       if (m.team_id_domicile) map[m.team_id_domicile] = { heure: m.heure, adversaire: m.equipe_exterieur, home: true };
       if (m.team_id_exterieur) map[m.team_id_exterieur] = { heure: m.heure, adversaire: m.equipe_domicile, home: false };
     });
     return map;
+  }
+
+  // Bloc Calendrier du championnat : matchs dont une équipe du championnat est à domicile ou à l'extérieur
+  // (par team_id, donc aussi ses matchs de Coupe d'Europe, compétition indiquée à droite). Matchs du jour
+  // -> page du match ; dernière journée = jours à moins de 3 jours du dernier jour joué (une journée s'étale
+  // du vendredi au lundi), sans score (absent de la base).
+  function renderCalendar(lg, teams) {
+    const ids = new Set(teams.map(t => t.team_id));
+    const mine = recentMatches.filter(m => ids.has(m.team_id_domicile) || ids.has(m.team_id_exterieur));
+    const todayStr = new Date().toLocaleDateString('sv-SE');
+    const today = mine.filter(m => dayOf(m) === todayStr);
+    const past = mine.filter(m => dayOf(m) < todayStr);
+    const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const side = (id, nom) => ids.has(id) ? teamLink(id, nom) : esc(nom);
+    const row = (m, lien) => {
+      const match = lien
+        ? `<a class="match-link" href="confrontation.html?dom=${encodeURIComponent(m.team_id_domicile)}&ext=${encodeURIComponent(m.team_id_exterieur)}&match=${encodeURIComponent(m.match_id)}&src=championnat&lg=${encodeURIComponent(lg)}">${esc(m.equipe_domicile)} – ${esc(m.equipe_exterieur)}</a>`
+        : `${side(m.team_id_domicile, m.equipe_domicile)} – ${side(m.team_id_exterieur, m.equipe_exterieur)}`;
+      const infos = [m.championnat !== lg ? m.championnat : null,
+        lien && Array.isArray(m.chaines) && m.chaines.length ? m.chaines.join(', ') : null].filter(Boolean);
+      return `<tr><td class="cal-heure">${esc(m.heure || '--:--')}</td><td class="cal-match">${match}</td>`
+        + `<td class="cal-comp">${esc(infos.join(' · '))}</td></tr>`;
+    };
+    const jour = (titre, list, lien) =>
+      `<div class="cal-day">${titre}</div><div class="tbl-scroll"><table><tbody>${list.map(m => row(m, lien)).join('')}</tbody></table></div>`;
+
+    let html = today.length
+      ? jour(`Aujourd'hui — ${fmtDay(todayStr)}`, today.sort((a, b) => (a.heure || '').localeCompare(b.heure || '')), true)
+      : `<div class="cal-day">Aujourd'hui</div><p class="cal-empty">Aucun match aujourd'hui.</p>`;
+    if (past.length) {
+      const last = dayOf(past[past.length - 1]);
+      const debut = new Date(new Date(last + 'T12:00:00').getTime() - 3 * 86400000).toLocaleDateString('sv-SE');
+      const days = [...new Set(past.map(dayOf).filter(d => d >= debut))].sort().reverse();
+      html += days.map(d => jour(`Dernière journée — ${fmtDay(d)}`, past.filter(m => dayOf(m) === d), false)).join('');
+    }
+    html += `<p class="footnote">Matchs du jour et derniers matchs joués (y compris Coupe d'Europe) : les journées à venir et les scores ne sont pas en base. Cliquer un match du jour ouvre sa page (probabilités, comparaison, analyse IA).</p>`;
+    document.getElementById('cal-content').innerHTML = html;
   }
 
   function playingTodayBadge(teamId) {
@@ -582,6 +643,7 @@
       `${teams.length} équipes` +
       (lastUpdate ? ` · mis à jour le ${new Date(lastUpdate).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : '');
 
+    renderCalendar(lg, teams);
     renderStandings(teams);
     renderSplit(teams);
 

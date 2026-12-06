@@ -23,8 +23,8 @@ Pages actuelles :
   dans le rapport (l'ancien « Indice de confiance » est encore lu pour le cache). Depuis le 2026-12-06, trois
   onglets de plus, sans IA : **+2,5 buts**, **Nuls**, **Buteurs / Passeurs** (`#buts`, `#nuls`, `#buteurs`, voir la
   section de la page).
-- **`championnats.html`** — Menu lateral des championnats scrapes, classement du championnat choisi +
-  top/flop 5 par championnat (forme, attaque, defense, efficacite, possession, points vs attendus).
+- **`championnats.html`** — Menu lateral des championnats scrapes, bloc **Calendrier** au-dessus du classement
+  (2026-12-06), classement du championnat choisi + top/flop 5 par championnat (forme, attaque, defense, efficacite, possession, points vs attendus).
 - **`meilleures-equipes.html`** / **`pires-equipes.html`** — Classements toutes ligues confondues sur les
   memes 6 metriques + domicile / exterieur (pires = meme calcul, tri inverse). Top 20 (`TOP_N`). Menu
   lateral a gauche (meme style que `championnats.html`), **genere depuis les `.table-block` du HTML**
@@ -52,7 +52,7 @@ Pages actuelles :
   encore du hasard a ~6 matchs de chaque cote, Joueurs cles), Style de jeu, bouton « Analyser » -> webhook n8n.
   Avec `match` : titre « Match du jour », **equipes non modifiables** (choix masque, demande de l'utilisateur),
   menu et lien retour vers la page d'origine (`ORIGINE` : `&src=paris` = Meilleurs Paris, `&src=equipe&team=<id>` =
-  fiche equipe — lien « Joue aujourd'hui » d'`equipe.html` —, sinon Calendrier ; retour par l'historique si on en
+  fiche equipe — lien « Joue aujourd'hui » d'`equipe.html` —, `&src=championnat&lg=<nom>` = Championnats, sinon Calendrier ; retour par l'historique si on en
   vient), payload IA avec `match_id`, vrai championnat et `date_match` du calendrier.
   **Sans `match` (menu « Confrontation »)** : comparaison libre, reservee aux affiches hors scraping (coupes
   nationales / europeennes) : `match_id: null`, championnat = « A / B (confrontation hors championnat) » si ligues
@@ -222,6 +222,12 @@ de championnat en dur. Meme filtre de fraicheur que les autres pages (`updated_a
 exclure les lignes orphelines d'une saison precedente). Le championnat choisi est dans le hash de l'URL
 (`championnats.html#Serie%20A`), partageable.
 
+- **Calendrier** (`renderCalendar`, 2026-12-06) : matchs ou joue une equipe du championnat (par `team_id`, donc aussi
+  ses matchs de Coupe d'Europe, competition indiquee) — ceux du jour (lien vers la page du match,
+  `&src=championnat&lg=<championnat>` -> retour « Retour au championnat » dans `confrontation.html`) et la derniere
+  journee (jours a moins de 3 jours du dernier jour joue). Une seule requete `calendrier` sur 14 jours, qui sert aussi
+  au badge « joue aujourd'hui ». **Limite** : la table `calendrier` n'a ni journees a venir (le scraper ne lit que le
+  jour meme) ni scores — afficher les prochaines journees ou les resultats demande un ajout au scraper backend.
 - **Classement : `position` et `points` repris tels quels de la source, PAS recalcules.** Verifie le
   2026-11-02 : un recalcul `3V + N` / tri points > diff > BP aurait ete faux dans deux cas reels —
   Southampton (Championship) a une penalite de points (23 en base vs 27 par 3V+N), et la Liga Portugal
@@ -605,7 +611,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   fiabilite des axes du Style de jeu mesuree (branche) ; premier instantane de `classements_foot`.
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
-  Nuls, Buteurs / Passeurs (sans IA).
+  Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du
+  classement.
 
 ## Historique git
 
