@@ -603,9 +603,13 @@ niveau et resultats, 51 % de la variance des axes « valeur » = une seule « ta
   reel + silhouette en pointilles (`avecAttendu`) ; tableau « note (att. N) · valeur ». La version « nette du niveau »
   (residualisee) a ete ecartee : PSG trop petit, moins parlant.
 - **Stats pentagone** dans le bandeau de la page d'un match (`StyleJeu.pentagone`, `pentagoneHTML`, `chargerMatch` charge
-  carte + pentagone en une fois) : **Attaque, Technique, Defense, Physique, Forme**, memes formules que l'ancien polygone
-  (960/960 notes identiques sur 192 equipes) ; Vitesse retiree (aucune donnee), Stamina remplacee par Forme (ni minutes ni
-  distance). Niveau du championnat compte pour Attaque / Defense / Forme -> comparable entre deux ligues.
+  carte + pentagone en une fois) : **Attaque, Technique, Defense, Physique, Forme** ; Vitesse retiree (aucune donnee), Stamina
+  remplacee par Forme (ni minutes ni distance). Niveau du championnat compte pour Attaque / Defense / Forme -> comparable entre
+  deux ligues. **Performance seule depuis le 2026-12-07** (article d'A. Hakim : separer style et performance) : Technique =
+  precision des passes + resistance au pressing (− ballons perdus / passes), SANS la possession (l'ancienne Technique etait a
+  97 % la possession) ; Physique = taux de duels gagnes au sol et dans les airs (l'ancien, nombre de duels gagnes corrige de
+  la possession, avait r Elo +0,05 et −0,11 a buts egaux ; le taux +0,40 / +0,18). Attaque, Defense, Forme : formules du
+  polygone v1. Physique recoupe l'axe Duels du Style de jeu (meme stat, voulu).
 - Fiche equipe : style « brut + attendu » + bloc « Resultats et niveau » (Elo et rang, Attaque / Defense / Forme).
 Les sections « Style de jeu » ci-dessous decrivent la v2 (polygone de « valeur » a 6 axes) : sa logique de note vit
 encore dans le pentagone ; la prose et les commentaires (`profil`, `redaction`) sont inchanges.
@@ -650,7 +654,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`) ; **page unique
   « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree) ;
   fiabilite des axes du Style de jeu mesuree (branche) ; premier instantane de `classements_foot`.
-- **2026-12-07** : Style de jeu a 8 axes (+ Cotes, + Discipline), apres l'article d'A. Hakim (ratios plutot que volumes).
+- **2026-12-07** : Style de jeu a 8 axes (+ Cotes, + Discipline), apres l'article d'A. Hakim (ratios plutot que volumes) ;
+  Stats pentagone en performance seule (Technique sans possession, Physique en taux de duels gagnes).
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
   Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du
@@ -663,7 +668,7 @@ L'historique de ce repo a ete force-push/reecrit a un moment (plusieurs versions
 coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version calendrier actuelle).
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
 Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). `polygone-jeu` fusionnee dans
-`main` (avance rapide) puis supprimee le 2026-12-06 ; `style-8-axes` idem le 2026-12-07.
+`main` (avance rapide) puis supprimee le 2026-12-06 ; `style-8-axes` et `pentagone-perf` idem le 2026-12-07.
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
