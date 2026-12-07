@@ -354,7 +354,8 @@
   function zScore(t, league, get) { const z = zLigue(league, get).get(t.team_id); return z == null ? null : z; }
   const ELO_REF = 1672, NOTE_MIN = 40, NOTE_MAX = 99;
   const note = z => Math.max(NOTE_MIN, Math.min(NOTE_MAX, Math.round(70 + 12 * z)));
-  // Version validée le 2026-12-06 : « brut + attendu ». val = note BRUTE (z dans le championnat : une grande équipe a un
+  // Version validée le 2026-12-06 : « brut + attendu » (07/12 : silhouette « attendu » retirée du dessin à la demande de
+  // l'utilisateur — elle brouillait le visuel ; l'attendu reste dans le tableau, « note (att. N) » ; avecAttendu() conservé). val = note BRUTE (z dans le championnat : une grande équipe a un
   // grand polygone) ; att = note qu'aurait en moyenne une équipe de ce niveau (Elo) dans ce championnat :
   // 70 + 12 × pente × (Elo − Elo moyen du championnat) / 100, la pente étant la régression du z brut sur l'Elo mesurée
   // sur 192 équipes. L'écart val − att = le style (la version « nette du niveau », val résidualisée, a été écartée :
@@ -542,8 +543,8 @@
     return `<div class="sj-tab-wrap"><table class="sj-tab"><thead><tr><th>Axe <span class="u">note (attendu) · valeur</span></th>${tete}<th class="fi" title="Part des écarts entre équipes qui n'est pas du hasard, à ~13 matchs">Fiabilité<span class="u">signal</span></th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
   }
   const NOTE_POLY = 'Polygone « Style de jeu » : note de 40 à 99 façon PES, 70 = équipe moyenne de son championnat, +12 par écart-type (une grande équipe '
-    + 'a un grand polygone). En pointillés : ce qu\'on attend en moyenne d\'une équipe de son niveau (Elo ClubElo) dans ce championnat ; l\'écart entre '
-    + 'les deux, c\'est le style. Création = tirs et passes menant à un tir par match ; Contrôle = possession, précision des passes et part des passes '
+    + 'a un grand polygone). Dans le tableau, « att. » = ce qu\'on attend en moyenne d\'une équipe de son niveau (Elo ClubElo) dans ce championnat ; '
+    + 'l\'écart entre la note et l\'attendu, c\'est le style. Création = tirs et passes menant à un tir par match ; Contrôle = possession, précision des passes et part des passes '
     + 'jouées dans le camp adverse ; Pressing = passes adverses par action défensive (plus bas = note plus haute) ; Duels = part des duels gagnés au sol '
     + 'et dans les airs ; Percussion = dribbles réussis ; Intensité = duels, récupérations et tacles réussis par match ; Côtés = centres par match '
     + '(corners compris) ; Discipline = fautes par tacle réussi ou interception (plus bas = note plus haute). Fiabilité de ces huit axes pas '
@@ -576,8 +577,8 @@
     const interLigues = home.championnat !== away.championnat;
     return `<div class="comparison-card style-jeu-card">
       <div class="card-title">Style de jeu</div>
-      ${polyH || polyA ? `<div class="sj-poly">${polygoneSVG(avecAttendu([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }]))}
-        <div class="sj-poly-leg"><span class="home">■ ${esc(home.equipe)}</span><span class="away">■ ${esc(away.equipe)}</span><span>┄ attendu pour leur niveau</span></div></div>` : ''}
+      ${polyH || polyA ? `<div class="sj-poly">${polygoneSVG([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
+        <div class="sj-poly-leg"><span class="home">■ ${esc(home.equipe)}</span><span class="away">■ ${esc(away.equipe)}</span></div></div>` : ''}
       ${tableauPoly([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
       <div class="sj-grid">${prose(home, profH, 'home')}${prose(away, profA, 'away')}</div>
       <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>

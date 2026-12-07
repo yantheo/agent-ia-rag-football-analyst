@@ -600,7 +600,8 @@ niveau et resultats, 51 % de la variance des axes « valeur » = une seule « ta
   recuperations, tacles par match), depuis `stats_avancees` sauf Percussion. `val` = note BRUTE 70 + 12 z dans le
   championnat (une grande equipe a un grand polygone) ; `att` = note attendue pour son niveau = 70 + 12 x pente x (Elo -
   Elo moyen du championnat) / 100, pente mesuree sur 192 equipes (constante `pente` de chaque axe). Dessin : polygone
-  reel + silhouette en pointilles (`avecAttendu`) ; tableau « note (att. N) · valeur ». La version « nette du niveau »
+  reel seul (la silhouette « attendu » en pointilles, `avecAttendu`, a ete retiree le 07/12 : elle brouillait le visuel,
+  demande de l'utilisateur) ; l'attendu reste dans le tableau « note (att. N) · valeur ». La version « nette du niveau »
   (residualisee) a ete ecartee : PSG trop petit, moins parlant.
 - **Stats pentagone** dans le bandeau de la page d'un match (`StyleJeu.pentagone`, `pentagoneHTML`, `chargerMatch` charge
   carte + pentagone en une fois) : **Attaque, Technique, Defense, Physique, Forme** ; Vitesse retiree (aucune donnee), Stamina

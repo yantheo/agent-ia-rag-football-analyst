@@ -216,7 +216,7 @@
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
-<script src="style-jeu.js?v=2026-12-07-penta"></script>
+<script src="style-jeu.js?v=2026-12-07-sansatt"></script>
 <script>
 (function () {
   'use strict';
@@ -320,8 +320,7 @@
     });
     // Trois blocs (2026-12-06) : polygone, tableau des notes, prose ; détail par axe replié.
     const serie = [{ scores: poly, cls: 'seul', nom: t.equipe }];
-    const polyHTML = (poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(StyleJeu.avecAttendu(serie))}
-      <div class="sj-poly-leg"><span class="home">■ ${esc(t.equipe)}</span><span>┄ attendu pour son niveau</span></div></div>${StyleJeu.tableauPoly(serie)}` : '')
+    const polyHTML = (poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(serie)}</div>${StyleJeu.tableauPoly(serie)}` : '')
       + (res ? StyleJeu.resultatsHTML([{ res, cls: 'seul', nom: t.equipe }]) : '');
     return `<div class="card wide"><div class="card-title">Style de jeu</div>${polyHTML}<div class="style-sum">${StyleJeu.proseHTML(prof)}</div>
       <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
