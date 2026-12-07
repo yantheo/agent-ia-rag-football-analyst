@@ -135,6 +135,11 @@
         .sj-tab-wrap { padding: 4px 16px 8px; border-bottom: 1px solid rgba(45, 59, 53, 0.6); }
         .sj-poly-leg { display: flex; gap: 18px; justify-content: center; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin: 0 0 6px; }
         .sj-poly-leg .home { color: var(--green-primary); }
+        .sj-ecart { display: inline-block; margin: 0 5px; padding: 0 6px; border-radius: 100px; font: 600 0.68rem 'JetBrains Mono', monospace;
+            background: rgba(148, 163, 184, 0.14); color: #cbd5e1; vertical-align: 1px; }
+        .sj-ecart.up { background: rgba(34, 197, 94, 0.18); color: var(--green-primary); }
+        .sj-ecart.dn { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+        .style-note p { margin: 0 0 6px; } .style-note p:last-child { margin-bottom: 0; } .style-note b { color: var(--text-secondary); font-weight: 600; }
         .sj-res-titre { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin: 8px 0 2px; }
         .sj-tab { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         .sj-tab th, .sj-tab td { padding: 6px 6px; border-bottom: 1px solid rgba(45, 59, 53, 0.6); text-align: right; vertical-align: middle; }
@@ -216,7 +221,7 @@
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
-<script src="style-jeu.js?v=2026-12-07-prose8"></script>
+<script src="style-jeu.js?v=2026-12-07-ux"></script>
 <script>
 (function () {
   'use strict';
@@ -308,25 +313,18 @@
   }
 
   // ---- Style de jeu : calcul dans style-jeu.js (partagé avec index et confrontation) ----
-  const { profil: styleProfileId, verdict } = StyleJeu;
+  const { profil: styleProfileId } = StyleJeu;
   const styleProfile = (t, league, elo) => styleProfileId(t.team_id, league, elo);
   function styleCard(t, prof, poly, res) {
     if (!prof) return `<div class="card wide"><div class="card-title">Style de jeu</div><div class="style-sum">Pas assez de données pour ce championnat.</div></div>`;
-    const rows = prof.axes.map(a => {
-      if (a.z == null) return `<tr><td class="k">${a.ax.titre}</td><td class="v txt">—</td></tr>`;
-      const [mot, cls] = verdict(a.z);
-      const det = `${esc(a.valeur || '')} · note ${a.val}${a.att != null ? ` <span class="rank">(attendue ${a.att})</span>` : ''} <span class="rank">· ${a.rang}<sup>e</sup>/${a.n}</span>`;
-      return `<tr><td class="k">${a.ax.titre}</td><td class="v txt"><span class="chip ${cls}">${mot}</span>${det}</td></tr>`;
-    });
-    // Trois blocs (2026-12-06) : polygone, tableau des notes, prose ; détail par axe replié.
+    // Ordre (07/12) : polygone -> texte -> tableau unique (note, écart à son niveau, valeur) -> résultats -> « Comment lire ».
     const serie = [{ scores: poly, cls: 'seul', nom: t.equipe }];
-    const polyHTML = (poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(serie)}</div>${StyleJeu.tableauPoly(serie)}` : '')
-      + (res ? StyleJeu.resultatsHTML([{ res, cls: 'seul', nom: t.equipe }]) : '');
-    return `<div class="card wide"><div class="card-title">Style de jeu</div>${polyHTML}<div class="style-sum">${StyleJeu.proseHTML(prof)}</div>
-      <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
-      <table><tbody>${rows.join('')}</tbody></table></details>
-      <div class="style-note">${StyleJeu.NOTE}${prof.eloEstime ? ' Cette équipe n\'a pas d\'Elo ClubElo : comparée à la moyenne du championnat.' : ''}
-        ${poly ? '<br>' + StyleJeu.NOTE_POLY : ''}</div></div>`;
+    return `<div class="card wide"><div class="card-title">Style de jeu</div>
+      ${poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(serie)}</div>` : ''}
+      <div class="style-sum">${StyleJeu.proseHTML(prof)}</div>
+      ${poly ? StyleJeu.tableauPoly(serie) : ''}
+      ${res ? StyleJeu.resultatsHTML([{ res, cls: 'seul', nom: t.equipe }]) : ''}
+      ${StyleJeu.commentLireHTML(prof.eloEstime ? 'Cette équipe n\'a pas d\'Elo ClubElo : comparée à la moyenne du championnat.' : '')}</div>`;
   }
 
   function render(t, league, todayMatch, elo, moyLigues) {

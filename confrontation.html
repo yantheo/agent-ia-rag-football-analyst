@@ -241,6 +241,12 @@
         .sj-penta .sj-poly-svg { max-width: 380px; margin: 0 auto; display: block; }
         .sj-penta .sj-poly-leg { justify-content: center; }
         .sj-penta-note { font-size: 0.72rem; color: var(--text-muted); max-width: 70ch; margin: 6px auto 0; line-height: 1.5; }
+        .sj-ecart { display: inline-block; margin: 0 5px; padding: 0 6px; border-radius: 100px; font: 600 0.68rem 'JetBrains Mono', monospace;
+            background: rgba(148, 163, 184, 0.14); color: #cbd5e1; vertical-align: 1px; }
+        .sj-ecart.up { background: rgba(34, 197, 94, 0.18); color: var(--green-primary); }
+        .sj-ecart.dn { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+        .style-note p { margin: 0 0 6px; } .style-note p:last-child { margin-bottom: 0; } .style-note b { color: var(--text-secondary); font-weight: 600; }
+        .sj-tab-match td .u { margin-top: 1px; }
         .sj-res-titre { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin: 8px 0 2px; }
         .sj-tab { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         .sj-tab th, .sj-tab td { padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
@@ -493,7 +499,7 @@
     </footer>
 
 <script src="model.js?v=2026-12-06b"></script>
-<script src="style-jeu.js?v=2026-12-07-prose8"></script>
+<script src="style-jeu.js?v=2026-12-07-ux"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
   function teamLink(teamId, name) {

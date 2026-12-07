@@ -187,12 +187,12 @@
     const nom = prof.equipe, L = nomLigue(prof.championnat), ctx = prof.contexte;
     const { titre, pos, neg } = choixTitre(prof);
     const titreComplet = `${nom}, ${titre}`;
-    const note = a => a.att != null ? `note ${a.val} pour ${a.att} attendus à son niveau` : `note ${a.val}`;
     let trait = null, condense;
-    const posPhrase = a => `${OUVERTURE[a.ax.key](nom)} : ${ord(a.rang)} ${de(L)} ${RANG_LIB[a.ax.key]}, ${VALEUR[a.ax.key](a)} (${note(a)}).`;
+    // (07/12, refonte UX) la note et l'attendu ne sont plus répétés dans le texte : le badge d'écart du tableau les montre.
+    const posPhrase = a => `${OUVERTURE[a.ax.key](nom)} : ${ord(a.rang)} ${de(L)} ${RANG_LIB[a.ax.key]}, ${VALEUR[a.ax.key](a)}.`;
     const negPhrase = (a, avecPos) => avecPos
-      ? `En revanche, ${ord(a.rang)} ${RANG_LIB[a.ax.key]} : ${VALEUR[a.ax.key](a)} (${note(a)}).`
-      : `${nom} n'est que ${ord(a.rang)} ${de(L)} ${RANG_LIB[a.ax.key]} : ${VALEUR[a.ax.key](a)} (${note(a)}).`;
+      ? `En revanche, ${ord(a.rang)} ${RANG_LIB[a.ax.key]} : ${VALEUR[a.ax.key](a)}.`
+      : `${nom} n'est que ${ord(a.rang)} ${de(L)} ${RANG_LIB[a.ax.key]} : ${VALEUR[a.ax.key](a)}.`;
     if (pos && neg) {
       trait = `${posPhrase(pos)} ${negPhrase(neg, true)}`;
       condense = `${ord(pos.rang)} ${RANG_LIB[pos.ax.key]}, ${ord(neg.rang)} ${RANG_LIB[neg.ax.key]}`;
@@ -212,7 +212,7 @@
       if (bas.ax.key === 'creation' && ctx && ctx.convTirL && prof.tirsAttendus != null && prof.tirs != null && prof.tirsAttendus > prof.tirs) {
         const ecart = prof.tirsAttendus - prof.tirs, buts = ecart * ctx.convTirL * ctx.matchsSaison;
         levier = `${nb(ecart)} ${ecart >= 2 ? 'tirs' : 'tir'} de plus par match pour coller à son niveau. À la réussite moyenne ${de(L)} (${pct(ctx.convTirL)} des tirs), c'est ${nb(buts, 0)} buts et environ ${Math.round(buts * PTS_PAR_BUT)} points sur une saison de ${ctx.matchsSaison} matchs.`;
-      } else if (bas !== neg && bas.att != null) { const v = VALEUR[bas.ax.key](bas); levier = `${v[0].toUpperCase() + v.slice(1)}, ${note(bas)}.`; }
+      } else if (bas !== neg && bas.att != null) { const v = VALEUR[bas.ax.key](bas); levier = `${v[0].toUpperCase() + v.slice(1)}, ${ord(bas.rang)} ${de(L)}, sous ce qu'on attend à son niveau.`; }
       // (la mesure, pas le nom de l'axe : « Pressing » ne doit jamais apparaître dans la prose)
       // (axe déjà décrit dans le trait : ligne omise, elle répéterait les mêmes chiffres)
     }
@@ -243,11 +243,7 @@
     if (plie) return `<div class="sj-sum"><b>${esc(r.titreComplet)}</b> — ${esc(r.condense)}.</div>${corps ? `<details class="sj-deplier"><summary>Déplier</summary>${corps}</details>` : ''}`;
     return `<div class="sj-sum"><div class="sj-titre">${esc(r.titreComplet)}</div>${corps || `<p>${esc(r.condense[0].toUpperCase() + r.condense.slice(1))}.</p>`}</div>`;
   }
-  const NOTE = 'Commentaires : ils reprennent les huit axes du polygone. Chaque axe est comparé à ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) '
-    + 'dans son championnat (note et « attendue » du tableau) ; un trait est cité quand cet écart compte parmi les plus marqués du championnat '
-    + '(plus d\'un écart-type ; « nettement » dans le détail). Les rangs sont ceux du championnat. Descriptif seulement : ces statistiques ne servent pas '
-    + 'aux probabilités, et les commentaires n\'attribuent aucune intention tactique (l\'axe Pressing est un ratio, passes adverses par action défensive). '
-    + 'Les centres comptent les corners (aucun décompte séparé).';
+  // (07/12) L'ancienne note des commentaires est fusionnée dans COMMENT_LIRE (plus bas).
 
   // Polygone v1 (2026-12-05 -> 06/12, 6 axes de « valeur » : Attaque, Défense, Technique, Physique, Dribble, Forme) :
   // remplacé sur la branche polygone-jeu ; Attaque / Défense / Forme passent dans le bloc « Résultats et niveau ».
@@ -508,70 +504,66 @@
   // Tableau sous le polygone (2026-12-06) : une ligne par axe, une colonne par équipe, « note · valeur brute ».
   // Les chiffres ne vont pas dans le SVG (400×300 : une 3e ligne de texte sortirait du cadre en haut et en bas).
   // series : comme polygoneSVG.
+  // Tableau unique (refonte UX du 2026-12-07 : chaque chiffre apparaissait 3 fois — polygone, tableau, « Détail par
+  // axe »). Par axe : note, badge d'écart à l'attendu pour le niveau (vert >= +10, rouge <= −10, gris sinon), valeur réelle.
+  // L'attendu exact et le détail sont dans l'infobulle. Fiabilité dite une seule fois (« Comment lire »), plus par ligne.
+  const ecartChip = a => {
+    if (a.att == null || a.val == null) return '';
+    const e = a.val - a.att, cls = e >= 10 ? 'up' : e <= -10 ? 'dn' : 'eq';
+    return `<span class="sj-ecart ${cls}" title="Attendu pour son niveau : ${a.att}">${e > 0 ? '+' : e < 0 ? '−' : '±'}${Math.abs(e)}</span>`;
+  };
+  const bulle = a => esc([a.det, a.att != null ? `note ${a.val}, attendue ${a.att} pour son niveau` : null].filter(Boolean).join(' — '));
   function tableauPoly(series) {
     const S = series.filter(s => s.scores);
     if (!S.length) return '';
     const COUL = { home: 'home', away: 'away', seul: 'home' };
     if (S.length === 2) {
-      // Page d'un match (demande du 2026-12-06) : domicile à gauche, axe au milieu (avec unité et fiabilité), extérieur
-      // à droite ; cellules en miroir (la note côté bord extérieur).
+      // Page d'un match : domicile à gauche, axe au milieu, extérieur à droite, en miroir (la note côté bord extérieur).
       const cell = (s, i, cote) => { const a = s.scores[i];
         if (a.val == null) return `<td class="${cote}">—</td>`;
-        const n = `<span class="n ${COUL[s.cls]}">${a.val}</span>${a.att != null ? `<span class="b"> (att. ${a.att})</span>` : ''}`, b = `<span class="b">${esc(a.brut ?? '—')}</span>`;
-        return `<td class="${cote}" title="${a.det ? esc(a.det) : ''}">${cote === 'g' ? `${n}<span class="b"> · </span>${b}` : `${b}<span class="b"> · </span>${n}`}</td>`; };
-      const lignes = POLY_AXES.map((ax, i) => `<tr>${cell(S[0], i, 'g')}<td class="mid">${ax.titre}<span class="u">${ax.unite}</span>`
-        + `<span class="u fi-m${FIAB_COURT[ax.key] === 'non mesurée' ? ' nm' : ''}" title="Fiabilité : ${esc(FIABILITE[ax.key])}">fiabilité ${FIAB_COURT[ax.key]}</span></td>${cell(S[1], i, 'd')}</tr>`);
+        const n = `<span class="n ${COUL[s.cls]}">${a.val}</span>`, c = ecartChip(a);
+        return `<td class="${cote}" title="${bulle(a)}">${cote === 'g' ? n + c : c + n}<span class="u">${esc(a.brut ?? '—')}</span></td>`; };
+      const lignes = POLY_AXES.map((ax, i) => `<tr>${cell(S[0], i, 'g')}<td class="mid">${ax.titre}<span class="u">${ax.unite}</span></td>${cell(S[1], i, 'd')}</tr>`);
       return `<div class="sj-tab-wrap"><table class="sj-tab sj-tab-match"><thead><tr><th class="g ${COUL[S[0].cls]}">${esc(S[0].nom)}</th>`
-        + `<th class="mid">Axe<span class="u">note (attendu) · valeur</span></th><th class="d ${COUL[S[1].cls]}">${esc(S[1].nom)}</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
+        + `<th class="mid">Axe<span class="u">note · écart à son niveau · valeur</span></th><th class="d ${COUL[S[1].cls]}">${esc(S[1].nom)}</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
     }
-    const tete = S.length > 1 ? S.map(s => `<th class="${COUL[s.cls]}">${esc(s.nom)}</th>`).join('') : `<th>${esc(S[0].nom)}</th>`;
-    const lignes = POLY_AXES.map((ax, i) => `<tr><td class="ax">${ax.titre}<span class="u">${ax.unite}</span></td>${S.map(s => {
-      const a = s.scores[i];
-      return `<td title="${a.det ? esc(a.det) : ''}">${a.val == null ? '—' : `<span class="n ${COUL[s.cls]}">${a.val}</span>${a.att != null ? `<span class="b"> (att. ${a.att})</span>` : ''}<span class="b"> · ${esc(a.brut ?? '—')}</span>`}</td>`; }).join('')}<td class="fi${FIAB_COURT[ax.key] === 'non mesurée' ? ' nm' : ''}" title="Fiabilité : ${esc(FIABILITE[ax.key])}">${FIAB_COURT[ax.key]}</td></tr>`);
-    return `<div class="sj-tab-wrap"><table class="sj-tab"><thead><tr><th>Axe <span class="u">note (attendu) · valeur</span></th>${tete}<th class="fi" title="Part des écarts entre équipes qui n'est pas du hasard, à ~13 matchs">Fiabilité<span class="u">signal</span></th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
+    const s0 = S[0];
+    const lignes = POLY_AXES.map((ax, i) => { const a = s0.scores[i];
+      return `<tr title="${a.val == null ? '' : bulle(a)}"><td class="ax">${ax.titre}<span class="u">${ax.unite}</span></td>`
+        + (a.val == null ? '<td>—</td><td></td><td></td>' : `<td><span class="n ${COUL[s0.cls]}">${a.val}</span></td><td>${ecartChip(a)}</td><td class="b">${esc(a.brut ?? '—')}</td>`) + '</tr>'; });
+    return `<div class="sj-tab-wrap"><table class="sj-tab"><thead><tr><th>Axe</th><th>Note</th><th>Écart à son niveau</th><th>Valeur</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
   }
-  const NOTE_POLY = 'Polygone « Style de jeu » : note de 40 à 99 façon PES, 70 = équipe moyenne de son championnat, +12 par écart-type (une grande équipe '
-    + 'a un grand polygone). Dans le tableau, « att. » = ce qu\'on attend en moyenne d\'une équipe de son niveau (Elo ClubElo) dans ce championnat ; '
-    + 'l\'écart entre la note et l\'attendu, c\'est le style. Création = tirs et passes menant à un tir par match ; Contrôle = possession, précision des passes et part des passes '
-    + 'jouées dans le camp adverse ; Pressing = passes adverses par action défensive (plus bas = note plus haute) ; Duels = part des duels gagnés au sol '
-    + 'et dans les airs ; Percussion = dribbles réussis ; Intensité = duels, récupérations et tacles réussis par match ; Côtés = centres par match '
-    + '(corners compris) ; Discipline = fautes par tacle réussi ou interception (plus bas = note plus haute). Fiabilité de ces huit axes pas '
-    + 'encore mesurée (instantanés hebdomadaires à venir).';
+  // « Comment lire » unique (07/12) : remplace les deux notes (polygone + commentaires) qui se recoupaient.
+  const COMMENT_LIRE = '<p><b>Note</b> de 40 à 99 : 70 = équipe moyenne de son championnat, +12 par écart-type. Une grande équipe a un grand polygone.</p>'
+    + '<p><b>Écart à son niveau</b> : la note moins ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans ce championnat. En vert à partir de +10, '
+    + 'en rouge à partir de −10 : c\'est là que se lit le style. Le texte cite les écarts les plus marqués du championnat, avec le rang.</p>'
+    + '<p><b>Les axes</b> : Création = tirs et passes menant à un tir · Côtés = centres et corners · Percussion = dribbles réussis · Contrôle = possession, '
+    + 'passes réussies, passes jouées dans le camp adverse · Pressing = passes adverses par action défensive (moins = note plus haute) · Intensité = duels, '
+    + 'récupérations et tacles par match · Duels = part des duels gagnés au sol et dans les airs · Discipline = fautes par tacle réussi ou interception '
+    + '(moins = note plus haute).</p>'
+    + '<p>Fiabilité pas encore mesurée (instantanés hebdomadaires à venir). Descriptif seulement : n\'entre pas dans les probabilités, et aucune intention '
+    + 'tactique n\'est attribuée.</p>';
+  const NOTE_POLY = COMMENT_LIRE, NOTE = '';   // anciens noms, gardés pour compatibilité
+  const commentLireHTML = extra => `<details class="sj-more"><summary>Comment lire ces notes</summary><div class="style-note">${COMMENT_LIRE}${extra ? `<p>${extra}</p>` : ''}</div></details>`;
 
   // Carte pour un match (confrontation.html) : polygone superposé, tableau des notes, prose par équipe,
   // détail par axe replié.
   // teamLink(id, nom) fourni par la page.
   function carteMatch(home, away, profH, profA, teamLink, polyH, polyA) {
     const lien = t => teamLink ? teamLink(t.team_id, t.equipe) : esc(t.equipe);
-    const axe = a => {
-      if (!a || a.z == null) return `<div class="sj-axe"><div class="sj-axe-top"><span>${a ? a.ax.titre : ''}</span><span class="sj-det">—</span></div></div>`;
-      const [mot, cls] = verdict(a.z);
-      return `<div class="sj-axe">
-        <div class="sj-axe-top"><span>${a.ax.titre}</span><span class="chip ${cls}">${mot}</span></div>
-        <div class="sj-det">${esc(a.valeur || '')} · note <b>${a.val}</b>${a.att != null ? ` · attendue ${a.att}` : ''} · ${ord(a.rang)} / ${a.n}</div>
-      </div>`;
-    };
-    // Trois blocs, un rôle chacun (2026-12-06) : polygone (impression), tableau (chiffres), prose (conclusion).
-    // Le détail par axe des commentaires (comparé à l'attendu pour le niveau) reste disponible, replié.
-    const prose = (t, prof, cote) => `<div class="sj-team ${cote}">
-        <div class="sj-name">${lien(t)}</div>
-        ${proseHTML(prof)}
-      </div>`;
-    const detail = (t, prof, cote) => `<div class="sj-team ${cote}">
-        <div class="sj-name">${esc(t.equipe)}</div>
-        ${prof ? prof.axes.map(axe).join('') : '<div class="sj-det">Pas assez de données pour ce championnat.</div>'}
-      </div>`;
+    // Ordre (07/12) : polygone (impression) -> texte (conclusion) -> tableau (chiffres) -> « Comment lire » replié.
+    const prose = (t, prof, cote) => `<div class="sj-team ${cote}"><div class="sj-name">${lien(t)}</div>${proseHTML(prof)}</div>`;
     const estime = [[home, profH], [away, profA]].filter(([, p]) => p && p.eloEstime).map(([t]) => esc(t.equipe));
     const interLigues = home.championnat !== away.championnat;
+    const extra = [estime.length ? `Sans Elo ClubElo (comparée à la moyenne du championnat) : ${estime.join(', ')}.` : '',
+      interLigues ? 'Championnats différents : les notes sont relatives à chaque championnat ; pour comparer la valeur des deux équipes, voir les Stats pentagone du bandeau.' : ''].filter(Boolean).join(' ');
     return `<div class="comparison-card style-jeu-card">
       <div class="card-title">Style de jeu</div>
       ${polyH || polyA ? `<div class="sj-poly">${polygoneSVG([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
         <div class="sj-poly-leg"><span class="home">■ ${esc(home.equipe)}</span><span class="away">■ ${esc(away.equipe)}</span></div></div>` : ''}
-      ${tableauPoly([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
       <div class="sj-grid">${prose(home, profH, 'home')}${prose(away, profA, 'away')}</div>
-      <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
-        <div class="sj-grid">${detail(home, profH, 'home')}${detail(away, profA, 'away')}</div></details>
-      <div class="style-note">${NOTE_POLY}<br>${NOTE}${estime.length ? ` Sans Elo ClubElo (comparée à la moyenne du championnat) : ${estime.join(', ')}.` : ''}${interLigues ? ' <b>Championnats différents</b> : les notes du polygone de style sont relatives à chaque championnat ; pour comparer la valeur des deux équipes, voir les Stats pentagone du bandeau (niveau des ligues pris en compte).' : ''}</div>
+      ${tableauPoly([{ scores: polyH, cls: 'home', nom: home.equipe }, { scores: polyA, cls: 'away', nom: away.equipe }])}
+      ${commentLireHTML(extra)}
     </div>`;
   }
 
@@ -596,7 +588,7 @@
   async function chargerCarteMatch(home, away, opts) { return (await chargerMatch(home, away, opts)).carte; }
 
   root.StyleJeu = { AXES: POLY_AXES, POLY_AXES, COLONNES, profil, verdict, resume, choixTitre, redaction, phrase, proseHTML,
-    TITRES_PAIRE, TITRES_POSITIF_SEUL, TITRES_NEGATIF_SEUL, SANS_SIGNATURE, PTS_PAR_BUT, NOTE, NOTE_POLY, polygone, polygoneSVG, avecAttendu, tableauPoly, carteMatch, chargerCarteMatch, chargerMatch, RES_AXES, resultats, resultatsHTML,
+    TITRES_PAIRE, TITRES_POSITIF_SEUL, TITRES_NEGATIF_SEUL, SANS_SIGNATURE, PTS_PAR_BUT, NOTE, NOTE_POLY, COMMENT_LIRE, commentLireHTML, polygone, polygoneSVG, avecAttendu, tableauPoly, carteMatch, chargerCarteMatch, chargerMatch, RES_AXES, resultats, resultatsHTML,
     PENTA_AXES, pentagone, pentagoneHTML };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -617,8 +609,8 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   const sans = S.redaction(mk({ controle: 0.4, creation: -0.7 }));
   verif('aucun axe à |z| >= 1 -> pas de signature, pas de trait', sans.titre === S.SANS_SIGNATURE && sans.trait === null);
   verif('le plus fort |z| choisit la paire', S.redaction(mk({ percussion: 1.1, controle: -1.5, intensite: 1.8 })).titre === 'le combat avant le jeu');
-  verif('les centres de Rodez : 29,6 centres cités avec la note et l\'attendu',
-    /29,6 centres et corners par match \(note 99 pour 70 attendus/.test(S.redaction(mk({ cotes: 2.4, controle: -0.8 })).trait || ''), S.redaction(mk({ cotes: 2.4, controle: -0.8 })).trait);
+  verif('les centres de Rodez : rang et 29,6 centres cités, sans répéter la note du tableau',
+    /2e de Ligue 1 aux centres, 29,6 centres et corners par match\./.test(S.redaction(mk({ cotes: 2.4, controle: -0.8 })).trait || ''), S.redaction(mk({ cotes: 2.4, controle: -0.8 })).trait);
   verif('levier tirs converti en buts et points (1,5 x 11 % x 34 x 0,63 = 4 pts)',
     /1,5 tir de plus par match.*6 buts et environ 4 points sur une saison de 34 matchs/.test(S.redaction(mk({ creation: -1.2 })).levier || ''), S.redaction(mk({ creation: -1.2 })).levier);
   verif('levier hors tirs : pas de buts inventés', !/buts/.test(S.redaction(mk({ creation: 0.2, percussion: -0.8, controle: 1.3 })).levier || ''));
