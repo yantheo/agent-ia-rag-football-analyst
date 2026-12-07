@@ -216,7 +216,7 @@
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
-<script src="style-jeu.js?v=2026-12-07-sansatt"></script>
+<script src="style-jeu.js?v=2026-12-07-prose8"></script>
 <script>
 (function () {
   'use strict';
@@ -315,7 +315,7 @@
     const rows = prof.axes.map(a => {
       if (a.z == null) return `<tr><td class="k">${a.ax.titre}</td><td class="v txt">—</td></tr>`;
       const [mot, cls] = verdict(a.z);
-      const det = a.details.map(d => `${d.label} ${d.val} <span class="rank">(attendu ${d.att})</span>`).join(' · ');
+      const det = `${esc(a.valeur || '')} · note ${a.val}${a.att != null ? ` <span class="rank">(attendue ${a.att})</span>` : ''} <span class="rank">· ${a.rang}<sup>e</sup>/${a.n}</span>`;
       return `<tr><td class="k">${a.ax.titre}</td><td class="v txt"><span class="chip ${cls}">${mot}</span>${det}</td></tr>`;
     });
     // Trois blocs (2026-12-06) : polygone, tableau des notes, prose ; détail par axe replié.
@@ -325,9 +325,7 @@
     return `<div class="card wide"><div class="card-title">Style de jeu</div>${polyHTML}<div class="style-sum">${StyleJeu.proseHTML(prof)}</div>
       <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
       <table><tbody>${rows.join('')}</tbody></table></details>
-      <div class="style-note">Chaque axe est comparé à ce qu'on attend d'une équipe de ce niveau (Elo ClubElo${prof.eloEstime ? ' — absent pour cette équipe : niveau estimé d\'après ses points par match' : ''}) dans ce championnat — et, pour les tacles et les duels, avec cette possession (avoir le ballon fait tacler moins) —
-        car avoir le ballon ou tirer beaucoup dépend d'abord de la force de l'équipe. « Nettement » = parmi les écarts les plus marqués du championnat (plus d'un écart-type).
-        Descriptif seulement : ces statistiques ne servent pas aux probabilités. L'axe Pressing du polygone est un ratio (passes adverses par action défensive), pas une intention tactique.
+      <div class="style-note">${StyleJeu.NOTE}${prof.eloEstime ? ' Cette équipe n\'a pas d\'Elo ClubElo : comparée à la moyenne du championnat.' : ''}
         ${poly ? '<br>' + StyleJeu.NOTE_POLY : ''}</div></div>`;
   }
 

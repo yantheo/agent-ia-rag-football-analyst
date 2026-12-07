@@ -9,26 +9,7 @@
 // chaque modification). index.html ne l'affiche plus depuis le 2026-12-05 (un match s'ouvre dans confrontation.html).
 (function (root) {
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const AXES = [
-    { key: 'controle', titre: 'Contrôle du ballon', parts: [
-      { label: 'possession', get: x => x.possession_en_pourcentage, fmt: v => Math.round(v) + ' %' },
-      { label: 'passes réussies', get: x => x.precision_passes_en_pourcentage, fmt: v => Math.round(v) + ' %' }] },
-    { key: 'percussion', titre: 'Percussion (dribbles)', parts: [
-      { label: 'dribbles réussis par match', get: x => x.dribbles_reussis, fmt: v => v.toFixed(1).replace('.', ',') }] },
-    { key: 'volume', titre: 'Volume de tirs cadrés', parts: [
-      { label: 'tirs cadrés par match', get: x => x.tirs_cadres, fmt: v => v.toFixed(1).replace('.', ',') }] },
-    // Ajout du 2026-12-01 (colonnes scrapées depuis le 2026-12-02). `avecPossession` : l'attendu tient compte du
-    // niveau ET de la possession (une équipe qui a le ballon tacle et dispute moins de duels, ce n'est pas du style).
-    // Axe masqué tant que le championnat n'a pas les données (moins de 8 équipes remplies).
-    { key: 'intensite', titre: 'Intensité défensive (tacles)', avecPossession: true, parts: [
-      { label: 'tacles réussis par match', get: x => x.tacles_reussis, fmt: v => v.toFixed(1).replace('.', ',') }] },
-    { key: 'duels', titre: 'Duels gagnés', avecPossession: true, parts: [
-      { label: 'duels gagnés par match', get: x => x.duels_gagnes, fmt: v => v.toFixed(1).replace('.', ',') }] },
-    // Exécution, pas style (débrief du 2026-12-05) : la part de centres réussis dit si l'équipe centre BIEN, pas si elle
-    // joue en largeur (il faudrait le NOMBRE de centres, absent de footmercato). Gardé, en dernier, après les axes de style.
-    { key: 'centres', titre: 'Qualité des centres', parts: [
-      { label: 'centres réussis', get: x => x.precision_centres_en_pourcentage, fmt: v => Math.round(v) + ' %' }] },
-  ];
+  // (2026-12-07) Les 6 anciens axes de commentaires (AXES) sont remplacés par les 8 axes du polygone (POLY_AXES).
   // Colonnes de classements_foot nécessaires (requête légère pour index / confrontation)
   const COLONNES = 'team_id,equipe,championnat,points,matchs_joues,updated_at,possession_en_pourcentage,precision_passes_en_pourcentage,dribbles_reussis,tirs_cadres,tacles_reussis,duels_gagnes,precision_centres_en_pourcentage,buts_pour,buts_contre,forme_recente_championnat,stats_avancees';
   const ok = v => v != null && v !== '' && !Number.isNaN(+v);
@@ -62,60 +43,62 @@
     const convL = lg.reduce((a, x) => a + +x.buts_pour, 0) / lg.reduce((a, x) => a + tirsTot(x), 0);
     // tirs cadrés créés par but encaissé (pas de but encaissé : rapport infini, jamais « tendu »)
     const ratio = x => +x.buts_contre ? +x.tirs_cadres / (+x.buts_contre / +x.matchs_joues) : Infinity;
-    return { J, matchsSaison: 2 * (league.length - 1), conv: tirsTot(t) ? +t.buts_pour / tirsTot(t) : null, convL,
+    // Réussite par tir (tous les tirs, stats_avancees) pour le levier « Création » ; null si les données manquent.
+    const lgT = lg.filter(x => ok(tirsM(x)));
+    const convTirL = lgT.length >= 8 ? lgT.reduce((a, x) => a + +x.buts_pour, 0) / lgT.reduce((a, x) => a + tirsM(x) * +x.matchs_joues, 0) : null;
+    return { J, matchsSaison: 2 * (league.length - 1), conv: tirsTot(t) ? +t.buts_pour / tirsTot(t) : null, convL, convTirL,
       tirsTot: tirsTot(t), ratio: ratio(t), rangRatioFaible: 1 + lg.filter(x => ratio(x) < ratio(t)).length, nRatio: lg.length };
   }
 
   // teamId : équipe à décrire ; league : lignes classements_foot de SON championnat (fraîches) ;
   // eloBrut : elo-clubs.json -> .equipes. Renvoie null si pas assez de données.
+  // 2026-12-07 : la prose et le « Détail par axe » s'appuient sur les 8 AXES DU POLYGONE (POLY_AXES), plus sur les 6
+  // anciens axes de commentaires (contrôle, percussion, tirs cadrés, tacles, nombre de duels, qualité des centres), qui
+  // contredisaient le dessin (Reims « pas de signature » avec Discipline 98 pour 71 attendus). Pour chaque axe : note
+  // (val) et attendu pour le niveau (att) du polygone ; z = (val − att) rapporté à l'écart-type de ces écarts dans le
+  // championnat (même seuil qu'avant : |z| >= 1 = marqué). Équipe sans Elo : écart à 70 (eloEstime).
   function profil(teamId, league, eloBrut) {
     const t = league.find(x => x.team_id === teamId);
     if (!t) return null;
-    const ppm = x => x.matchs_joues ? x.points / x.matchs_joues : null;
-    // Garde-fou : l'instantané du 2026-11-02 contient des Elo impossibles (Lorient 157,
-    // Atalanta 210…, erreur de lecture de la page ClubElo). Hors 1000-2500 : ignoré.
-    const elo = Object.fromEntries(Object.entries(eloBrut || {}).filter(([, v]) => v && v.elo > 1000 && v.elo < 2500));
-    // Niveau : Elo, ou Elo estimé d'après les points par match pour les équipes absentes de ClubElo.
-    const avecElo = league.filter(x => elo[x.team_id] && ok(ppm(x)));
-    if (avecElo.length < 8) return null;
-    const inv = fit(avecElo.map(ppm), avecElo.map(x => elo[x.team_id].elo));
-    const niveau = x => elo[x.team_id] ? elo[x.team_id].elo : ok(ppm(x)) ? inv.a + inv.b * ppm(x) : null;
-    const poss = x => x.possession_en_pourcentage;
-    const axes = AXES.map(ax => {
-      const pool = league.filter(x => niveau(x) != null && ax.parts.every(pt => ok(pt.get(x))) && (!ax.avecPossession || ok(poss(x))));
-      if (pool.length < 8) return null; // données absentes dans ce championnat : axe masqué
-      if (!pool.includes(t)) return { ax, z: null };
-      // Attendu : régression sur le niveau (et la possession pour les axes avecPossession)
-      const attendu = (vals) => {
-        if (!ax.avecPossession) { const g = fit(pool.map(niveau), vals); return x => g.a + g.b * niveau(x); }
-        const g = fitN(pool.map(x => [niveau(x), +poss(x)]), vals); return x => g([niveau(x), +poss(x)]);
-      };
-      // Score de l'axe = moyenne des z-scores de ses composantes dans le championnat
-      const stats = ax.parts.map(pt => { const v = pool.map(x => +pt.get(x)), m = v.reduce((a, b) => a + b, 0) / v.length;
-        return { m, sd: Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1 }; });
-      const score = x => ax.parts.reduce((a, pt, i) => a + (+pt.get(x) - stats[i].m) / stats[i].sd, 0) / ax.parts.length;
-      const f = attendu(pool.map(score));
-      const res = pool.map(x => score(x) - f(x));
-      const sdRes = Math.sqrt(res.reduce((a, b) => a + b * b, 0) / res.length) || 1;
-      const z = (score(t) - f(t)) / sdRes;
-      // Valeurs attendues pour son niveau, composante par composante (affichage)
-      const details = ax.parts.map(pt => { const g = attendu(pool.map(x => +pt.get(x)));
-        // rang (1 = la plus forte valeur brute du championnat) : pour la prose, n'entre dans aucun calcul
-        return { label: pt.label, val: pt.fmt(+pt.get(t)), att: pt.fmt(g(t)), num: +pt.get(t), attNum: g(t),
-          rang: 1 + pool.filter(x => +pt.get(x) > +pt.get(t)).length, n: pool.length }; });
-      return { ax, z, details };
+    // Garde-fou : Elo impossibles (instantané du 2026-11-02 : Lorient 157…) ignorés.
+    const equipes = Object.fromEntries(Object.entries(eloBrut || {}).filter(([, v]) => v && v.elo > 1000 && v.elo < 2500));
+    const polys = new Map(league.map(x => [x.team_id, polygone(x.team_id, league, { equipes })]));
+    const pt = polys.get(teamId);
+    if (!pt || pt.every(a => a.val == null)) return null;
+    const axes = POLY_AXES.map((ax, i) => {
+      const ecart = p => p && p[i].val != null ? p[i].val - (p[i].att != null ? p[i].att : 70) : null;
+      const ecarts = [...polys.values()].map(ecart).filter(v => v != null);
+      if (ecarts.length < 8) return null; // données absentes dans ce championnat : axe masqué
+      const a = pt[i];
+      if (a.val == null) return { ax, z: null };
+      const m = ecarts.reduce((s, v) => s + v, 0) / ecarts.length;
+      const sd = Math.sqrt(ecarts.reduce((s, v) => s + (v - m) ** 2, 0) / ecarts.length) || 1;
+      const vals = [...polys.values()].map(p => p && p[i].val).filter(v => v != null);
+      return { ax, z: (ecart(pt) - m) / sd, val: a.val, att: a.att, brut: a.brut, det: a.det,
+        valeur: a.brut != null ? VALEUR[ax.key](a) : null, rang: 1 + vals.filter(v => v > a.val).length, n: vals.length };
     }).filter(Boolean);
-    return { axes, eloEstime: !elo[t.team_id], equipe: t.equipe, championnat: t.championnat, contexte: contexte(t, league) };
+    // Levier « tirs » : attendu en tirs par match pour son niveau (régression dans le championnat sur l'Elo).
+    const avecTirs = league.filter(x => equipes[x.team_id] && ok(tirsM(x)));
+    let tirsAttendus = null;
+    if (avecTirs.length >= 8 && equipes[teamId]) {
+      const g = fit(avecTirs.map(x => equipes[x.team_id].elo), avecTirs.map(x => tirsM(x)));
+      tirsAttendus = g.a + g.b * equipes[teamId].elo;
+    }
+    return { axes, eloEstime: !equipes[teamId], equipe: t.equipe, championnat: t.championnat,
+      contexte: contexte(t, league), tirs: ok(tirsM(t)) ? tirsM(t) : null, tirsAttendus };
   }
 
   const verdict = z => z == null ? null : z >= 1 ? ['nettement au-dessus', ''] : z >= 0.5 ? ['au-dessus', ''] : z <= -1 ? ['nettement en dessous', 'neg'] : z <= -0.5 ? ['en dessous', 'neg'] : ['dans la norme', 'warn'];
+  // Résumé court (compatibilité ; la carte utilise la prose ci-dessous).
   const PHRASES = {
+    creation: ['se crée beaucoup d\'occasions pour son niveau', 'se crée peu d\'occasions pour son niveau'],
+    cotes: ['centre beaucoup', 'centre peu'],
+    percussion: ['fait beaucoup de différences balle au pied', 'dribble peu'],
     controle: ['garde le ballon plus que son niveau ne le laisse attendre', 'laisse le ballon plus que son niveau ne le laisse attendre'],
-    percussion: ['fait beaucoup d\'efforts individuels (dribbles)', 'dribble peu'],
-    volume: ['cadre beaucoup de tirs pour son niveau', 'cadre peu de tirs pour son niveau'],
-    intensite: ['tacle beaucoup pour sa possession', 'tacle peu pour sa possession'],
-    duels: ['gagne beaucoup de duels', 'gagne peu de duels'],
-    centres: ['centre avec précision', 'centre de façon imprécise'],
+    pressing: ['laisse peu de passes à l\'adversaire avant d\'intervenir', 'laisse beaucoup de passes à l\'adversaire avant d\'intervenir'],
+    intensite: ['se bat sur chaque ballon', 'dispute peu de duels'],
+    duels: ['gagne ses duels', 'perd beaucoup de duels'],
+    discipline: ['défend proprement', 'commet beaucoup de fautes'],
   };
   function resume(nom, prof) {
     if (!prof) return 'Pas assez de données pour ce championnat.';
@@ -124,41 +107,45 @@
       ? `${esc(nom)} ${(l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0])(marques.map(a => PHRASES[a.ax.key][a.z > 0 ? 0 : 1]))}.`
       : `Pas de trait marqué : sur tous les axes, ${esc(nom)} joue comme on l'attend d'une équipe de son niveau dans ce championnat.`;
   }
-  // ---- Prose « commentateur » (2026-12-06) -----------------------------------------------------------------
-  // Le CODE choisit chaque formule à partir des z (même leçon que l'agent v10 : une décision laissée au libre
-  // choix d'un rédacteur dérive ; « ça ronronne » deviendrait « en crise » sur une équipe moyenne). Rien n'est
-  // généré librement. Règle de densité (v10c) : chaque phrase contient un chiffre ou un nom propre.
-  // INTERDIT dans toutes les formules : « pressing », « bloc haut », « bloc bas », « jeu direct » (non mesurables :
-  // les tacles ne sont pas le pressing, sans localisation ni passes adverses). Testé par `node style-jeu.js`.
-  // Sortie : StyleJeu.phrase(prof) = texte brut (destiné au payload n8n, inséré APRÈS l'IA par le nœud Code comme
-  // paragrapheRisque — mission séparée) ; StyleJeu.proseHTML(prof) = même rédaction pour la carte. Une seule source.
+  // ---- Prose « commentateur » (2026-12-06, sur les 8 axes du polygone depuis le 2026-12-07) -------------------
+  // Le CODE choisit chaque formule à partir des z (leçon de l'agent v10 : une décision laissée au libre choix d'un
+  // rédacteur dérive). Rien n'est généré librement. Règle de densité (v10c) : chaque phrase contient un chiffre ou un
+  // nom propre. INTERDIT dans toutes les formules : « pressing », « bloc haut », « bloc bas », « jeu direct » (l'axe
+  // Pressing est un ratio, il ne dit rien d'une intention tactique). Testé par `node style-jeu.js`.
+  // Sortie : StyleJeu.phrase(prof) = texte brut (payload n8n, mission séparée) ; proseHTML(prof) = carte. Une seule source.
   const TITRES_PAIRE = {
-    'controle|volume': 'ça ronronne',
-    'volume|controle': 'direct et tranchant',
+    'controle|creation': 'ça ronronne',
+    'creation|controle': 'direct et tranchant',
     'controle|percussion': 'le ballon sans le déséquilibre',
     'percussion|controle': 'tout par les individualités',
-    'duels|controle': 'le combat avant le jeu',
-    'volume|duels': 'dangereux mais tendre',
+    'intensite|controle': 'le combat avant le jeu',
+    'creation|duels': 'dangereux mais tendre',
+    'cotes|controle': 'tout par les ailes',
+    'controle|cotes': 'le jeu par l\'axe',
+    'intensite|discipline': 'engagé jusqu\'à la faute',
+    'discipline|intensite': 'propre mais peu engagé',
+    'pressing|controle': 'sur l\'adversaire plus que sur le ballon',
+    'controle|pressing': 'le ballon plutôt que la reconquête',
+    'cotes|creation': 'beaucoup de centres, peu de tirs',
+    'creation|cotes': 'dangereux sans passer par les ailes',
+    'discipline|duels': 'propre mais tendre',
+    'duels|discipline': 'gagne ses duels, quitte à faire faute',
   };
   const TITRES_POSITIF_SEUL = {
-    controle: 'maîtrise au-dessus de son rang', volume: 'attaque productive',
-    percussion: 'beaucoup de déséquilibres', intensite: 'ça tacle beaucoup',
-    duels: 'ça gagne ses duels', centres: 'ça centre juste',
+    creation: 'attaque productive', cotes: 'ça centre beaucoup', percussion: 'beaucoup de déséquilibres',
+    controle: 'maîtrise au-dessus de son rang', pressing: 'ça intervient vite', intensite: 'ça se bat sur chaque ballon',
+    duels: 'ça gagne ses duels', discipline: 'ça défend proprement',
   };
   const TITRES_NEGATIF_SEUL = {
-    controle: 'joue sans le ballon', volume: 'peine à cadrer',
-    percussion: 'peu de dribbles', intensite: 'ça tacle peu',
-    duels: 'tendre dans les duels', centres: 'imprécis sur les centres',
+    creation: 'peine à se créer des occasions', cotes: 'peu de centres', percussion: 'peu de dribbles',
+    controle: 'joue sans le ballon', pressing: 'laisse jouer l\'adversaire', intensite: 'peu de duels disputés',
+    duels: 'tendre dans les duels', discipline: 'beaucoup de fautes',
   };
   const SANS_SIGNATURE = 'pas de signature marquée';
   // Points gagnés par but de différence sur une saison : 0,63 (±0,007), régression points ~ différence de buts sur
-  // 2 159 équipes-saisons football-data 2014/15 -> 2024/25, écarts à la moyenne de chaque championnat-saison
-  // (2026-12-06). Contrôle direct : un but de plus dans un match au hasard rapporte 0,70 pt (nul -> victoire +2,
-  // défaite d'un but -> nul +1). Le 0,45 « de la littérature » du brief était trop bas.
+  // 2 159 équipes-saisons football-data 2014/15 -> 2024/25 (2026-12-06).
   const PTS_PAR_BUT = 0.63;
-  // Seuil de la ligne « réussite » : conversion au-dessus de celle du championnat de plus de 1,5 erreur-type
-  // binomiale. Un seuil sans erreur-type déclenchait sur du bruit (leçon v10c : la phrase « transforme X % de ses
-  // tirs cadrés » sortait sur 18 matchs sur 43 et a été retirée).
+  // Seuil de la ligne « réussite » : conversion au-dessus de celle du championnat de plus de 1,5 erreur-type binomiale.
   const SEUIL_REUSSITE = 1.5;
   const LIGUE_COURTE = { "Ligue 1 McDonald's": 'Ligue 1', 'Liga Portugal Betclic': 'Liga Portugal' };
   const nomLigue = c => LIGUE_COURTE[c] || c;
@@ -166,17 +153,20 @@
   const ord = r => r === 1 ? '1er' : r + 'e';
   const nb = (v, d = 1) => v.toFixed(d).replace('.', ',');
   const pct = v => Math.round(100 * v) + ' %';
-  const RANG_LIB = { controle: ['en possession', 'à la passe'], percussion: ['aux dribbles réussis'], volume: ['aux tirs cadrés'],
-    intensite: ['aux tacles réussis'], duels: ['aux duels gagnés'], centres: ['à la précision des centres'] };
-  const UNITE = { controle: ' de possession', percussion: ' dribbles réussis par match', volume: ' tirs cadrés par match',
-    intensite: ' tacles réussis par match', duels: ' duels gagnés par match', centres: ' de centres réussis' };
+  // Par axe : ce que mesure le rang (« 3e de Ligue 1 aux centres ») et la valeur brute avec son unité.
+  const RANG_LIB = { creation: 'au volume de tirs', cotes: 'aux centres', percussion: 'aux dribbles réussis', controle: 'au contrôle du ballon',
+    pressing: 'aux interventions sur les passes adverses', intensite: 'aux duels disputés', duels: 'à la part de duels gagnés', discipline: 'à la propreté défensive' };
+  const VALEUR = {
+    creation: a => `${a.brut} tirs par match`, cotes: a => `${a.brut} centres et corners par match`,
+    percussion: a => `${a.brut} dribbles réussis par match`, controle: a => `${a.brut} de possession`,
+    pressing: a => `${a.brut} passes adverses par action défensive`, intensite: a => `${a.brut} duels par match`,
+    duels: a => `${a.brut.replace(' / ', ' au sol, ')} dans les airs`, discipline: a => `${a.brut} faute par tacle réussi ou interception`,
+  };
   const OUVERTURE = {
-    controle: (n, L, r) => `Le ballon, ${n} l'a : ${r[0]} ${de(L)} en possession, ${r[1]} à la passe.`,
-    percussion: (n, L, r, v) => `${n} fait des différences balle au pied : ${r[0]} ${de(L)} aux dribbles réussis, ${v[0]} par match.`,
-    volume: (n, L, r, v) => `${n} cadre : ${r[0]} ${de(L)} aux tirs cadrés, ${v[0]} par match.`,
-    intensite: (n, L, r, v) => `${n} tacle beaucoup pour sa possession : ${r[0]} ${de(L)} aux tacles réussis, ${v[0]} par match.`,
-    duels: (n, L, r, v) => `${n} ne lâche rien au contact : ${r[0]} ${de(L)} aux duels gagnés, ${v[0]} par match.`,
-    centres: (n, L, r, v) => `${n} centre juste : ${r[0]} ${de(L)} à la précision des centres (${v[0]}).`,
+    creation: n => `${n} se crée beaucoup d'occasions`, cotes: n => `${n} attaque par les côtés`,
+    percussion: n => `${n} fait des différences balle au pied`, controle: n => `Le ballon, ${n} l'a`,
+    pressing: n => `${n} intervient vite sur les passes adverses`, intensite: n => `${n} se bat sur chaque ballon`,
+    duels: n => `${n} ne lâche rien au contact`, discipline: n => `${n} défend proprement`,
   };
 
   // Choix du titre : paire (axe le plus positif, axe le plus négatif) parmi les axes à |z| >= 1.
@@ -197,36 +187,34 @@
     const nom = prof.equipe, L = nomLigue(prof.championnat), ctx = prof.contexte;
     const { titre, pos, neg } = choixTitre(prof);
     const titreComplet = `${nom}, ${titre}`;
-    // Trait : rang le plus haut (axe positif), rang le plus bas (axe négatif), écart à l'attendu sur l'axe marqué.
+    const note = a => a.att != null ? `note ${a.val} pour ${a.att} attendus à son niveau` : `note ${a.val}`;
     let trait = null, condense;
-    const rangs = a => a.details.map(d => ord(d.rang)), vals = a => a.details.map(d => d.val);
-    const meilleur = a => a.details.reduce((m, d, i) => d.rang < a.details[m].rang ? i : m, 0);
-    const negatif = (a, avecPos) => { const d = a.details[0], lib = RANG_LIB[a.ax.key][0], e = `${d.val}${UNITE[a.ax.key]}, là où son niveau en réclame ${d.att}`;
-      return avecPos ? `En revanche, ${ord(d.rang)} ${lib} : ${e}.` : `${nom} n'est que ${ord(d.rang)} ${de(L)} ${lib} : ${e}.`; };
+    const posPhrase = a => `${OUVERTURE[a.ax.key](nom)} : ${ord(a.rang)} ${de(L)} ${RANG_LIB[a.ax.key]}, ${VALEUR[a.ax.key](a)} (${note(a)}).`;
+    const negPhrase = (a, avecPos) => avecPos
+      ? `En revanche, ${ord(a.rang)} ${RANG_LIB[a.ax.key]} : ${VALEUR[a.ax.key](a)} (${note(a)}).`
+      : `${nom} n'est que ${ord(a.rang)} ${de(L)} ${RANG_LIB[a.ax.key]} : ${VALEUR[a.ax.key](a)} (${note(a)}).`;
     if (pos && neg) {
-      trait = `${OUVERTURE[pos.ax.key](nom, L, rangs(pos), vals(pos))} ${negatif(neg, true)}`;
-      const i = meilleur(pos);
-      condense = `${ord(pos.details[i].rang)} ${RANG_LIB[pos.ax.key][i]}, ${ord(neg.details[0].rang)} ${RANG_LIB[neg.ax.key][0]}`;
+      trait = `${posPhrase(pos)} ${negPhrase(neg, true)}`;
+      condense = `${ord(pos.rang)} ${RANG_LIB[pos.ax.key]}, ${ord(neg.rang)} ${RANG_LIB[neg.ax.key]}`;
     } else if (pos) {
-      trait = `${OUVERTURE[pos.ax.key](nom, L, rangs(pos), vals(pos))} À son niveau, on attendrait ${pos.details[0].att}${UNITE[pos.ax.key]}.`;
-      const i = meilleur(pos);
-      condense = `${ord(pos.details[i].rang)} ${de(L)} ${RANG_LIB[pos.ax.key][i]}`;
+      trait = posPhrase(pos);
+      condense = `${ord(pos.rang)} ${de(L)} ${RANG_LIB[pos.ax.key]}`;
     } else if (neg) {
-      trait = negatif(neg, false);
-      condense = `${ord(neg.details[0].rang)} ${de(L)} ${RANG_LIB[neg.ax.key][0]}, sous son niveau`;
+      trait = negPhrase(neg, false);
+      condense = `${ord(neg.rang)} ${de(L)} ${RANG_LIB[neg.ax.key]}, sous son niveau`;
     } else condense = `joue comme une équipe de son niveau en ${L}`;
-    // Levier : l'axe au z le plus négatif (au moins « en dessous », z <= -0,5), unité brute + attendu. Conversion en
-    // buts puis en points SEULEMENT pour les tirs cadrés (lien mesuré : réussite du championnat, 0,63 pt / but) ;
-    // aucun lien mesuré entre possession, dribbles, tacles, duels, centres et les buts -> pas de buts inventés.
+    // Levier : l'axe au z le plus bas (<= -0,5). Conversion en buts puis en points SEULEMENT pour les tirs (Création) :
+    // tirs manquants pour son niveau × réussite du championnat par tir × matchs de la saison × 0,63 pt / but. Aucun
+    // lien mesuré entre les autres axes et les buts -> pas de buts inventés, seulement la note et l'attendu.
     let levier = null;
     const bas = prof.axes.filter(a => a.z != null && a.z <= -0.5).sort((a, b) => a.z - b.z)[0];
     if (bas) {
-      const d = bas.details[0];
-      if (bas.ax.key === 'volume' && ctx && ctx.convL && d.attNum > d.num) {
-        const ecart = d.attNum - d.num, buts = ecart * ctx.convL * ctx.matchsSaison;
-        levier = `${nb(ecart)} tir cadré de plus par match pour coller à son niveau. À la réussite moyenne ${de(L)} (${pct(ctx.convL)}), c'est ${nb(buts, 0)} buts et environ ${Math.round(buts * PTS_PAR_BUT)} points sur une saison de ${ctx.matchsSaison} matchs.`;
-      } else if (bas.ax.key !== 'volume' && bas !== neg) levier = `${d.val}${UNITE[bas.ax.key]} pour ${d.att} attendus à son niveau.`;
-      // (axe déjà décrit dans le trait avec son attendu : ligne omise, elle répéterait les mêmes chiffres)
+      if (bas.ax.key === 'creation' && ctx && ctx.convTirL && prof.tirsAttendus != null && prof.tirs != null && prof.tirsAttendus > prof.tirs) {
+        const ecart = prof.tirsAttendus - prof.tirs, buts = ecart * ctx.convTirL * ctx.matchsSaison;
+        levier = `${nb(ecart)} ${ecart >= 2 ? 'tirs' : 'tir'} de plus par match pour coller à son niveau. À la réussite moyenne ${de(L)} (${pct(ctx.convTirL)} des tirs), c'est ${nb(buts, 0)} buts et environ ${Math.round(buts * PTS_PAR_BUT)} points sur une saison de ${ctx.matchsSaison} matchs.`;
+      } else if (bas !== neg && bas.att != null) { const v = VALEUR[bas.ax.key](bas); levier = `${v[0].toUpperCase() + v.slice(1)}, ${note(bas)}.`; }
+      // (la mesure, pas le nom de l'axe : « Pressing » ne doit jamais apparaître dans la prose)
+      // (axe déjà décrit dans le trait : ligne omise, elle répéterait les mêmes chiffres)
     }
     // Risque : la réussite si elle dépasse nettement celle du championnat ; sinon un rapport tirs cadrés créés / but
     // encaissé dans le quart le plus faible du championnat ; sinon rien (ligne omise, jamais inventée).
@@ -255,11 +243,11 @@
     if (plie) return `<div class="sj-sum"><b>${esc(r.titreComplet)}</b> — ${esc(r.condense)}.</div>${corps ? `<details class="sj-deplier"><summary>Déplier</summary>${corps}</details>` : ''}`;
     return `<div class="sj-sum"><div class="sj-titre">${esc(r.titreComplet)}</div>${corps || `<p>${esc(r.condense[0].toUpperCase() + r.condense.slice(1))}.</p>`}</div>`;
   }
-  const NOTE = 'Chaque axe est comparé à ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans son championnat — et, pour les tacles et les duels, avec cette possession (avoir le ballon fait tacler moins) — '
-    + 'car avoir le ballon ou tirer beaucoup dépend d\'abord de la force de l\'équipe. « Nettement » = parmi les écarts les plus marqués du championnat (plus d\'un écart-type). '
-    + 'Descriptif seulement : ces statistiques ne servent pas aux probabilités. Les commentaires n\'attribuent aucune intention tactique : '
-    + 'l\'axe Pressing du polygone est un ratio (passes adverses par action défensive), pas un plan de jeu. '
-    + 'La qualité des centres (part de centres réussis) décrit l\'exécution ; le nombre de centres n\'existe que corners compris.';
+  const NOTE = 'Commentaires : ils reprennent les huit axes du polygone. Chaque axe est comparé à ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) '
+    + 'dans son championnat (note et « attendue » du tableau) ; un trait est cité quand cet écart compte parmi les plus marqués du championnat '
+    + '(plus d\'un écart-type ; « nettement » dans le détail). Les rangs sont ceux du championnat. Descriptif seulement : ces statistiques ne servent pas '
+    + 'aux probabilités, et les commentaires n\'attribuent aucune intention tactique (l\'axe Pressing est un ratio, passes adverses par action défensive). '
+    + 'Les centres comptent les corners (aucun décompte séparé).';
 
   // Polygone v1 (2026-12-05 -> 06/12, 6 axes de « valeur » : Attaque, Défense, Technique, Physique, Dribble, Forme) :
   // remplacé sur la branche polygone-jeu ; Attaque / Défense / Forme passent dans le bloc « Résultats et niveau ».
@@ -560,7 +548,7 @@
       const [mot, cls] = verdict(a.z);
       return `<div class="sj-axe">
         <div class="sj-axe-top"><span>${a.ax.titre}</span><span class="chip ${cls}">${mot}</span></div>
-        <div class="sj-det">${a.details.map(d => `${d.label} <b>${d.val}</b> · attendu ${d.att}`).join('<br>')}</div>
+        <div class="sj-det">${esc(a.valeur || '')} · note <b>${a.val}</b>${a.att != null ? ` · attendue ${a.att}` : ''} · ${ord(a.rang)} / ${a.n}</div>
       </div>`;
     };
     // Trois blocs, un rôle chacun (2026-12-06) : polygone (impression), tableau (chiffres), prose (conclusion).
@@ -583,7 +571,7 @@
       <div class="sj-grid">${prose(home, profH, 'home')}${prose(away, profA, 'away')}</div>
       <details class="sj-more"><summary>Détail par axe (comparé à l'attendu pour son niveau)</summary>
         <div class="sj-grid">${detail(home, profH, 'home')}${detail(away, profA, 'away')}</div></details>
-      <div class="style-note">${NOTE_POLY}<br>Commentaires : ${NOTE}${estime.length ? ` Sans Elo ClubElo (niveau estimé d'après les points par match) : ${estime.join(', ')}.` : ''}${interLigues ? ' <b>Championnats différents</b> : les notes du polygone de style sont relatives à chaque championnat ; pour comparer la valeur des deux équipes, voir les Stats pentagone du bandeau (niveau des ligues pris en compte).' : ''}</div>
+      <div class="style-note">${NOTE_POLY}<br>${NOTE}${estime.length ? ` Sans Elo ClubElo (comparée à la moyenne du championnat) : ${estime.join(', ')}.` : ''}${interLigues ? ' <b>Championnats différents</b> : les notes du polygone de style sont relatives à chaque championnat ; pour comparer la valeur des deux équipes, voir les Stats pentagone du bandeau (niveau des ligues pris en compte).' : ''}</div>
     </div>`;
   }
 
@@ -607,7 +595,7 @@
   }
   async function chargerCarteMatch(home, away, opts) { return (await chargerMatch(home, away, opts)).carte; }
 
-  root.StyleJeu = { AXES, POLY_AXES, COLONNES, profil, verdict, resume, choixTitre, redaction, phrase, proseHTML,
+  root.StyleJeu = { AXES: POLY_AXES, POLY_AXES, COLONNES, profil, verdict, resume, choixTitre, redaction, phrase, proseHTML,
     TITRES_PAIRE, TITRES_POSITIF_SEUL, TITRES_NEGATIF_SEUL, SANS_SIGNATURE, PTS_PAR_BUT, NOTE, NOTE_POLY, polygone, polygoneSVG, avecAttendu, tableauPoly, carteMatch, chargerCarteMatch, chargerMatch, RES_AXES, resultats, resultatsHTML,
     PENTA_AXES, pentagone, pentagoneHTML };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -617,24 +605,28 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   const S = globalThis.StyleJeu;
   let ko = 0;
   const verif = (nom, cond, info) => { if (!cond) { ko++; console.log('ÉCHEC', nom, info ?? ''); } else console.log('ok  ', nom); };
-  const ctxNeutre = { J: 13, matchsSaison: 34, conv: 0.3, convL: 0.3, tirsTot: 60, ratio: 5, rangRatioFaible: 10, nRatio: 18 };
-  const mk = (zs, ctx = ctxNeutre) => ({ equipe: 'Testville', championnat: "Ligue 1 McDonald's", eloEstime: false, contexte: ctx,
-    axes: Object.entries(zs).map(([k, z]) => { const ax = S.AXES.find(a => a.key === k);
-      return { ax, z, details: ax.parts.map(pt => ({ label: pt.label, val: '4,3', att: '5,4', num: 4.3, attNum: 5.4, rang: 13, n: 18 })) }; }) });
-  verif('paire présente -> titre de la paire', S.redaction(mk({ controle: 1.4, volume: -1.2 })).titre === 'ça ronronne');
-  verif('paire absente -> repli sur l\'axe positif', S.redaction(mk({ intensite: 1.3, centres: -1.1 })).titre === 'ça tacle beaucoup');
-  verif('négatif seul', S.redaction(mk({ volume: -1.3, controle: 0.2 })).titre === 'peine à cadrer');
-  const sans = S.redaction(mk({ controle: 0.4, volume: -0.7 }));
+  const ctxNeutre = { J: 13, matchsSaison: 34, conv: 0.3, convL: 0.3, convTirL: 0.11, tirsTot: 60, ratio: 5, rangRatioFaible: 10, nRatio: 18 };
+  const BRUT = { creation: '11,5', cotes: '29,6', percussion: '5,6', controle: '41 %', pressing: '14,1', intensite: '90,5', duels: '49 % / 48 %', discipline: '0,8' };
+  const mk = (zs, ctx = ctxNeutre, extra = {}) => ({ equipe: 'Testville', championnat: "Ligue 1 McDonald's", eloEstime: false, contexte: ctx,
+    tirs: 10, tirsAttendus: 11.5, ...extra,
+    axes: Object.entries(zs).map(([k, z]) => { const ax = S.POLY_AXES.find(a => a.key === k);
+      return { ax, z, val: Math.round(70 + 12 * z), att: 70, brut: BRUT[k], valeur: BRUT[k], rang: z > 0 ? 2 : 17, n: 18 }; }) });
+  verif('paire présente -> titre de la paire', S.redaction(mk({ controle: 1.4, creation: -1.2 })).titre === 'ça ronronne');
+  verif('paire absente -> repli sur l\'axe positif', S.redaction(mk({ discipline: 1.3, cotes: -1.1 })).titre === 'ça défend proprement');
+  verif('négatif seul', S.redaction(mk({ creation: -1.3, controle: 0.2 })).titre === 'peine à se créer des occasions');
+  const sans = S.redaction(mk({ controle: 0.4, creation: -0.7 }));
   verif('aucun axe à |z| >= 1 -> pas de signature, pas de trait', sans.titre === S.SANS_SIGNATURE && sans.trait === null);
-  verif('le plus fort |z| choisit la paire', S.redaction(mk({ percussion: 1.1, controle: -1.5, duels: 1.8 })).titre === 'le combat avant le jeu');
-  verif('levier tirs cadrés converti en buts et points (1,1 x 30 % x 34 x 0,63 = 7 pts)',
-    /11 buts et environ 7 points sur une saison de 34 matchs/.test(S.redaction(mk({ volume: -1.2 })).levier), S.redaction(mk({ volume: -1.2 })).levier);
-  verif('levier hors tirs cadrés : pas de buts inventés', !/buts/.test(S.redaction(mk({ volume: 0.2, percussion: -0.8 })).levier || ''));
+  verif('le plus fort |z| choisit la paire', S.redaction(mk({ percussion: 1.1, controle: -1.5, intensite: 1.8 })).titre === 'le combat avant le jeu');
+  verif('les centres de Rodez : 29,6 centres cités avec la note et l\'attendu',
+    /29,6 centres et corners par match \(note 99 pour 70 attendus/.test(S.redaction(mk({ cotes: 2.4, controle: -0.8 })).trait || ''), S.redaction(mk({ cotes: 2.4, controle: -0.8 })).trait);
+  verif('levier tirs converti en buts et points (1,5 x 11 % x 34 x 0,63 = 4 pts)',
+    /1,5 tir de plus par match.*6 buts et environ 4 points sur une saison de 34 matchs/.test(S.redaction(mk({ creation: -1.2 })).levier || ''), S.redaction(mk({ creation: -1.2 })).levier);
+  verif('levier hors tirs : pas de buts inventés', !/buts/.test(S.redaction(mk({ creation: 0.2, percussion: -0.8, controle: 1.3 })).levier || ''));
   verif('contexte neutre -> pas de ligne risque', S.redaction(mk({ controle: 1.4 })).risque === null);
   verif('réussite nettement au-dessus -> risque', /tient en partie à la réussite/.test(S.redaction(mk({ controle: 1.4 }, { ...ctxNeutre, conv: 0.45 })).risque || ''));
   verif('rapport tirs / but encaissé dans le quart le plus faible -> risque', /rapport le plus faible/.test(S.redaction(mk({ controle: 1.4 }, { ...ctxNeutre, rangRatioFaible: 3 })).risque || ''));
   // Toutes les combinaisons : formules interdites et règle de densité
-  const keys = S.AXES.map(a => a.key); let interdits = 0, vides = [];
+  const keys = S.POLY_AXES.map(a => a.key); let interdits = 0, vides = [];
   for (const p of keys) for (const n of keys) for (const ctx of [ctxNeutre, { ...ctxNeutre, conv: 0.45 }, { ...ctxNeutre, rangRatioFaible: 1 }]) {
     if (p === n) continue;
     const tx = S.phrase(mk({ [p]: 1.5, [n]: -1.5 }, ctx)) + ' ' + S.redaction(mk({ [p]: 1.5, [n]: -1.5 }, ctx)).condense;
@@ -644,6 +636,7 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   verif('aucune formule interdite (pressing, bloc haut / bas, jeu direct)', interdits === 0, interdits);
   verif('chaque phrase contient un chiffre ou un nom propre', vides.length === 0, vides.slice(0, 3));
   verif('tous les titres de paire ont des clés d\'axes existantes', Object.keys(S.TITRES_PAIRE).every(k => k.split('|').every(a => keys.includes(a))));
+  verif('chaque axe a un titre positif et un titre négatif', keys.every(k => S.TITRES_POSITIF_SEUL[k] && S.TITRES_NEGATIF_SEUL[k]));
   // ---- Polygone de style « brut + attendu » et Stats pentagone (branche polygone-jeu) ----
   const sa0 = { 'games played': 10, 'total shots': 120, 'key passes (attempt assists)': 90, 'possession percentage': 50, 'passing accuracy': 80,
     'total passes': 4000, 'successful passes opposition half': 1600, 'number of opposition passes': 3000, 'number of defensive actions': 300,

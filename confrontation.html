@@ -493,7 +493,7 @@
     </footer>
 
 <script src="model.js?v=2026-12-06b"></script>
-<script src="style-jeu.js?v=2026-12-07-sansatt"></script>
+<script src="style-jeu.js?v=2026-12-07-prose8"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
   function teamLink(teamId, name) {
@@ -662,7 +662,7 @@
                 { label: 'À l\'extérieur', key: '_ext', html: true, cmp: t => splitPpm(t, 'classement_exterieur') },
                 { label: 'Forme champ.', key: '_forme_champ', noCompare: true, html: true },
                 { label: 'Forme globale', key: '_forme_global', noCompare: true, html: true },
-                { label: 'Scores recents', key: '_scores', noCompare: true, html: true },
+                { label: 'Scores récents', key: '_scores', noCompare: true, html: true },
             ];
             // V/N/D + % de victoires (remplace l'ancienne ligne « Taux victoire % »)
             const vnd = t => `${t.victoires}/${t.nuls}/${t.defaites}` + (t.matchs_joues ? ` · ${Math.round(100 * t.victoires / t.matchs_joues)} %` : '');
@@ -714,20 +714,20 @@
             }
 
             const defStats = [
-                { label: 'Profil defensif', key: 'profil_defensif', noCompare: true },
-                { label: 'Buts encaisses', key: 'buts_contre', lower: true },
-                { label: 'Moy. encaisses', key: 'moyenne_buts_encaisses', lower: true },
+                { label: 'Profil défensif', key: 'profil_defensif', noCompare: true },
+                { label: 'Buts encaissés', key: 'buts_contre', lower: true },
+                { label: 'Moy. encaissés', key: 'moyenne_buts_encaisses', lower: true },
                 // Pas de couleur : tacler plus n'est ni mieux ni moins bien (dépend aussi de la possession, voir Style de jeu)
-                { label: 'Tacles reussis /match', key: 'tacles_reussis', noCompare: true },
+                { label: 'Tacles réussis / match', key: 'tacles_reussis', noCompare: true },
                 { label: 'Cartons jaunes', key: 'cartons_jaunes', lower: true },
                 { label: 'Cartons rouges', key: 'cartons_rouges', lower: true },
             ];
 
             const offStats = [
                 { label: 'Profil offensif', key: 'profil_offensif', noCompare: true },
-                { label: 'Buts marques', key: 'buts_pour' },
-                { label: 'Moy. marques', key: 'moyenne_buts_marques' },
-                { label: 'Tirs cadres', key: 'tirs_cadres' },
+                { label: 'Buts marqués', key: 'buts_pour' },
+                { label: 'Moy. marqués', key: 'moyenne_buts_marques' },
+                { label: 'Tirs cadrés', key: 'tirs_cadres' },
                 { label: 'Taux finition', key: '_finition' },
                 { label: 'Buts sur penalty', key: 'buts_sur_penalty' },
             ];
@@ -772,12 +772,12 @@
             return `
                 ${alertsHTML ? `<div class="player-alert-block">${alertsHTML}</div>` : ''}
                 <div class="comparison-grid two-col">
-                    ${card('Defense & Discipline', defStats)}
+                    ${card('Défense & Discipline', defStats)}
                     ${card('Attaque & Finition', offStats)}
                 </div>
                 <div class="comparison-grid two-col">
                     ${card('Profil & Classement', generalStats)}
-                    ${playersCard('Joueurs cles', home, away)}
+                    ${playersCard('Joueurs clés', home, away)}
                 </div>
                 <div id="style-jeu-box"></div>`;
         }
