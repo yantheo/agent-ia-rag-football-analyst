@@ -502,20 +502,26 @@ Retro-test (`tools/retro_test_forme.js`, branche `donnees-reelles`) : ces favori
 qu'annonce ; « pas de pari » sur eux reduit la perte (-0,9 % -> -0,6 % en v3) mais ~1,5-2 sigma, seuil choisi
 apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soirees et l'Elo ClubElo confirment.
 
-## Etat actuel (2026-12-06)
+## Etat actuel (2026-12-07)
 
 - **En production** : modele **v3-DC** (v3 + correction des nuls, depuis le 06/12 ; page d'un match, Meilleurs Paris ;
   conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » ; onglets +2,5 buts / Nuls /
-  Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c**
-  (gpt-4.1-mini, prompt et workflow inchanges depuis le 07/11) ; Style de jeu v2 (polygone, tableau avec fiabilite,
-  prose redigee par le code) sur Équipe et la page d'un match — **remplace le 06/12 au soir par le Style de jeu v3 « brut +
-  attendu » (8 axes depuis le 07/12) et les Stats pentagone du bandeau du match** (voir leur section) ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
-  matchs de la veille).
+  Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c** (gpt-4.1-mini, prompt et
+  workflow inchanges depuis le 07/11) ; **Style de jeu v3** sur Équipe et la page d'un match (8 axes de comportement,
+  note brute + attendu pour le niveau dans le tableau, prose alignee sur les 8 axes) et **Stats pentagone** (performance
+  seule) dans le bandeau du match — voir leur section ; Championnats : bloc Calendrier ; Elo ClubElo du 04/12 ; scrape
+  quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec `stats_avancees` (35
+  classements de stats d'equipe footmercato, ~11 min de plus).
+- **Point ouvert n°1 : fiabilite des axes** (8 du Style de jeu, Technique / Physique du pentagone) — non mesuree, affichee
+  « non mesuree ». Mesure par les ecarts entre instantanes hebdomadaires (`TODO.md`, 1c) : le 1er instantane utile est le
+  prochain (celui du 04/12 n'a pas `stats_avancees`), estimation utilisable vers mi / fin janvier. Ponderation
+  `√fiabilite` reportee jusque-la.
 - **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v3-DC / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
   predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
   soiree suivie). Bilans des soirees : `suivi-pronos/` (local, dernier : 07/11). Les predictions figees du 03/11
   au 07/11 des 5 equipes a Elo impossible (Deportivo, Lorient, Atalanta, Gil Vicente, Benfica) sont biaisees.
-- **Prochaines etapes** : `TODO.md` (local) — phrase du Style de jeu dans le rapport IA (workflow de test d'abord),
+- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (sans en manquer un) puis
+  fiabilite des axes (1c)**, phrase du Style de jeu dans le rapport IA (workflow de test d'abord),
   scraper Elo backend, instantane hebdomadaire de `classements_foot` avec l'Elo, rattraper le gel des predictions,
   decisions en attente (v3 contre v2, « Favori en méforme »), journalisation.
 - **Reprendre une session** : lire `TODO.md`, tester localement (`python3 -m http.server 8000` a la racine,
