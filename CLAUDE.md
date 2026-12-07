@@ -509,7 +509,7 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
   Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c**
   (gpt-4.1-mini, prompt et workflow inchanges depuis le 07/11) ; Style de jeu v2 (polygone, tableau avec fiabilite,
   prose redigee par le code) sur Équipe et la page d'un match — **remplace le 06/12 au soir par le Style de jeu v3 « brut +
-  attendu » et les Stats pentagone du bandeau du match** (voir leur section) ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
+  attendu » (8 axes depuis le 07/12) et les Stats pentagone du bandeau du match** (voir leur section) ; Elo ClubElo du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les
   matchs de la veille).
 - **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v3-DC / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
   predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
@@ -590,7 +590,11 @@ Tests de non-regression faits a chaque etape : memes resultats sur les 192 equip
 Mesure prealable : `tools/mesure_dimensions_style.py` (rapport local `donnees/rapports/dimensions-style-2026-12-06.md` :
 4 dimensions de style stables sur 192 equipes ; les 6 anciens axes n'en couvraient que 2, Attaque / Defense / Forme =
 niveau et resultats, 51 % de la variance des axes « valeur » = une seule « taille »). Decisions de l'utilisateur :
-- **Style de jeu = « brut + attendu »** (`StyleJeu.polygone`) : six axes de comportement, **Creation** (tirs + passes menant
+- **Style de jeu = « brut + attendu »** (`StyleJeu.polygone`) : HUIT axes depuis le 2026-12-07 (ordre de l'octogone : Creation,
+  Cotes, Percussion, Controle, Pressing, Intensite, Duels, Discipline). **Cotes** = centres par match, corners compris
+  (VOLUME : le ratio centres / touches du dernier tiers de l'article d'A. Hakim suit la possession a +0,67) ; **Discipline** =
+  fautes par tacle reussi ou interception, signe inverse (71 % d'information hors des six autres axes, r Elo +0,06) ;
+  pentes +0,23 / +0,06. Les six axes de depart : **Creation** (tirs + passes menant
   a un tir), **Controle** (possession, precision, part des passes dans le camp adverse), **Pressing** (passes adverses /
   action defensive, signe inverse), **Duels** (taux au sol et aerien), **Percussion** (dribbles), **Intensite** (duels,
   recuperations, tacles par match), depuis `stats_avancees` sauf Percussion. `val` = note BRUTE 70 + 12 z dans le
@@ -646,6 +650,7 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`) ; **page unique
   « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree) ;
   fiabilite des axes du Style de jeu mesuree (branche) ; premier instantane de `classements_foot`.
+- **2026-12-07** : Style de jeu a 8 axes (+ Cotes, + Discipline), apres l'article d'A. Hakim (ratios plutot que volumes).
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
   Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du
@@ -658,7 +663,7 @@ L'historique de ce repo a ete force-push/reecrit a un moment (plusieurs versions
 coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version calendrier actuelle).
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
 Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). `polygone-jeu` fusionnee dans
-`main` (avance rapide) puis supprimee le 2026-12-06.
+`main` (avance rapide) puis supprimee le 2026-12-06 ; `style-8-axes` idem le 2026-12-07.
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
