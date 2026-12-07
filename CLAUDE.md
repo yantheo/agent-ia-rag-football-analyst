@@ -612,8 +612,14 @@ niveau et resultats, 51 % de la variance des axes « valeur » = une seule « ta
   la possession, avait r Elo +0,05 et −0,11 a buts egaux ; le taux +0,40 / +0,18). Attaque, Defense, Forme : formules du
   polygone v1. Physique recoupe l'axe Duels du Style de jeu (meme stat, voulu).
 - Fiche equipe : style « brut + attendu » + bloc « Resultats et niveau » (Elo et rang, Attaque / Defense / Forme).
-Les sections « Style de jeu » ci-dessous decrivent la v2 (polygone de « valeur » a 6 axes) : sa logique de note vit
-encore dans le pentagone ; la prose et les commentaires (`profil`, `redaction`) sont inchanges.
+**Prose et « Detail par axe » alignes sur les 8 axes du polygone (2026-12-07)** : `profil` part de `polygone` (val, att)
+pour toutes les equipes du championnat ; z = (val − att) rapporte a l'ecart-type de ces ecarts dans le championnat (|z| >= 1
+= trait marque) ; titres par paire (`TITRES_PAIRE`, 16) + un titre positif / negatif par axe ; phrases avec rang, valeur
+brute, note et attendu ; levier converti en buts / points seulement pour les tirs (reussite par tir du championnat x 0,63
+pt / but) ; « Pressing » jamais dans la prose (la ligne « Ce qui manque » cite la mesure). Avant, la prose utilisait 6 axes
+de commentaires (possession, dribbles, tirs cadres, tacles, nombre de duels, qualite des centres) et contredisait le dessin
+(Reims « pas de signature » avec Discipline 98 pour 71). Les sections « Style de jeu » ci-dessous decrivent la v2 (polygone
+de « valeur » a 6 axes, ancienne prose) : historique.
 Inchange : prose (mots interdits : pressing, bloc haut / bas, jeu direct ; l'axe peut s'appeler Pressing), ponderation
 √fiabilite reportee, fiabilite des 6 axes de style non mesuree. Tests : `node style-jeu.js`. Comparaison visuelle :
 artefact prive « Polygone Jeu, avant et apres » (claude.ai/artifact/2D9mfQ684pD8M837prurFw, 3e colonne = version retenue).
@@ -656,7 +662,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree) ;
   fiabilite des axes du Style de jeu mesuree (branche) ; premier instantane de `classements_foot`.
 - **2026-12-07** : Style de jeu a 8 axes (+ Cotes, + Discipline), apres l'article d'A. Hakim (ratios plutot que volumes) ;
-  Stats pentagone en performance seule (Technique sans possession, Physique en taux de duels gagnes).
+  Stats pentagone en performance seule (Technique sans possession, Physique en taux de duels gagnes) ; prose du Style de jeu
+  alignee sur les 8 axes ; silhouette « attendu » retiree du dessin ; accents du tableau de comparaison.
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
   Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du
@@ -669,7 +676,7 @@ L'historique de ce repo a ete force-push/reecrit a un moment (plusieurs versions
 coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version calendrier actuelle).
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
 Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). `polygone-jeu` fusionnee dans
-`main` (avance rapide) puis supprimee le 2026-12-06 ; `style-8-axes` et `pentagone-perf` idem le 2026-12-07.
+`main` (avance rapide) puis supprimee le 2026-12-06 ; `style-8-axes`, `pentagone-perf` et `prose-8-axes` idem le 2026-12-07.
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
