@@ -368,7 +368,7 @@
   }
   // ---- Stats pentagone (bandeau de la page d'un match, 2026-12-06 ; PERFORMANCE seule depuis le 2026-12-07) ----
   // 07/12 (article d'A. Hakim : séparer le style de la performance) : Technique = précision des passes + résistance au
-  // pressing (− ballons perdus / passes), SANS la possession (style ; l'ancienne Technique était à 97 % la possession) ;
+  // pressing (− ballons perdus / passes), SANS la possession (style ; l'ancienne Technique était à 97 % la possession) ; axe affiché « Passes » depuis le 07/12 (clé interne « technique » gardée) ;
   // Physique = taux de duels gagnés au sol et dans les airs, au lieu du NOMBRE de duels gagnés corrigé de la possession
   // (mesure sur 192 équipes : l'ancien Physique n'avait aucun lien avec le niveau ni les points, r Elo +0,05, −0,11 à buts
   // égaux ; le taux : +0,40, +0,18 à buts égaux). Attaque, Défense, Forme inchangées.
@@ -380,7 +380,7 @@
   const PENTA_AXES = [
     { key: 'attaque', titre: 'Attaque', ligue: 3.6, parts: [parMatch('buts_pour'), x => x.tirs_cadres],
       det: x => `${un(x.buts_pour / x.matchs_joues)} buts et ${un(+x.tirs_cadres)} tirs cadrés par match` },
-    { key: 'technique', titre: 'Technique', parts: [x => sa(x, 'passing accuracy'), x => { const r = div(sa(x, 'total losses of possession'), sa(x, 'total passes')); return r == null ? null : -r; }],
+    { key: 'technique', titre: 'Passes', parts: [x => sa(x, 'passing accuracy'), x => { const r = div(sa(x, 'total losses of possession'), sa(x, 'total passes')); return r == null ? null : -r; }],
       det: x => `${Math.round(sa(x, 'passing accuracy'))} % de passes réussies, ${un(div(sa(x, 'total losses of possession'), mjSa(x)))} ballons perdus pour ${Math.round(div(sa(x, 'total passes'), mjSa(x)))} passes par match` },
     { key: 'defense', titre: 'Défense', ligue: 4.1, parts: [x => x.matchs_joues ? -x.buts_contre / x.matchs_joues : null],
       det: x => `${un(x.buts_contre / x.matchs_joues)} buts encaissés par match` },
@@ -421,7 +421,7 @@
       <div class="sj-poly-leg"><span class="home">■ ${esc(home.equipe)}</span><span class="away">■ ${esc(away.equipe)}</span></div>
       <div class="sj-penta-note">Performance seule (le style est dans la carte « Style de jeu »). Note de 40 à 99 façon PES, 70 = équipe moyenne de son
       championnat. Attaque (buts et tirs cadrés), Défense (buts encaissés) et Forme (points sur 5 matchs) tiennent compte du niveau du championnat ;
-      Technique (précision des passes, ballons perdus par passe) et Physique (part des duels gagnés au sol et dans les airs) restent relatives au
+      Passes (précision des passes, ballons perdus par passe) et Physique (part des duels gagnés au sol et dans les airs) restent relatives au
       championnat. Survoler un point pour le détail.</div></div>`;
   }
   // ---- Bloc « Résultats et niveau » : la taille sortie du polygone ----
@@ -660,17 +660,17 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   const lp = ligue.map((t, i) => ({ ...t, championnat: 'L', buts_pour: 10 + i, buts_contre: 12 - i, tirs_cadres: 3 + i / 4, possession_en_pourcentage: 45 + i,
     precision_passes_en_pourcentage: 78 + i / 2, duels_gagnes: 40 + (i % 4), forme_recente_championnat: i % 2 ? ['V', 'V', 'N', 'D', 'V'] : ['D', 'N', 'D', 'V', 'D'] }));
   const PE = S.pentagone('t11', lp, eloL);
-  verif('pentagone : 5 axes Attaque, Technique, Défense, Physique, Forme', PE.map(a => a.titre).join() === 'Attaque,Technique,Défense,Physique,Forme');
+  verif('pentagone : 5 axes Attaque, Passes, Défense, Physique, Forme', PE.map(a => a.titre).join() === 'Attaque,Passes,Défense,Physique,Forme');
   verif('pentagone : meilleure attaque / défense du championnat -> au-dessus de 70', PE[0].val > 70 && PE[2].val > 70, PE.map(a => a.val));
   const lpT = lp.map((t, i) => ({ ...t, stats_avancees: { ...t.stats_avancees, 'passing accuracy': { total: 75 + i }, 'total losses of possession': { total: 1500 - 40 * i },
     'aerial duels won': { total: 140 + 3 * i }, 'aerial duels lost': { total: 160 - 3 * i }, 'duels lost': { total: 500 - 3 * i } } }));  // taux au sol constant
   const PT = S.pentagone('t11', lpT, eloL);
-  verif('pentagone : passes les plus précises et moins de ballons perdus -> Technique au-dessus de 70 ; plus de duels aériens gagnés -> Physique au-dessus de 70',
+  verif('pentagone : passes les plus précises et moins de ballons perdus -> Passes au-dessus de 70 ; plus de duels aériens gagnés -> Physique au-dessus de 70',
     PT[1].val > 70 && PT[3].val > 70, PT.map(a => a.val));
-  verif('pentagone : la possession n\'entre plus dans Technique', JSON.stringify(S.pentagone('t11', lpT.map(t => ({ ...t, possession_en_pourcentage: 50, stats_avancees: { ...t.stats_avancees, 'possession percentage': { total: 50 } } })), eloL)[1])
+  verif('pentagone : la possession n\'entre plus dans Passes', JSON.stringify(S.pentagone('t11', lpT.map(t => ({ ...t, possession_en_pourcentage: 50, stats_avancees: { ...t.stats_avancees, 'possession percentage': { total: 50 } } })), eloL)[1])
     === JSON.stringify(PT[1]));
   const ligueForte = { moyennes_championnats: { L: 1872 } };
-  verif('pentagone : +200 Elo de championnat -> +7 en Attaque, +8 en Défense, +12 en Forme ; Technique et Physique inchangées',
+  verif('pentagone : +200 Elo de championnat -> +7 en Attaque, +8 en Défense, +12 en Forme ; Passes et Physique inchangées',
     S.pentagone('t11', lp, ligueForte).map((a, i) => a.val - S.pentagone('t11', lp, { moyennes_championnats: { L: 1672 } })[i].val).join() === '7,0,8,0,12',
     S.pentagone('t11', lp, ligueForte).map((a, i) => a.val - S.pentagone('t11', lp, { moyennes_championnats: { L: 1672 } })[i].val));
   verif('pentagone : SVG à 5 axes', (S.pentagoneHTML({ equipe: 'A' }, { equipe: 'B' }, PE, PE).match(/<line /g) || []).length === 5);

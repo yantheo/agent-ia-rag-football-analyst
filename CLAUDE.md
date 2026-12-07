@@ -512,7 +512,7 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
   seule) dans le bandeau du match — voir leur section ; Championnats : bloc Calendrier ; Elo ClubElo du 04/12 ; scrape
   quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec `stats_avancees` (35
   classements de stats d'equipe footmercato, ~11 min de plus).
-- **Point ouvert n°1 : fiabilite des axes** (8 du Style de jeu, Technique / Physique du pentagone) — non mesuree, affichee
+- **Point ouvert n°1 : fiabilite des axes** (8 du Style de jeu, Passes / Physique du pentagone) — non mesuree, affichee
   « non mesuree ». Mesure par les ecarts entre instantanes hebdomadaires (`TODO.md`, 1c) : le 1er instantane utile est le
   prochain (celui du 04/12 n'a pas `stats_avancees`), estimation utilisable vers mi / fin janvier. Ponderation
   `√fiabilite` reportee jusque-la.
@@ -610,7 +610,7 @@ niveau et resultats, 51 % de la variance des axes « valeur » = une seule « ta
   demande de l'utilisateur) ; l'attendu reste dans le tableau « note (att. N) · valeur ». La version « nette du niveau »
   (residualisee) a ete ecartee : PSG trop petit, moins parlant.
 - **Stats pentagone** dans le bandeau de la page d'un match (`StyleJeu.pentagone`, `pentagoneHTML`, `chargerMatch` charge
-  carte + pentagone en une fois) : **Attaque, Technique, Defense, Physique, Forme** ; Vitesse retiree (aucune donnee), Stamina
+  carte + pentagone en une fois) : **Attaque, Passes, Defense, Physique, Forme** (axe « Technique » renomme « Passes » le 07/12 : il mesure precision et ballons perdus par passe, pas la technique individuelle ; cle interne `technique`) ; Vitesse retiree (aucune donnee), Stamina
   remplacee par Forme (ni minutes ni distance). Niveau du championnat compte pour Attaque / Defense / Forme -> comparable entre
   deux ligues. **Performance seule depuis le 2026-12-07** (article d'A. Hakim : separer style et performance) : Technique =
   precision des passes + resistance au pressing (− ballons perdus / passes), SANS la possession (l'ancienne Technique etait a
