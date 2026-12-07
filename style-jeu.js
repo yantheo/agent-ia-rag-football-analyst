@@ -301,33 +301,46 @@
   const tauxAerien = x => { const g = sa(x, 'aerial duels won'), p = sa(x, 'aerial duels lost'); return g != null && p != null ? div(g, g + p) : null; };
   const tauxSol = x => { const dg = sa(x, 'duels won'), dp = sa(x, 'duels lost'), ag = sa(x, 'aerial duels won'), ap = sa(x, 'aerial duels lost');
     if ([dg, dp, ag, ap].some(v => v == null)) return null; const g = dg - ag, p = dp - ap; return div(g, g + p); };
+  const centresM = x => { const r = sa(x, 'successful crosses & corners'), m = sa(x, 'unsuccessful crosses & corners'); return r != null && m != null ? div(r + m, mjSa(x)) : null; };
+  const fautesParAction = x => div(sa(x, 'total fouls conceded'), (sa(x, 'tackles won') ?? 0) + (sa(x, 'interceptions') ?? 0));
   const duelsM = x => { const dg = sa(x, 'duels won'), dp = sa(x, 'duels lost'); return dg != null && dp != null ? div(dg + dp, mjSa(x)) : null; };
   const FIABILITE = {
     creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', duels: 'non mesurée', percussion: 'non mesurée', intensite: 'non mesurée',
+    cotes: 'non mesurée', discipline: 'non mesurée',
     attaque: 'buts marqués 57 %, tirs cadrés 65 % (mesurée)', defense: '38 % (mesurée)', forme: '~30 % (mesurée)',
   };
   const FIAB_COURT = { creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', duels: 'non mesurée', percussion: 'non mesurée',
-    intensite: 'non mesurée', attaque: '57-65 %', defense: '38 %', forme: '~30 %' };
+    intensite: 'non mesurée', cotes: 'non mesurée', discipline: 'non mesurée', attaque: '57-65 %', defense: '38 %', forme: '~30 %' };
   // pente = z de l'axe par 100 Elo (Elo centré dans le championnat), 192 équipes, 2026-12-06
   // (calcul : tools/mesure_dimensions_style.py, même construction). À re-mesurer avec les instantanés.
   const POLY_AXES = [
     { key: 'creation', titre: 'Création', pente: 0.7208, parts: [[tirsM, 1], [passesClesM, 1]],
       unite: 'tirs / match', brut: x => un(tirsM(x)),
       det: x => `${un(tirsM(x))} tirs et ${un(passesClesM(x))} passes menant à un tir par match` },
+    // 2026-12-07 (variante 8 axes) : dimension C3 de l'ACP. VOLUME par match, pas le ratio de l'article (centres / touches du
+    // dernier tiers : r possession +0,67, avoir le ballon gonfle le dénominateur) ; corners compris (aucun décompte séparé).
+    { key: 'cotes', titre: 'Côtés', pente: 0.2327, parts: [[centresM, 1]],
+      unite: 'centres / match', brut: x => un(centresM(x)),
+      det: x => `${un(centresM(x))} centres et corners par match (corners compris)` },
+    { key: 'percussion', titre: 'Percussion', pente: 0.4003, parts: [[x => x.dribbles_reussis, 1]],
+      unite: 'dribbles / match', brut: x => un(+x.dribbles_reussis), det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
     { key: 'controle', titre: 'Contrôle', pente: 0.7983, parts: [[x => sa(x, 'possession percentage'), 1], [x => sa(x, 'passing accuracy'), 1], [partCampAdv, 1]],
       unite: 'possession', brut: x => Math.round(sa(x, 'possession percentage')) + ' %',
       det: x => `${Math.round(sa(x, 'possession percentage'))} % de possession, ${Math.round(sa(x, 'passing accuracy'))} % de passes réussies, ${pc0(partCampAdv(x))} des passes réussies dans le camp adverse` },
     { key: 'pressing', titre: 'Pressing', pente: 0.5914, parts: [[indicePression, -1]],
       unite: 'passes adv. / action déf.', brut: x => un(indicePression(x)),
       det: x => `${un(indicePression(x))} passes adverses par action défensive (plus bas = plus d'actions défensives par passe adverse)` },
-    { key: 'duels', titre: 'Duels', pente: 0.4174, parts: [[tauxSol, 1], [tauxAerien, 1]],
-      unite: 'gagnés au sol / airs', brut: x => `${pc0(tauxSol(x))} / ${pc0(tauxAerien(x))}`,
-      det: x => `${pc0(tauxSol(x))} des duels au sol et ${pc0(tauxAerien(x))} des duels aériens gagnés` },
-    { key: 'percussion', titre: 'Percussion', pente: 0.4003, parts: [[x => x.dribbles_reussis, 1]],
-      unite: 'dribbles / match', brut: x => un(+x.dribbles_reussis), det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
     { key: 'intensite', titre: 'Intensité', pente: -0.0657, parts: [[duelsM, 1], [pmSa('recoveries'), 1], [pmSa('tackles won'), 1]],
       unite: 'duels / match', brut: x => un(duelsM(x)),
       det: x => `${un(duelsM(x))} duels, ${un(pmSa('recoveries')(x))} récupérations et ${un(pmSa('tackles won')(x))} tacles réussis par match` },
+    { key: 'duels', titre: 'Duels', pente: 0.4174, parts: [[tauxSol, 1], [tauxAerien, 1]],
+      unite: 'gagnés au sol / airs', brut: x => `${pc0(tauxSol(x))} / ${pc0(tauxAerien(x))}`,
+      det: x => `${pc0(tauxSol(x))} des duels au sol et ${pc0(tauxAerien(x))} des duels aériens gagnés` },
+    // 2026-12-07 (variante 8 axes) : dimension C4 de l'ACP. Ratio (A. Hakim) : fautes par tacle ou interception, signe inversé ;
+    // 71 % d'information hors des 6 autres axes, r Elo +0,06, r possession +0,10 (le volume de fautes, lui, suit la possession).
+    { key: 'discipline', titre: 'Discipline', pente: 0.0642, parts: [[fautesParAction, -1]],
+      unite: 'fautes / tacle ou interception', brut: x => un(fautesParAction(x)),
+      det: x => `${un(fautesParAction(x))} faute par tacle réussi ou interception (plus bas = note plus haute)` },
   ];
   // Écart à la moyenne du championnat en écarts-types, pour toutes les équipes (Map team_id -> z). Équipes sans la
   // donnée : absentes. Moins de 8 équipes avec la donnée : Map vide.
@@ -526,7 +539,8 @@
     + 'a un grand polygone). En pointillés : ce qu\'on attend en moyenne d\'une équipe de son niveau (Elo ClubElo) dans ce championnat ; l\'écart entre '
     + 'les deux, c\'est le style. Création = tirs et passes menant à un tir par match ; Contrôle = possession, précision des passes et part des passes '
     + 'jouées dans le camp adverse ; Pressing = passes adverses par action défensive (plus bas = note plus haute) ; Duels = part des duels gagnés au sol '
-    + 'et dans les airs ; Percussion = dribbles réussis ; Intensité = duels, récupérations et tacles réussis par match. Fiabilité de ces six axes pas '
+    + 'et dans les airs ; Percussion = dribbles réussis ; Intensité = duels, récupérations et tacles réussis par match ; Côtés = centres par match '
+    + '(corners compris) ; Discipline = fautes par tacle réussi ou interception (plus bas = note plus haute). Fiabilité de ces huit axes pas '
     + 'encore mesurée (instantanés hebdomadaires à venir).';
 
   // Carte pour un match (confrontation.html) : polygone superposé, tableau des notes, prose par équipe,
@@ -626,22 +640,23 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   // ---- Polygone de style « brut + attendu » et Stats pentagone (branche polygone-jeu) ----
   const sa0 = { 'games played': 10, 'total shots': 120, 'key passes (attempt assists)': 90, 'possession percentage': 50, 'passing accuracy': 80,
     'total passes': 4000, 'successful passes opposition half': 1600, 'number of opposition passes': 3000, 'number of defensive actions': 300,
-    'duels won': 500, 'duels lost': 500, 'aerial duels won': 150, 'aerial duels lost': 150, 'recoveries': 450, 'tackles won': 120 };
+    'duels won': 500, 'duels lost': 500, 'aerial duels won': 150, 'aerial duels lost': 150, 'recoveries': 450, 'tackles won': 120,
+    'interceptions': 90, 'total fouls conceded': 110, 'successful crosses & corners': 60, 'unsuccessful crosses & corners': 120 };
   const equipe = (i, delta = {}) => ({ team_id: 't' + i, championnat: 'L', matchs_joues: 10, dribbles_reussis: 8 + (delta.drib || 0),
     stats_avancees: Object.fromEntries(Object.entries(sa0).map(([k, v]) => [k, { total: v + ((delta[k] || 0)) }])) });
   const ligue = Array.from({ length: 12 }, (_, i) => equipe(i, { 'total shots': i * 5, 'possession percentage': i, drib: i % 3, 'recoveries': (i * 7) % 11,
-    'number of defensive actions': i * 4, 'aerial duels won': i, 'duels won': i * 3 }));
+    'number of defensive actions': i * 4, 'aerial duels won': i, 'duels won': i * 3, 'total fouls conceded': (i * 5) % 13, 'unsuccessful crosses & corners': i * 2 }));
   const eloL = { equipes: Object.fromEntries(ligue.map((t, i) => [t.team_id, { elo: 1600 + 10 * i }])), moyennes_championnats: { L: 1700 } };
   const P = S.polygone('t5', ligue, eloL);
-  verif('style : 6 axes notés, entre 40 et 99, avec un attendu', P.length === 6 && P.every(a => a.val >= 40 && a.val <= 99 && a.att >= 40 && a.att <= 99), P.map(a => [a.val, a.att]));
-  verif('style : titres attendus', P.map(a => a.titre).join() === 'Création,Contrôle,Pressing,Duels,Percussion,Intensité');
+  verif('style : 8 axes notés, entre 40 et 99, avec un attendu', P.length === 8 && P.every(a => a.val >= 40 && a.val <= 99 && a.att >= 40 && a.att <= 99), P.map(a => [a.val, a.att]));
+  verif('style : titres attendus', P.map(a => a.titre).join() === 'Création,Côtés,Percussion,Contrôle,Pressing,Intensité,Duels,Discipline');
   const decale = { ...eloL, equipes: Object.fromEntries(Object.entries(eloL.equipes).map(([k, v]) => [k, { elo: v.elo + 300 }])) };
   verif('style : un décalage d\'Elo de tout le championnat ne change ni la note ni l\'attendu',
     JSON.stringify(S.polygone('t5', ligue, decale).map(a => [a.val, a.att])) === JSON.stringify(P.map(a => [a.val, a.att])));
   const plate = Array.from({ length: 10 }, (_, i) => equipe(i));
   verif('style : stats égales -> note brute 70 partout, quel que soit l\'Elo', S.polygone('t0', plate, eloL).every(a => a.val === 70));
   const faible = S.polygone('t0', plate, eloL), forte = S.polygone('t9', plate, eloL);
-  verif('style : Elo plus élevé -> attendu plus haut (Création, Contrôle)', forte[0].att > faible[0].att && forte[1].att > faible[1].att, [faible[0].att, forte[0].att]);
+  verif('style : Elo plus élevé -> attendu plus haut (Création, Contrôle)', forte[0].att > faible[0].att && forte[3].att > faible[3].att, [faible[0].att, forte[0].att]);
   verif('style : équipe au niveau moyen -> attendu 70', S.polygone('t5', plate, { equipes: Object.fromEntries(plate.map(t => [t.team_id, { elo: 1700 }])) }).every(a => a.att === 70));
   verif('style : sans Elo -> pas d\'attendu inventé', S.polygone('t5', ligue, { moyennes_championnats: { L: 1700 } }).every(a => a.att == null));
   const sansSa = ligue.map(t => ({ ...t, stats_avancees: null }));
