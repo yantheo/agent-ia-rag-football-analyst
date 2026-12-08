@@ -190,40 +190,48 @@
             .picker select { min-width: 0; width: 100%; }
         }
     </style>
+    <link rel="stylesheet" href="barre-nav.css?v=2026-12-08">
 </head>
 <body>
     <div class="bg-pattern"></div>
 
-    <header>
-        <div class="container">
-            <div class="header-content">
-                <a href="index.html" class="logo">
-                    <div class="logo-icon">&#9917;</div>
-                    <div class="logo-text">
-                        <h1>Football Analyste IA</h1>
-                        <span>Powered by RAG SQL</span>
-                    </div>
-                </a>
-                <nav class="nav-links">
-                    <a href="index.html" id="nav-calendar">Calendrier</a>
-                    <a href="championnats.html" id="nav-leagues">Championnats</a>
-                    <a href="equipe.html" id="nav-team" class="active">Équipes</a>
-                    <a href="confrontation.html" id="nav-versus">Confrontation</a>
-                    <a href="meilleures-equipes.html" id="nav-teams">Meilleures Équipes</a>
-                    <a href="pires-equipes.html" id="nav-worst-teams">Pires Équipes</a>
-                    <a href="buteurs-passeurs.html" id="nav-scorers">Buteurs &amp; Passeurs</a>
-                    <a href="meilleurs-paris.html" id="nav-best">Meilleurs Paris</a>
-                    <a href="bankroll.html" id="nav-bankroll">Bankroll</a>
-                </nav>
-            </div>
+    <header class="barre">
+
+        <div class="barre-in">
+
+            <a href="index.html" class="logo" aria-label="Football Analyste IA, accueil"><span class="logo-icon" aria-hidden="true">&#9917;</span><span class="logo-nom">Football Analyste IA</span></a>
+
+            <nav class="nav-links" aria-label="Navigation principale">
+
+                <a href="index.html" id="nav-calendar">Calendrier</a>
+
+                <a href="championnats.html" id="nav-leagues">Championnats</a>
+
+                <a href="equipe.html" id="nav-team" class="active">Équipes</a>
+
+                <a href="confrontation.html" id="nav-versus">Confrontation</a>
+
+                <a href="meilleures-equipes.html" id="nav-teams">Meilleures Équipes</a>
+
+                <a href="pires-equipes.html" id="nav-worst-teams">Pires Équipes</a>
+
+                <a href="buteurs-passeurs.html" id="nav-scorers">Buteurs &amp; Passeurs</a>
+
+                <a href="meilleurs-paris.html" id="nav-best">Meilleurs Paris</a>
+
+                <a href="bankroll.html" id="nav-bankroll">Bankroll</a>
+
+            </nav>
+
+            <details class="nav-plus" hidden><summary aria-label="Autres pages">Plus &#9662;</summary><div class="nav-menu"></div></details>
+
+            <div class="barre-outil" id="barre-outil"><label for="team-select" class="sr-only">Choisir une équipe</label><select id="team-select"><option value="">Chargement…</option></select></div>
+
         </div>
+
     </header>
 
     <main class="container">
-        <div class="picker">
-            <label for="team-select">Équipe</label>
-            <select id="team-select"><option value="">Chargement…</option></select>
-        </div>
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
@@ -478,5 +486,6 @@
   main();
 })();
 </script>
+<script src="barre-nav.js?v=2026-12-08"></script>
 </body>
 </html>

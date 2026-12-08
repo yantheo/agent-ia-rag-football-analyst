@@ -1,0 +1,60 @@
+/* Barre de navigation commune (2026-12-08, refonte « design-equipe », commit 1) : une seule ligne alignée à gauche,
+   logo compris, ~56 px ; les entrées qui ne tiennent pas passent dans « Plus » (barre-nav.js). Chargée APRÈS le <style>
+   de chaque page : ses sélecteurs `header.barre …` l'emportent sur les anciennes règles .header-content / .nav-links. */
+header.barre {
+    position: sticky; top: 0; z-index: 50; padding: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(13, 18, 16, 0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+header.barre .barre-in {
+    max-width: 1200px; margin: 0 auto; height: 56px; display: flex; align-items: center; gap: 20px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.barre .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #eef2ef; flex: none; }
+header.barre .logo-icon {
+    width: 30px; height: 30px; border-radius: 8px; font-size: 16px; display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+}
+header.barre .logo-nom { font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em; white-space: nowrap; }
+header.barre .nav-links {
+    display: flex; flex-wrap: nowrap; gap: 2px; justify-content: flex-start; align-items: center;
+    flex: 1 1 auto; min-width: 0; overflow: hidden;
+}
+header.barre .nav-links a {
+    padding: 6px 10px; border: 0; border-radius: 6px; background: none; white-space: nowrap;
+    font-size: 0.875rem; color: #a9b3ae; text-decoration: none; transition: color .15s, background-color .15s;
+}
+header.barre .nav-links a:hover { color: #eef2ef; background: rgba(255, 255, 255, 0.06); border-color: transparent; }
+header.barre .nav-links a.active { color: #eef2ef; background: none; box-shadow: inset 0 -2px 0 #eef2ef; border-radius: 0; }
+header.barre .nav-plus { position: relative; flex: none; }
+header.barre .nav-plus[hidden] { display: none; }
+header.barre .nav-plus > summary {
+    list-style: none; cursor: pointer; padding: 6px 10px; border-radius: 6px; font-size: 0.875rem; color: #a9b3ae; white-space: nowrap;
+}
+header.barre .nav-plus > summary::-webkit-details-marker { display: none; }
+header.barre .nav-plus > summary:hover, header.barre .nav-plus[open] > summary { color: #eef2ef; background: rgba(255, 255, 255, 0.06); }
+header.barre .nav-plus .nav-menu {
+    position: absolute; right: 0; top: calc(100% + 6px); min-width: 200px; padding: 6px; border-radius: 10px;
+    background: #161d1a; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: column;
+}
+header.barre .nav-plus .nav-menu a { padding: 8px 10px; border-radius: 6px; color: #c9d1cc; text-decoration: none; font-size: 0.9rem; }
+header.barre .nav-plus .nav-menu a:hover { background: rgba(255, 255, 255, 0.06); color: #eef2ef; }
+header.barre .nav-plus .nav-menu a.active { color: #eef2ef; font-weight: 600; }
+header.barre .barre-outil { flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
+header.barre .barre-outil:empty { display: none; }
+header.barre a:focus-visible, header.barre summary:focus-visible, header.barre select:focus-visible {
+    outline: 2px solid #eef2ef; outline-offset: 2px;
+}
+@media (max-width: 640px) {
+    header.barre .barre-in { gap: 10px; }
+    header.barre .logo-nom { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { header.barre * { transition: none !important; } }
+/* Page d'un match (confrontation.html) : pas de soulignement du lien actif avant que le mode soit connu (anti-flash). */
+html.mode-match:not(.mode-pret) header.barre .nav-links a.active { box-shadow: none; color: #a9b3ae; }
+/* Sélecteur placé dans la barre (equipe.html) */
+header.barre .barre-outil select {
+    background: rgba(255, 255, 255, 0.06); color: #eef2ef; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px;
+    padding: 6px 10px; font: inherit; font-size: 0.875rem; width: 240px; max-width: 42vw;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
