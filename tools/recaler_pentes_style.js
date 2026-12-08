@@ -10,6 +10,11 @@
 // Pourquoi pas sur le z brut : avec l'échelle robuste (MAD), les clubs extrêmes ont des z de 3 à 6 qui pèsent lourd dans
 // la régression, alors que noteDouce les comprime ; une pente mesurée sur le z sur-corrige la note (Duels : r résiduel
 // −0,14 au lieu de 0). À RELANCER après tout changement de l'échelle (zLigueRobuste, noteDouce, 70 + 12 z) ou des axes.
+//
+// Pentes par championnat (Centres depuis le 08/12, `pentesChamp`) : pente de chaque championnat RÉTRÉCIE vers la pente
+// globale, b* = w × b_l + (1 − w) × b, w = τ² / (τ² + se_l²), τ² = variance observée des pentes − bruit moyen (0 si
+// négatif). Le script les calcule pour les 8 axes ; seuls les axes à hétérogénéité nette en reçoivent dans le code.
+// Le contrôle par championnat utilise l'attendu RÉELLEMENT calculé par style-jeu.js (note − att du polygone).
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..');
 require(path.join(R, 'style-jeu.js'));
@@ -41,19 +46,28 @@ const corr = (x, y) => { const n = x.length, mx = x.reduce((a, b) => a + b) / n,
   }).filter(Boolean);
   console.log(`${eq.length} équipes, ${Object.keys(lig).length} championnats\n`);
   S.POLY_AXES.forEach((ax, i) => {
-    let sxy = 0, sxx = 0;
-    for (const { L, me } of groupe(i)) {
+    let SXY = 0, SXX = 0;
+    const par = groupe(i).map(({ l, L, me }) => {
       const mv = L.reduce((a, t) => a + poly[t.team_id][i].val, 0) / L.length;
-      for (const t of L) { const x = (elo.equipes[t.team_id].elo - me) / 100, y = (poly[t.team_id][i].val - mv) / 12; sxy += x * y; sxx += x * x; }
-    }
-    const p = sxy / sxx, cellules = [];
-    let chi = 0;
-    for (const { l, L, me } of groupe(i)) {
-      const r = corr(L.map(t => elo.equipes[t.team_id].elo), L.map(t => poly[t.team_id][i].val - S.noteDouce(p * (elo.equipes[t.team_id].elo - me) / 100)));
+      const x = L.map(t => (elo.equipes[t.team_id].elo - me) / 100), y = L.map(t => (poly[t.team_id][i].val - mv) / 12);
+      const sxx = x.reduce((a, v) => a + v * v, 0), sxy = x.reduce((a, v, k) => a + v * y[k], 0), b = sxy / sxx;
+      SXY += sxy; SXX += sxx;
+      return { l, L, b, se2: y.reduce((a, v, k) => a + (v - b * x[k]) ** 2, 0) / (L.length - 2) / sxx };
+    });
+    const p = SXY / SXX, mb = par.reduce((a, q) => a + q.b, 0) / par.length;
+    const varObs = par.reduce((a, q) => a + (q.b - mb) ** 2, 0) / (par.length - 1), bruit = par.reduce((a, q) => a + q.se2, 0) / par.length;
+    const tau2 = Math.max(0, varObs - bruit);
+    let chi = 0; const cellules = [];
+    for (const { l, L } of par) {
+      // contrôle avec l'attendu du code (pente globale ou par championnat)
+      const r = corr(L.map(t => elo.equipes[t.team_id].elo), L.map(t => poly[t.team_id][i].val - poly[t.team_id][i].att));
       chi += (L.length - 3) * Math.atanh(r) ** 2;
       if (Math.abs(r) > 1.96 / Math.sqrt(L.length - 1)) cellules.push(`${l} ${r.toFixed(2)}`);
     }
-    console.log(`${ax.titre.padEnd(11)} pente codée ${ax.pente.toFixed(4)}  remesurée ${p.toFixed(4)}  | hétérogénéité chi2 ${chi.toFixed(1)} (ddl ${groupe(i).length - 1})` +
-      ` | résidu hors bruit : ${cellules.join(', ') || 'aucun championnat'}`);
+    console.log(`${ax.titre.padEnd(11)} pente codée ${ax.pente.toFixed(4)}${ax.pentesChamp ? ' (+ par championnat)' : ''}  remesurée ${p.toFixed(4)}` +
+      `  | τ² ${tau2.toFixed(4)} (K = bruit / τ² ${tau2 ? (bruit / tau2).toFixed(2) : '∞'})` +
+      `  | résidu du code, chi2 ${chi.toFixed(1)} (ddl ${par.length - 1}), hors bruit : ${cellules.join(', ') || 'aucun championnat'}`);
+    if (tau2 > 0 && (ax.pentesChamp || process.argv.includes('--detail')))
+      for (const q of par) { const w = tau2 / (tau2 + q.se2); console.log(`    ${q.l.padEnd(24)} brute ${q.b.toFixed(4)}  poids ${w.toFixed(2)}  rétrécie ${(w * q.b + (1 - w) * p).toFixed(4)}  codée ${ax.pentesChamp && ax.pentesChamp[q.l] != null ? ax.pentesChamp[q.l].toFixed(4) : '—'}`); }
   });
 })().catch(e => { console.error(e.message); process.exit(1); });

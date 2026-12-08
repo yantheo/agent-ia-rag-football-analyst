@@ -304,19 +304,25 @@
   // est le contrôle par championnat : 3 cases sur 80 (8 axes × 10 championnats) au-delà du seuil de bruit, pour ~4
   // attendues par hasard. Mesurée sur le z brut, la pente sur-corrigeait (les z extrêmes de la MAD pèsent dans la
   // régression, la note les comprime : Duels −0,14).
-  // Limite connue : pente commune aux 10 championnats, fausse pour Centres (voir l'axe).
+  // Pente commune aux 10 championnats, sauf Centres (pente par championnat rétrécie, voir l'axe).
   const POLY_AXES = [
     { key: 'creation', titre: 'Création', pente: 0.7062, parts: [[tirsM, 1], [passesClesM, 1]],
       unite: 'tirs / match', brut: x => un(tirsM(x)),
       det: x => `${un(tirsM(x))} tirs et ${un(passesClesM(x))} passes menant à un tir par match` },
     // 2026-12-07 (variante 8 axes) : dimension C3 de l'ACP. VOLUME par match, pas le ratio de l'article (centres / touches du
     // dernier tiers : r possession +0,67, avoir le ballon gonfle le dénominateur) ; corners compris (aucun décompte séparé).
-    // ATTENTION (08/12) : le TEXTE « centres » (titre, trait, badge d'écart) est PEU FIABLE en Ligue 1 et en Liga. Effets
-    // de niveau opposés selon le championnat (note brute / Elo : +0,66 Serie A, +0,54 Süper Lig, +0,56 Eredivisie ;
-    // −0,42 Ligue 1, −0,37 Liga ; hétérogénéité p = 0,005) : la pente commune est la moyenne de deux effets contraires et
-    // sous-estime les grosses équipes de Ligue 1 et de Liga (résidu −0,57 / −0,56). Correctif prévu (TODO.md, en tête) :
-    // pente par championnat rétrécie vers la pente globale (K = var_bruit / var_vraie). Le polygone brut n'est pas concerné.
+    // Pente « attendu » PAR CHAMPIONNAT, RÉTRÉCIE vers la pente globale (08/12). Seul axe dans ce cas : effets de niveau
+    // opposés selon le championnat (note brute / Elo : +0,66 Serie A, +0,56 Eredivisie, +0,54 Süper Lig ; −0,42 Ligue 1,
+    // −0,37 Liga ; hétérogénéité chi2 23,4 pour 9 ddl, p = 0,005). Avec la pente commune (0,2355), moyenne de deux effets
+    // contraires, le texte « centres » sous-estimait les grosses équipes de Ligue 1 et de Liga (résidu −0,57 / −0,56).
+    // Rétrécissement empirique (Bayes) : b* = w × b_championnat + (1 − w) × b_global, w = τ² / (τ² + se²) — soit
+    // K = se² / τ² = variance du bruit / variance vraie, comme SHRINK_K ailleurs ; τ² = variance observée des 10 pentes
+    // (0,151) − bruit moyen (0,069) = 0,083. Poids de 0,26 (Ligue 2, se 0,49) à 0,80 (Serie A). Pas de pente brute par
+    // championnat (n = 18 : surajustement), pas de pente nulle (trois championnats solidement positifs).
+    // Championnat absent de la table : pente globale. À remesurer avec `node tools/recaler_pentes_style.js`.
     { key: 'cotes', titre: 'Centres', pente: 0.2355, parts: [[centresM, 1]],
+      pentesChamp: { 'Liga Portugal Betclic': 0.2635, 'Championship': 0.3977, "Ligue 1 McDonald's": -0.1609, 'Ligue 2': 0.1964,
+        'Süper Lig': 0.4669, 'Liga': -0.1480, 'Serie A': 0.4836, 'Eredivisie': 0.4734, 'Bundesliga': 0.2153, 'Premier League': 0.2827 },
       unite: 'centres / match', brut: x => un(centresM(x)),
       det: x => `${un(centresM(x))} centres et corners par match (corners compris)` },
     { key: 'percussion', titre: 'Dribbles', pente: 0.4257, parts: [[x => x.dribbles_reussis, 1]],
@@ -397,6 +403,8 @@
   // sur 192 équipes. L'écart val − att = le style (la version « nette du niveau », val résidualisée, a été écartée :
   // le PSG y paraissait petit, moins parlant pour comparer des équipes).
   // eloData : elo-clubs.json complet ({ equipes, moyennes_championnats }) ; sans « equipes » : pas d'attendu (att null).
+  // Pente de l'attendu : par championnat si l'axe en a une (Centres, rétrécie), sinon la pente globale.
+  const pentePour = (ax, championnat) => ax.pentesChamp && ax.pentesChamp[championnat] != null ? ax.pentesChamp[championnat] : ax.pente;
   function polygone(teamId, league, eloData) {
     const t = league.find(x => x.team_id === teamId);
     if (!t) return null;
@@ -412,7 +420,7 @@
         const comp = zLigueRobuste(league.filter(x => ids.includes(x.team_id)), x => zs.reduce((a, m) => a + m.get(x.team_id), 0) / zs.length);
         val = noteDouce(comp.get(teamId));
       }
-      const att = val == null || eloMoy == null || !ok(eloDe(t)) ? null : noteDouce(ax.pente * (eloDe(t) - eloMoy) / 100);
+      const att = val == null || eloMoy == null || !ok(eloDe(t)) ? null : noteDouce(pentePour(ax, t.championnat) * (eloDe(t) - eloMoy) / 100);
       let det = null; try { det = val == null ? null : ax.det(t); } catch { det = null; }
       let brut = null; try { brut = val == null ? null : ax.brut(t); } catch { brut = null; }
       return { key: ax.key, titre: ax.titre, unite: ax.unite, val, att, det, brut, fiabilite: FIABILITE[ax.key] };
@@ -641,7 +649,7 @@
 
   root.StyleJeu = { AXES: POLY_AXES, POLY_AXES, COLONNES, profil, verdict, resume, choixTitre, redaction, phrase, proseHTML,
     TITRES_PAIRE, TITRES_POSITIF_SEUL, TITRES_NEGATIF_SEUL, SANS_SIGNATURE, PTS_PAR_BUT, NOTE, NOTE_POLY, COMMENT_LIRE, commentLireHTML, polygone, polygoneSVG, avecAttendu, tableauPoly, carteMatch, chargerCarteMatch, chargerMatch, RES_AXES, resultats, resultatsHTML,
-    PENTA_AXES, pentagone, pentagoneHTML, noteDouce };
+    PENTA_AXES, pentagone, pentagoneHTML, noteDouce, pentePour };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Auto-tests de la prose : `node style-jeu.js` (rien ne s'exécute dans le navigateur).
@@ -742,6 +750,18 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   verif('MAD : l\'équipe médiane du championnat reste près de 70', Math.abs(drib('d8') - 70) <= 2, drib('d8'));
   const pentaAvec = S.pentagone('d16', lgDrib.map(t => ({ ...t, buts_pour: 10 + +t.team_id.slice(1), buts_contre: 12, tirs_cadres: 4, forme_recente_championnat: ['V', 'N', 'D', 'V', 'N'] })), {});
   verif('pentagone non concerné par la MAD (Attaque = écart-type classique)', pentaAvec && pentaAvec[0].val != null, pentaAvec && pentaAvec[0]);
+  // Centres : pente de l'attendu par championnat, rétrécie (08/12)
+  const axC = S.POLY_AXES.find(a => a.key === 'cotes');
+  verif('Centres : pente rétrécie en Ligue 1 (négative) et globale pour un championnat absent de la table',
+    S.pentePour(axC, "Ligue 1 McDonald's") < 0 && S.pentePour(axC, 'Coupe inconnue') === axC.pente && S.pentePour(S.POLY_AXES[0], 'Serie A') === S.POLY_AXES[0].pente);
+  verif('Centres : chaque pente rétrécie est entre la pente globale et 0,7 en valeur absolue (pas de pente brute extrême)',
+    Object.values(axC.pentesChamp).every(v => Math.abs(v) < 0.7));
+  const lgC = Array.from({ length: 18 }, (_, i) => ({ team_id: 'c' + i, equipe: 'C' + i, championnat: "Ligue 1 McDonald's", matchs_joues: 13,
+    stats_avancees: { 'games played': { total: 13 }, 'successful crosses & corners': { total: 60 + i }, 'unsuccessful crosses & corners': { total: 150 } } }));
+  const eloC = { equipes: Object.fromEntries(lgC.map((t, i) => [t.team_id, { elo: 1500 + 20 * i }])) };
+  const attC = id => (S.polygone(id, lgC, eloC).find(a => a.key === 'cotes') || {}).att;
+  verif('Centres en Ligue 1 : la meilleure équipe est attendue SOUS 70, la plus faible au-dessus (les grosses équipes y centrent moins)',
+    attC('c17') != null && attC('c17') < 70 && attC('c0') > 70, [attC('c0'), attC('c17')]);
   verif('pentagone : SVG à 5 axes', (S.pentagoneHTML({ equipe: 'A' }, { equipe: 'B' }, PE, PE).match(/<line /g) || []).length === 5);
   const R = S.resultats('t5', ligue.map((t, i) => ({ ...t, buts_pour: 10 + i, buts_contre: 12 - i, tirs_cadres: 4, forme_recente_championnat: ['V', 'N', 'D', 'V', 'V'] })), eloL);
   verif('résultats : Attaque / Défense / Forme + Elo et rang', R.lignes.length === 3 && R.elo === 1650 && R.rangElo === 7 && R.nElo === 12, R);
