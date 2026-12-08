@@ -15,7 +15,7 @@
            Deux surfaces (page, surface surélevée), des filets plutôt que des bordures.
            Typo : Archivo pour titres et chiffres (chiffres tabulaires), Source Sans 3 pour la prose. Grille de 8 px. */
         :root {
-            --fond: #0c100f;
+            --fond: #0a0f0d;
             --surface: #141a18;
             --filet: rgba(255, 255, 255, 0.08);
             --filet-fort: rgba(255, 255, 255, 0.14);
@@ -36,6 +36,15 @@
         a { color: inherit; }
         a:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
         .num, .eq-meta, .dos td.v, .radar-tab td.n, .rank { font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
+        /* Fond dégradé vert du site, gardé à la demande de l'utilisateur (08/12) : ambiance, pas un signal (la règle « vert =
+           résultats » vaut pour le texte et les marques). */
+        .bg-pattern {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(34, 197, 94, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
+        }
+        main { position: relative; z-index: 1; }
         .container { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
         main { padding-block: 32px 64px; }
         html header.barre .barre-in { max-width: 1100px; } /* même colonne que le contenu */
@@ -144,6 +153,7 @@
     <link rel="stylesheet" href="barre-nav.css?v=2026-12-08">
 </head>
 <body>
+    <div class="bg-pattern"></div>
 
     <header class="barre">
 
