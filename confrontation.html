@@ -91,6 +91,14 @@
         .radar-tab th.cote { padding-left: 12px; }
         .radar-tab td.n.ext { color: var(--ext); }
         .radar-tab td.sep { padding-left: 16px; }
+        /* Tableaux en miroir : domicile à gauche, axe au centre, extérieur à droite */
+        .radars-match .radar-tab th.g, .radars-match .radar-tab td.g { text-align: left; }
+        .radars-match .radar-tab th.d, .radars-match .radar-tab td.d { text-align: right; }
+        .radars-match .radar-tab th.mid, .radars-match .radar-tab td.mid { text-align: center; padding: 5px 12px; color: var(--t2); }
+        .radars-match .radar-tab td.mid small { text-align: center; }
+        .radars-match .radar-tab td.n { text-align: center; width: 2.6em; }
+        .radars-match .radar-tab td.vb.g { text-align: left; padding-left: 0; padding-right: 8px; }
+        .radars-match .radar-tab td.vb.d { text-align: right; padding-left: 8px; }
         .prose-match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 40px; margin: 8px 0 16px; }
         .prose-match.carac { margin: 0 0 40px; }
         .prose-match.carac .sj-titre { font-family: var(--f-chiffres); font-weight: 700; font-size: 1.125rem; color: var(--t1); margin-bottom: 8px; line-height: 1.3; }
@@ -692,12 +700,13 @@
         }
         function radarsHTML(home, away, d) {
             const leg = `<div class="radar-leg"><span><i></i>${esc(home.equipe)}</span><span class="ext"><i></i>${esc(away.equipe)}</span></div>`;
-            const tete = `<thead><tr><th>Axe</th><th class="cote dom-c">${esc(home.equipe)}</th><th class="cote ext-c">${esc(away.equipe)}</th></tr></thead>`;
+            // Tableaux en miroir (08/12, demande de l'utilisateur) : domicile à gauche, axe au centre, extérieur à droite.
+            const tete = `<thead><tr><th class="cote dom-c g">${esc(home.equipe)}</th><th class="mid">Axe</th><th class="cote ext-c d">${esc(away.equipe)}</th></tr></thead>`;
             const blocs = [];
             if (d.pentaH || d.pentaA) {
                 const svg = StyleJeu.polygoneSVG([{ scores: d.pentaH, cls: 'home', nom: home.equipe }, { scores: d.pentaA, cls: 'away', nom: away.equipe }], StyleJeu.PENTA_AXES);
                 const v = (s, i) => s && s[i].val != null ? s[i].val : '—';
-                const lignes = StyleJeu.PENTA_AXES.map((ax, i) => `<tr><td class="ax">${esc(ax.titre)}</td><td class="n dom-c">${v(d.pentaH, i)}</td><td class="n ext">${v(d.pentaA, i)}</td></tr>`).join('');
+                const lignes = StyleJeu.PENTA_AXES.map((ax, i) => `<tr><td class="n dom-c g">${v(d.pentaH, i)}</td><td class="ax mid">${esc(ax.titre)}</td><td class="n ext d">${v(d.pentaA, i)}</td></tr>`).join('');
                 blocs.push(`<div class="radar"><h3>Performance<span>ce que valent les deux équipes</span></h3>
                     <div class="radar-corps"><div>${svg}${leg}</div><table class="radar-tab">${tete}<tbody>${lignes}</tbody></table></div>
                     <p class="radar-note">Note de 40 à 99, 70 = équipe moyenne de son championnat. Attaque (buts et tirs cadrés), Défense (buts encaissés)
@@ -706,10 +715,13 @@
             }
             if (d.polyH || d.polyA) {
                 const svg = StyleJeu.polygoneSVG([{ scores: d.polyH, cls: 'home', nom: home.equipe }, { scores: d.polyA, cls: 'away', nom: away.equipe }]);
-                const cell = (s, i, cls) => { const a = s && s[i]; if (!a || a.val == null) return `<td class="n ${cls}">—</td><td></td><td></td>`;
-                    return `<td class="n ${cls}">${a.val}</td><td class="e">${ecartHTML(a)}</td><td class="vb" title="${esc(a.det || '')}">${esc(a.brut ?? '')}</td>`; };
-                const lignes = StyleJeu.POLY_AXES.map((ax, i) => `<tr><td class="ax">${esc(ax.titre)}<small>${esc(ax.unite || '')}</small></td>${cell(d.polyH, i, 'dom-c')}${cell(d.polyA, i, 'ext sep')}</tr>`).join('');
-                const teteS = `<thead><tr><th>Axe</th><th class="cote dom-c" colspan="3">${esc(home.equipe)}<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small></th><th class="cote ext-c" colspan="3">${esc(away.equipe)}<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small></th></tr></thead>`;
+                const cell = (s, i, cote) => { const a = s && s[i]; if (!a || a.val == null) return cote === 'g' ? '<td class="vb g"></td><td class="e"></td><td class="n dom-c">—</td>' : '<td class="n ext">—</td><td class="e"></td><td class="vb d"></td>';
+                    const n = `<td class="n ${cote === 'g' ? 'dom-c' : 'ext'}">${a.val}</td>`, e = `<td class="e">${ecartHTML(a)}</td>`, vb = `<td class="vb ${cote}" title="${esc(a.det || '')}">${esc(a.brut ?? '')}</td>`;
+                    return cote === 'g' ? vb + e + n : n + e + vb; };
+
+                const lignes = StyleJeu.POLY_AXES.map((ax, i) => `<tr>${cell(d.polyH, i, 'g')}<td class="ax mid">${esc(ax.titre)}<small>${esc(ax.unite || '')}</small></td>${cell(d.polyA, i, 'd')}</tr>`).join('');
+                const sousT = '<small style="display:block;font-weight:400;color:var(--t3)">valeur · écart à son niveau · note</small>', sousTd = '<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small>';
+                const teteS = `<thead><tr><th class="cote dom-c g" colspan="3">${esc(home.equipe)}${sousT}</th><th class="mid">Axe</th><th class="cote ext-c d" colspan="3">${esc(away.equipe)}${sousTd}</th></tr></thead>`;
                 blocs.push(`<div class="radar"><h3>Style<span>comment elles jouent</span></h3>
                     <div class="radar-corps"><div>${svg}${leg}</div><table class="radar-tab">${teteS}<tbody>${lignes}</tbody></table></div></div>`);
             }
