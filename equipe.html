@@ -117,20 +117,6 @@
         .score-res { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 0.8125rem; margin: 1px; color: #fff; font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
         .note { color: var(--t3); font-size: 0.8125rem; margin-top: 32px; max-width: 100ch; }
 
-        /* ---------- Anciennes cartes (retirées par l'étape « dossier ») ---------- */
-        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-        .card { background: var(--surface); border-radius: 12px; overflow: hidden; min-width: 0; }
-        .card-title { padding: 12px 16px; font-family: var(--f-chiffres); font-weight: 700; font-size: 1rem; border-bottom: 1px solid var(--filet); }
-        .card table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
-        .card td { padding: 7px 16px; border-bottom: 1px solid var(--filet); vertical-align: top; }
-        .card tr:last-child td { border-bottom: 0; }
-        .card td.k { color: var(--t2); }
-        .card td.v { text-align: right; font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
-        .card td.v.txt { font-family: var(--f-texte); }
-        .card.wide { grid-column: 1 / -1; }
-        @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-
         /* ---------- Liste des équipes (sans ?team=) ---------- */
         .leagues { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px 32px; }
         .league-list h3 { font-family: var(--f-chiffres); font-size: 1rem; padding-bottom: 8px; border-bottom: 1px solid var(--filet-fort); margin-bottom: 4px; }
@@ -294,8 +280,9 @@
     return `<tr><td class="k">${label}</td><td class="v">${s.pts} pts · ${s.v}/${s.n}/${s.d} · ${s.bp}-${s.bc}
       <span class="rank" title="Position au classement ${label.toLowerCase()}">${s.position}<sup>${s.position === 1 ? 'er' : 'e'}</sup></span></td></tr>`;
   }
+  // Dossier (refonte 08/12) : une grille dense, sections titrées, libellé à gauche, valeur et rang à droite — plus de cartes.
   function card(title, rows) {
-    return `<div class="card"><div class="card-title">${title}</div><table><tbody>${rows.join('')}</tbody></table></div>`;
+    return `<section><h3>${title}</h3><table><tbody>${rows.join('')}</tbody></table></section>`;
   }
   function row(label, value, rank, txt) {
     return `<tr><td class="k">${label}</td><td class="v${txt ? ' txt' : ''}">${value}${rankHTML(rank)}</td></tr>`;
@@ -377,7 +364,9 @@
         StyleJeu.resultats(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }),
         StyleJeu.polygone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }), prof)}
 
-      <div class="grid">
+      <h2 class="section-titre">Le dossier</h2>
+      <p class="section-sous">Toutes les stats de la saison, avec le rang dans le championnat à côté de chaque valeur.</p>
+      <div class="dos">
         ${card('Classement', [
           row('Position', `${t.position ?? '—'}`, null),
           row('Points', num(t.points), R(x => x.points)),
@@ -391,7 +380,7 @@
           row('Championnat', formePills(t.forme_recente_championnat), null, true),
           row('Toutes compétitions', formePills(t.forme_recente_globale), null, true),
           row('Scores récents', scoresHTML(t.scores_recents, t.forme_recente_championnat), null, true),
-          `<tr><td colspan="2" class="k" style="font-size:0.75rem">Du plus récent (à gauche) au plus ancien. Scores au format domicile - extérieur.</td></tr>`,
+          `<tr><td colspan="2" class="note-ligne">Du plus récent (à gauche) au plus ancien. Scores au format domicile - extérieur.</td></tr>`,
         ])}
         ${card('Attaque', [
           row('Profil offensif', esc(t.profil_offensif || '—'), null, true),
