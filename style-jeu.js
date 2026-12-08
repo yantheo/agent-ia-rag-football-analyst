@@ -319,6 +319,11 @@
     // K = se² / τ² = variance du bruit / variance vraie, comme SHRINK_K ailleurs ; τ² = variance observée des 10 pentes
     // (0,151) − bruit moyen (0,069) = 0,083. Poids de 0,26 (Ligue 2, se 0,49) à 0,80 (Serie A). Pas de pente brute par
     // championnat (n = 18 : surajustement), pas de pente nulle (trois championnats solidement positifs).
+    // RÉSIDU LOCAL VOULU : après rétrécissement, la corrélation (note − attendu) / Elo reste −0,30 en Ligue 1 et −0,21 en Liga
+    // (contre −0,57 / −0,56 avant), dans le bruit (seuil ±0,48 / ±0,45). C'est NORMAL et ne doit pas être « corrigé » : une
+    // pente rétrécie n'annule pas le résidu local, sinon elle n'aurait pas rétréci (ce serait la pente brute du championnat,
+    // surajustée à n = 18). Effet visible : attendu en Centres de PSG et de Barcelone 78 -> 65 (une grosse équipe centre peu
+    // en Ligue 1 et en Liga) ; PSG n'est plus faussement « en dessous de son niveau ».
     // Championnat absent de la table : pente globale. À remesurer avec `node tools/recaler_pentes_style.js`.
     { key: 'cotes', titre: 'Centres', pente: 0.2355, parts: [[centresM, 1]],
       pentesChamp: { 'Liga Portugal Betclic': 0.2635, 'Championship': 0.3977, "Ligue 1 McDonald's": -0.1609, 'Ligue 2': 0.1964,
