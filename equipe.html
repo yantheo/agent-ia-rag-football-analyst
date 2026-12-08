@@ -74,6 +74,16 @@
         .etiquette .palier { color: var(--t1); font-weight: 600; }
         .etiquette small { color: var(--t3); font-size: 0.875rem; }
         .chip { font-size: 0.8125rem; padding: 1px 8px; border-radius: 100px; color: var(--t2); border: 1px solid var(--filet-fort); }
+        /* Points forts / faibles : deux listes sobres, rang à gauche (même format que le dossier), sans couleur */
+        .points { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 40px; max-width: 820px; }
+        .pts h3 { font-family: var(--f-chiffres); font-size: 1rem; font-weight: 700; padding-bottom: 6px; border-bottom: 1px solid var(--filet-fort); }
+        .pts ul { list-style: none; }
+        .pts li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--filet); font-size: 0.9375rem; }
+        .pt-rang { color: var(--t1); font-weight: 700; }
+        .pt-lib { color: var(--t2); }
+        .pt-val { color: var(--t1); }
+        .pts-vide { color: var(--t3); font-size: 0.9375rem; padding: 6px 0; }
+        @media (max-width: 640px) { .points { grid-template-columns: minmax(0, 1fr); } }
         .today { margin-top: 16px; font-size: 0.9375rem; color: var(--t2); }
         .today a { color: var(--t1); font-weight: 600; text-decoration: underline; text-decoration-color: var(--filet-fort); text-underline-offset: 3px; }
         .today.alerte { color: var(--t1); }
@@ -276,6 +286,19 @@
     return `<div class="verdict">${titre ? `<h2>${titre}</h2>` : ''}<div class="preuve">${preuve}</div></div>`;
   }
 
+  // ---- Points forts / points faibles (08/12) : les stats du dossier où l'équipe est dans les 3 premiers (ou les 3 derniers)
+  // de son championnat, mêmes valeurs et mêmes rangs que le dossier. Sélection par le code, aucun texte généré.
+  const TOP = 3, MAX_POINTS = 4;
+  function pointsHTML(items, n) {
+    const ord = r => `${r}<sup>${r === 1 ? 'er' : 'e'}</sup>`;
+    const li = x => `<li><span class="pt-rang num">${ord(x.rank)}/${x.n}</span><span class="pt-lib">${x.label}</span><span class="pt-val num">${x.valeur}</span></li>`;
+    const forts = items.filter(x => x.rank <= TOP).sort((a, b) => a.rank - b.rank || a.i - b.i).slice(0, MAX_POINTS);
+    const faibles = items.filter(x => x.rank > x.n - TOP).sort((a, b) => b.rank - a.rank || a.i - b.i).slice(0, MAX_POINTS);
+    const bloc = (titre, l, vide) => `<div class="pts"><h3>${titre}</h3>${l.length ? `<ul>${l.map(li).join('')}</ul>` : `<p class="pts-vide">${vide}</p>`}</div>`;
+    return `<div class="points">${bloc('Points forts', forts, `Aucune stat dans les ${TOP} premiers du championnat.`)}`
+      + `${bloc('Points faibles', faibles, `Aucune stat dans les ${TOP} derniers du championnat.`)}</div>`;
+  }
+
   function formePills(arr) {
     if (!Array.isArray(arr) || !arr.length) return '—';
     return arr.map(r => `<span class="pill-res ${esc(r)}">${esc(r)}</span>`).join('');
@@ -350,6 +373,21 @@
     const finition = t.tirs_cadres > 0 && t.moyenne_buts_marques != null ? t.moyenne_buts_marques / t.tirs_cadres : null;
     const R = (get, lower) => rankOf(t, league, get, lower);
     const perMatch = k => x => x.matchs_joues ? x[k] / x.matchs_joues : null;
+    // Candidats aux points forts / faibles : les stats classées du dossier (même valeur affichée, même rang).
+    const split = (k, label) => { const o = parseJson(t[k]); return o && o.position ? { label, valeur: `${o.pts} pts`, rank: o.position, n: league.length } : null; };
+    const pointsItems = [
+      ['Points par match', num(ppm), R(x => x.matchs_joues ? x.points / x.matchs_joues : null)],
+      ['Buts par match', num(t.moyenne_buts_marques), R(perMatch('buts_pour'))],
+      ['Tirs cadrés par match', num(t.tirs_cadres, 1), R(x => x.tirs_cadres)],
+      ['Encaissés par match', num(t.moyenne_buts_encaisses), R(perMatch('buts_contre'), true)],
+      ['Différence de buts', (diff > 0 ? '+' : '') + diff, R(x => (x.buts_pour ?? 0) - (x.buts_contre ?? 0))],
+      ['Possession', t.possession_en_pourcentage != null ? t.possession_en_pourcentage + ' %' : '—', R(x => x.possession_en_pourcentage)],
+      ['Précision des passes', t.precision_passes_en_pourcentage != null ? t.precision_passes_en_pourcentage + ' %' : '—', R(x => x.precision_passes_en_pourcentage)],
+      ['Dribbles réussis par match', num(t.dribbles_reussis, 1), R(x => x.dribbles_reussis)],
+      ['Cartons jaunes', num(t.cartons_jaunes), R(x => x.cartons_jaunes, true)],
+    ].filter(([, , r]) => r).map(([label, valeur, r]) => ({ label, valeur, rank: r.rank, n: r.n }))
+      .concat([split('classement_domicile', 'Classement à domicile'), split('classement_exterieur', 'Classement à l\'extérieur')].filter(Boolean))
+      .map((x, i) => ({ ...x, i }));
 
     // Lien vers la page du match (confrontation.html en mode « Match du jour », retour vers cette fiche)
     const lienMatch = m => m.match_id ? `confrontation.html?${new URLSearchParams({ dom: m.team_id_domicile, ext: m.team_id_exterieur, match: m.match_id, src: 'equipe', team: t.team_id })}` : null;
@@ -367,6 +405,7 @@
         </div>
         ${todayHTML}${stale}
         ${verdictHTML(t, prof)}
+        ${pointsHTML(pointsItems)}
         <div class="etiquettes">
           ${etiquetteHTML('Niveau', t.etat_fiabilite, false)}
           ${etiquetteHTML('Forme', t.forme_championnat, true)}
