@@ -40,7 +40,7 @@ Pages actuelles :
   championnat). **Refonte du 2026-12-08** (« la page descend du jugement vers la preuve ») : (1) **verdict** en tete — nom
   (filet aux couleurs du club, `couleurs-clubs.json`, gris si absent), ligne d'infos (championnat, rang, points, matchs,
   V/N/D, mise a jour), titre = palier de niveau + titre du Style de jeu, puis trait / « Ce qui manque » / « Ce qui
-  inquiete » (chaines de `StyleJeu.redaction`, rien n'est genere dans la page), nuances de niveau et forme ; (2)
+  inquiete » et « Point fort » (chaines de `StyleJeu.redaction`, rien n'est genere dans la page), nuances de niveau et forme ; (2)
   **Performance et style** cote a cote, meme dessin (`polygoneSVG`), tableau a droite de chaque radar ; ecart a son niveau =
   signe + barre grise depuis le centre ; (3) **le dossier** : grille dense (classement, forme, attaque, defense, jeu, joueurs
   cles) avec le **rang dans le championnat** a cote de chaque valeur. **Systeme visuel** : vert / ambre / rouge reserves aux
@@ -602,7 +602,10 @@ Huit axes de **comportement**, dans l'ordre de l'octogone (cle interne entre par
   converti en buts / points **seulement pour les tirs** (reussite par tir du championnat x 0,63 pt / but, `PTS_PAR_BUT`,
   mesure sur 2 159 equipes-saisons football-data ; aucun lien mesure pour les autres axes). « Ce qui inquiete » = reussite
   au-dessus du championnat de plus de 1,5 erreur-type binomiale, sinon tirs cadres crees / but encaisse dans le quart le plus
-  faible, sinon omis.
+  faible, sinon omis. **« Point fort »** (08/12, pendant de « Ce qui manque », demande de l'utilisateur) : l'axe ou l'equipe est
+  le mieux classee dans son championnat (tiers superieur), hors axes deja dans le trait et hors axes nettement sous son niveau
+  (z <= -0,5) ; mesure + rang + « au-dessus / a la hauteur de ce qu'on attend a son niveau » ; pour la Creation au-dessus de
+  son niveau, tirs de plus convertis en buts et points (meme regle que le levier). 162 equipes sur 192 en ont un.
 - Regles : mots interdits dans les phrases « pressing », « bloc haut », « bloc bas », « jeu direct » (l'axe peut s'appeler
   Pressing ; la ligne « Ce qui manque » cite la mesure) ; chaque phrase contient un chiffre ou un nom propre.
 - **Fragilite connue (TODO 1d)** : les seuils 0,5 / 1 pesent plus que la donnee (70 titres sur 192 ont bascule au passage a

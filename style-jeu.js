@@ -215,6 +215,22 @@
       // (la mesure, pas le nom de l'axe : « Pressing » ne doit jamais apparaître dans la prose)
       // (axe déjà décrit dans le trait : ligne omise, elle répéterait les mêmes chiffres)
     }
+    // Point fort (08/12, demande de l'utilisateur) : le pendant de « Ce qui manque ». L'axe du Style de jeu où l'équipe est
+    // le MIEUX CLASSÉE dans son championnat (tiers supérieur), hors axes déjà décrits dans le trait et hors axes nettement
+    // sous son niveau (z <= -0,5 : ce ne serait pas un point fort). Phrase : la mesure et le rang, puis la situation par
+    // rapport à son niveau. Conversion en buts / points SEULEMENT pour les tirs (Création), comme le levier.
+    let atout = null;
+    const dejaDit = new Set([pos, neg].filter(Boolean).map(a => a.ax.key));
+    const forts = prof.axes.filter(a => a.z != null && a.rang != null && a.n && a.rang <= Math.ceil(a.n / 3) && a.z > -0.5 && !dejaDit.has(a.ax.key))
+      .sort((a, b) => a.rang - b.rang || b.z - a.z);
+    const fort = forts[0];
+    if (fort) {
+      const v = VALEUR[fort.ax.key](fort), debut = `${v[0].toUpperCase() + v.slice(1)}, ${ord(fort.rang)} ${de(L)}`;
+      if (fort.ax.key === 'creation' && ctx && ctx.convTirL && prof.tirsAttendus != null && prof.tirs != null && prof.tirs - prof.tirsAttendus >= 0.5) {
+        const ecart = prof.tirs - prof.tirsAttendus, buts = ecart * ctx.convTirL * ctx.matchsSaison;
+        atout = `${debut} : ${nb(ecart)} ${ecart >= 2 ? 'tirs' : 'tir'} de plus par match que ce qu'on attend à son niveau. À la réussite moyenne ${de(L)} (${pct(ctx.convTirL)} des tirs), c'est ${nb(buts, 0)} buts et environ ${Math.round(buts * PTS_PAR_BUT)} points de plus sur une saison de ${ctx.matchsSaison} matchs.`;
+      } else atout = `${debut}, ${fort.z >= 0.5 ? 'au-dessus de ce qu\'on attend' : 'à la hauteur de ce qu\'on attend'} à son niveau.`;
+    }
     // Risque : la réussite si elle dépasse nettement celle du championnat ; sinon un rapport tirs cadrés créés / but
     // encaissé dans le quart le plus faible du championnat ; sinon rien (ligne omise, jamais inventée).
     let risque = null;
@@ -225,19 +241,19 @@
       else if (Number.isFinite(ctx.ratio) && ctx.rangRatioFaible <= Math.ceil(ctx.nRatio / 4))
         risque = `${nb(ctx.ratio)} tirs cadrés créés par but encaissé, ${ctx.rangRatioFaible === 1 ? 'le rapport le plus faible' : ord(ctx.rangRatioFaible) + ' rapport le plus faible'} ${de(L)}.`;
     }
-    return { titre, titreComplet, trait, condense, levier, risque };
+    return { titre, titreComplet, trait, condense, atout, levier, risque };
   }
   // Texte brut (payload n8n à venir). null si pas de profil.
   function phrase(prof) {
     const r = redaction(prof);
     if (!r) return null;
-    return [`${r.titreComplet}.`, r.trait, r.levier && `Ce qui manque : ${r.levier}`, r.risque && `Ce qui inquiète : ${r.risque}`].filter(Boolean).join(' ');
+    return [`${r.titreComplet}.`, r.trait, r.atout && `Point fort : ${r.atout}`, r.levier && `Ce qui manque : ${r.levier}`, r.risque && `Ce qui inquiète : ${r.risque}`].filter(Boolean).join(' ');
   }
   // HTML de la prose. plie = true (page d'un match) : titre + trait condensé sur une ligne, le reste derrière « Déplier ».
   function proseHTML(prof, { plie = false } = {}) {
     const r = redaction(prof);
     if (!r) return '<div class="sj-sum">Pas assez de données pour ce championnat.</div>';
-    const corps = [r.trait && `<p>${esc(r.trait)}</p>`, r.levier && `<p><b>Ce qui manque</b> — ${esc(r.levier)}</p>`,
+    const corps = [r.trait && `<p>${esc(r.trait)}</p>`, r.atout && `<p><b>Point fort</b> — ${esc(r.atout)}</p>`, r.levier && `<p><b>Ce qui manque</b> — ${esc(r.levier)}</p>`,
       r.risque && `<p><b>Ce qui inquiète</b> — ${esc(r.risque)}</p>`].filter(Boolean).join('');
     if (plie) return `<div class="sj-sum"><b>${esc(r.titreComplet)}</b> — ${esc(r.condense)}.</div>${corps ? `<details class="sj-deplier"><summary>Déplier</summary>${corps}</details>` : ''}`;
     return `<div class="sj-sum"><div class="sj-titre">${esc(r.titreComplet)}</div>${corps || `<p>${esc(r.condense[0].toUpperCase() + r.condense.slice(1))}.</p>`}</div>`;
@@ -685,6 +701,14 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
     tirs: 10, tirsAttendus: 11.5, ...extra,
     axes: Object.entries(zs).map(([k, z]) => { const ax = S.POLY_AXES.find(a => a.key === k);
       return { ax, z, val: Math.round(70 + 12 * z), att: 70, brut: BRUT[k], valeur: BRUT[k], rang: z > 0 ? 2 : 17, n: 18 }; }) });
+  // Point fort (08/12) : axe le mieux classé (tiers supérieur), hors trait, pas nettement sous son niveau
+  const pf = S.redaction(mk({ controle: 1.4, creation: -1.2, percussion: 0.3, intensite: -0.7 }));
+  verif('point fort : axe le mieux classé hors trait (Dribbles), « à la hauteur » si |z| < 0,5', /^5,6 dribbles réussis par match, 2e de Ligue 1, à la hauteur/.test(pf.atout || ''), pf.atout);
+  verif('point fort : rien si aucun axe dans le tiers supérieur hors trait', S.redaction(mk({ controle: 1.4, creation: -1.2 })).atout === null);
+  verif('point fort : jamais un axe nettement sous son niveau', S.redaction(mk({ controle: 1.4, creation: -1.2, intensite: -0.6 })).atout === null);
+  const pfTirs = S.redaction(mk({ creation: 0.8, controle: -1.1 }, ctxNeutre, { tirs: 13, tirsAttendus: 11 }));
+  verif('point fort : Création au-dessus de son niveau -> tirs de plus, convertis en buts et points', /2,0 tirs de plus par match.*buts et environ \d+ points de plus/.test(pfTirs.atout || ''), pfTirs.atout);
+  verif('phrase : « Point fort : » présent quand il existe', /Point fort : /.test(S.phrase(mk({ controle: 1.4, creation: -1.2, percussion: 0.3 }))));
   verif('paire présente -> titre de la paire', S.redaction(mk({ controle: 1.4, creation: -1.2 })).titre === 'ça ronronne');
   verif('paire absente -> repli sur l\'axe positif', S.redaction(mk({ discipline: 1.3, cotes: -1.1 })).titre === 'ça défend proprement');
   verif('négatif seul', S.redaction(mk({ creation: -1.3, controle: 0.2 })).titre === 'peine à se créer des occasions');

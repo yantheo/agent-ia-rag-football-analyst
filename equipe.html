@@ -195,7 +195,7 @@
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
-<script src="style-jeu.js?v=2026-12-08-pentes8"></script>
+<script src="style-jeu.js?v=2026-12-08-pointfort"></script>
 <script>
 (function () {
   'use strict';
@@ -270,7 +270,7 @@
     const niveau = splitLabel(t.etat_fiabilite).palier;
     const r = prof ? StyleJeu.redaction(prof) : null;
     const titre = [niveau, r && r.titre].filter(Boolean).map(esc).join(' — ');
-    const preuve = r ? [r.trait && `<p>${esc(r.trait)}</p>`, r.levier && `<p><b>Ce qui manque :</b> ${esc(r.levier)}</p>`,
+    const preuve = r ? [r.trait && `<p>${esc(r.trait)}</p>`, r.atout && `<p><b>Point fort :</b> ${esc(r.atout)}</p>`, r.levier && `<p><b>Ce qui manque :</b> ${esc(r.levier)}</p>`,
       r.risque && `<p><b>Ce qui inquiète :</b> ${esc(r.risque)}</p>`].filter(Boolean).join('')
       || `<p>${esc(r.condense[0].toUpperCase() + r.condense.slice(1))}.</p>` : '<p class="sans">Pas assez de données de style pour ce championnat.</p>';
     return `<div class="verdict">${titre ? `<h2>${titre}</h2>` : ''}<div class="preuve">${preuve}</div></div>`;
