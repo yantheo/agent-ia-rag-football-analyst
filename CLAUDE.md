@@ -54,7 +54,8 @@ Pages actuelles :
 - **`confrontation.html?dom=<team_id>&ext=<team_id>[&match=<match_id>]`** — **page unique « un match »**
   (2026-12-05). Deux equipes au choix (toutes ligues) ou un match du calendrier (`&match=`, lien depuis le
   Calendrier et Meilleurs Paris) : en-tete (championnat, heure et chaines si `match`), probabilites `Modele.v3dc`
-  (`modelHTML`, mention si championnats differents, « Favori en méforme »), alertes buteur / passeur, comparaison
+  (`modelHTML`, mention si championnats differents, « Favori en méforme »), alertes buteur / passeur (sous les buts
+  attendus depuis le 08/12), bloc **Caracteristiques** (texte du Style de jeu des deux equipes, avant les radars, 08/12), comparaison
   (`buildComparisonHTML` : Defense & Discipline dont tacles / match sans couleur, Attaque & Finition, Profil &
   Classement avec V/N/D + % de victoires et bilans domicile / exterieur bruts — l'ecart dom / ext d'une equipe est
   encore du hasard a ~6 matchs de chaque cote, Joueurs cles), Style de jeu, bouton « Analyser » -> webhook n8n.
