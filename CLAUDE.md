@@ -660,6 +660,12 @@ variance observee des pentes - bruit moyen (0,083 ; poids 0,26 Ligue 2 a 0,80 Se
 commentaire du code). Exemple : attendu Centres de PSG et Barcelone 78 -> 65. 9 titres et 11 badges changent. Reserve : pentes
 mesurees sur les memes equipes, verification sur les prochains instantanes. Artefact prive « Centres : pente par championnat »
 (claude.ai/artifact/MBsmiqPhVKsn6mcEWkTtWU).
+**Generalise aux 8 axes le meme jour** : table unique `PENTES_CHAMP` (axe -> championnat -> pente retrecie), generee par
+`node tools/recaler_pentes_style.js --code`, plus de chemin reserve a Centres. tau2 = 0 aujourd'hui pour Dribbles, Possession,
+Pressing, Duels (pente globale partout), quasi nul pour Creation (K 11) et Intensite (K 37), reel pour Discipline (K 2,4) et
+Centres (0,8). Effet hors Centres : 5 badges sur 1 344, 15 titres (surtout des equipes au seuil d'un trait marque, cf. TODO 1d).
+Un axe qui deviendrait heterogene (Duels, candidat le plus probable) recoit des pentes locales au prochain recalage, sans
+changer le code — a condition de relancer l'outil (tau2 tronque a 0 : seuil en dessous, continu au-dessus).
 
 ## Branche experimentale `donnees-reelles` (2026-11-07)
 
@@ -702,7 +708,7 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   Stats pentagone en performance seule (Technique sans possession, Physique en taux de duels gagnes) ; prose du Style de jeu
   alignee sur les 8 axes ; silhouette « attendu » retiree du dessin ; accents du tableau de comparaison ; carte Style de jeu
   sans doublons (tableau unique avec badge d'ecart, « Comment lire » replie).
-- **2026-12-08** : noms d affichage : pentagone Technique -> Passes (07/12 au soir), Style de jeu Cotes / Percussion / Controle -> Centres / Dribbles / Possession. Mesure de separation des 8 axes ; Style de jeu en echelle robuste (MAD) + compression douce. Pentes de l'attendu remesurees (outil `tools/recaler_pentes_style.js`) ; Centres : pente par championnat retrecie.
+- **2026-12-08** : noms d affichage : pentagone Technique -> Passes (07/12 au soir), Style de jeu Cotes / Percussion / Controle -> Centres / Dribbles / Possession. Mesure de separation des 8 axes ; Style de jeu en echelle robuste (MAD) + compression douce. Pentes de l'attendu remesurees (outil `tools/recaler_pentes_style.js`) ; pente par championnat retrecie (Centres, puis les 8 axes).
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
   Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du
@@ -716,7 +722,7 @@ coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version c
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
 Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). `polygone-jeu` fusionnee dans
 `main` (avance rapide) puis supprimee le 2026-12-06 ; `style-8-axes`, `pentagone-perf`, `prose-8-axes` et `ux-style-jeu` idem le
-2026-12-07 ; `echelle-robuste`, `pentes-mad` et `centres-retreci` idem le 2026-12-08.
+2026-12-07 ; `echelle-robuste`, `pentes-mad` et `centres-retreci`, `pentes-8-axes` idem le 2026-12-08.
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
