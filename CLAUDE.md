@@ -36,10 +36,18 @@ Pages actuelles :
   que `championnats.html` : "Tous les championnats" par defaut (20 joueurs par tableau), ou un seul
   championnat (10 joueurs — `TOP_N_ALL` / `TOP_N_LEAGUE`), filtre cote client sans nouvelle requete.
 
-- **`equipe.html?team=<team_id>`** — Fiche d'une equipe (menu « Équipes », apres Championnats ; sans `?team=`, liste
-  de toutes les equipes par championnat) : niveau et forme decoupes en palier + nuances, classement (dont domicile /
-  exterieur), forme, attaque, defense, jeu, joueurs cles, avec le **rang dans le championnat** sur chaque stat
-  chiffree ; bloc « Style de jeu » (voir la section dediee) ; menu deroulant de toutes les equipes. Chaque nom
+- **`equipe.html?team=<team_id>`** — Fiche d'une equipe (menu « Équipes » ; sans `?team=`, liste de toutes les equipes par
+  championnat). **Refonte du 2026-12-08** (« la page descend du jugement vers la preuve ») : (1) **verdict** en tete — nom
+  (filet aux couleurs du club, `couleurs-clubs.json`, gris si absent), ligne d'infos (championnat, rang, points, matchs,
+  V/N/D, mise a jour), titre = palier de niveau + titre du Style de jeu, puis trait / « Ce qui manque » / « Ce qui
+  inquiete » (chaines de `StyleJeu.redaction`, rien n'est genere dans la page), nuances de niveau et forme ; (2)
+  **Performance et style** cote a cote, meme dessin (`polygoneSVG`), tableau a droite de chaque radar ; ecart a son niveau =
+  signe + barre grise depuis le centre ; (3) **le dossier** : grille dense (classement, forme, attaque, defense, jeu, joueurs
+  cles) avec le **rang dans le championnat** a cote de chaque valeur. **Systeme visuel** : vert / ambre / rouge reserves aux
+  RESULTATS (pastilles V/N/D, scores) ; tout le reste en trois gris (contraste AA) ; Archivo (titres, chiffres tabulaires) +
+  Source Sans 3 (texte) ; fond degrade vert du site garde (demande de l'utilisateur). Le selecteur d'equipe est dans la barre.
+  Verifie : memes chiffres affiches avant / apres sur 8 equipes, aucun debordement a 400 px. **Mobile** : non retravaille
+  (mission separee, a faire). Chaque nom
   d'equipe est un lien vers cette page (`teamLink()` + CSS `a.team-link`, duplique dans championnats, meilleures /
   pires equipes, buteurs-passeurs et l'en-tete de la comparaison de confrontation).
 
@@ -77,9 +85,13 @@ ces 3 pages.
 **`model.js?v=<date>`** est charge par `confrontation.html`, `meilleurs-paris.html` et `comparaison.html` : a
 chaque modification de `model.js`, changer ce `?v=` dans les 3 pages.
 
-**Header/navigation dupliques dans chaque page** (pas de build, pas d'include) : ajouter une page ou
-modifier le menu implique de modifier le `<nav class="nav-links">` et le CSS `.header-content` de
-toutes les pages. Le menu est centre sous le logo (`flex-direction: column`).
+**Barre de navigation (2026-12-08)** : une seule ligne de ~56 px, alignee a gauche, logo compris, collee en haut
+(`header.barre`). Le balisage est duplique dans chaque page (pas de build, pas d'include) ; le style et le comportement sont
+partages : `barre-nav.css` (charge APRES le `<style>` de la page, ses selecteurs `header.barre ...` l'emportent) et
+`barre-nav.js` (les liens qui ne tiennent pas passent, depuis la fin, dans le menu « Plus » ; le lien actif reste visible).
+Ajouter une page ou modifier le menu = modifier le `<nav class="nav-links">` des 9 pages ; garder les `id` des liens
+(`confrontation.html` bascule l'actif selon la page d'origine). `.barre-outil` accueille une action de page (le selecteur
+d'equipe sur `equipe.html`). Sur telephone, la barre passe de 317 a 57 px.
 
 Ce n'est **pas** un chat libre. Le calendrier (`index.html`) fonctionne ainsi :
 1. Au chargement, le frontend requete directement Supabase (REST, cle anon en dur dans le JS — c'est
@@ -695,7 +707,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   pentes de l'attendu remesurees sur la note (`tools/recaler_pentes_style.js`) puis retrecies par championnat (Centres, puis
   les 8 axes) ; documentation du Style de jeu regroupee en une section ; Championnats : calendrier limite aux matchs du
   jour ; page d'un match avec une equipe hors des championnats suivis (« Pronostic non disponible ») ; Elo ClubElo du 08/12 et
-  instantane du 07/12 (premier avec `stats_avancees`).
+  instantane du 07/12 (premier avec `stats_avancees`) ; refonte visuelle de la fiche equipe (verdict en tete, radars cote a cote, dossier, filet aux
+  couleurs du club) et barre de navigation sur une ligne sur toutes les pages (branche `design-equipe`).
 
 ## Historique git
 
@@ -704,7 +717,7 @@ coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version c
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
 Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). Methode habituelle pour le Style
 de jeu : une branche courte par changement, artefact avant / apres, validation de l'utilisateur, fusion en avance rapide puis
-suppression (11 branches ainsi du 06 au 08/12).
+suppression (12 branches ainsi du 06 au 08/12, dont `design-equipe`).
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
