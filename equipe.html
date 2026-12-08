@@ -161,6 +161,12 @@
         .sj-deplier > summary { cursor: pointer; font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; }
         .sj-deplier[open] > summary { margin-bottom: 8px; }
         .sj-more { border-top: 1px solid rgba(45, 59, 53, 0.6); }
+        /* Stats pentagone (2026-12-08) : dessin à gauche, notes à droite ; empilés sur petit écran */
+        .penta-eq { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 10px 18px 12px; }
+        @media (max-width: 720px) { .penta-eq { grid-template-columns: minmax(0, 1fr); } }
+        .penta-eq .sj-poly-svg { max-width: 380px; margin: 0 auto; }
+        .penta-eq .sj-tab td.det { text-align: left; white-space: normal; color: var(--text-muted); font-size: 0.74rem; }
+        .penta-note { font-size: 0.72rem; color: var(--text-muted); padding: 0 18px 14px; line-height: 1.5; }
         .sj-more > summary { cursor: pointer; padding: 10px 18px; font-size: 0.78rem; color: var(--text-muted); }
         .sj-more > summary:hover { color: var(--text-secondary); }
         .style-note { padding: 10px 16px; font-size: 0.75rem; color: var(--text-muted); }
@@ -315,15 +321,30 @@
   // ---- Style de jeu : calcul dans style-jeu.js (partagé avec index et confrontation) ----
   const { profil: styleProfileId } = StyleJeu;
   const styleProfile = (t, league, elo) => styleProfileId(t.team_id, league, elo);
+  // Stats pentagone (2026-12-08) : même calcul que le bandeau de la page d'un match et que la page Championnats. Remplace le
+  // bloc « Résultats et niveau » de la carte Style de jeu (Attaque / Défense / Forme y avaient les mêmes notes : doublon) ;
+  // la ligne Niveau (Elo ClubElo et rang) y est reprise.
+  function pentaCard(t, penta, res) {
+    if (!penta || penta.every(a => a.val == null)) return '';
+    const svg = StyleJeu.polygoneSVG([{ scores: penta, cls: 'seul', nom: t.equipe }], StyleJeu.PENTA_AXES);
+    const niv = res && res.elo ? `<tr><td class="ax">Niveau<span class="u">Elo ClubElo</span></td><td><span class="n">${res.elo}</span></td>`
+      + `<td class="det">${res.rangElo}e Elo du championnat sur ${res.nElo}</td></tr>` : '';
+    const lignes = penta.map(a => `<tr><td class="ax">${esc(a.titre)}</td><td>${a.val == null ? '—' : `<span class="n home">${a.val}</span>`}</td>`
+      + `<td class="det">${esc(a.det || '')}${a.fiabilite ? ` · fiabilité ${esc(a.fiabilite)}` : ''}</td></tr>`).join('');
+    return `<div class="card wide"><div class="card-title">Stats pentagone</div>
+      <div class="penta-eq"><div>${svg}</div><table class="sj-tab"><tbody>${niv}${lignes}</tbody></table></div>
+      <div class="penta-note">Performance seule (le style est dans la carte suivante). Note de 40 à 99 façon PES, 70 = équipe moyenne de son
+        championnat. Attaque, Défense et Forme tiennent compte du niveau du championnat (comparables entre ligues) ; Passes et Physique
+        restent relatives au championnat.</div></div>`;
+  }
   function styleCard(t, prof, poly, res) {
     if (!prof) return `<div class="card wide"><div class="card-title">Style de jeu</div><div class="style-sum">Pas assez de données pour ce championnat.</div></div>`;
-    // Ordre (07/12) : polygone -> texte -> tableau unique (note, écart à son niveau, valeur) -> résultats -> « Comment lire ».
+    // Ordre (07/12) : polygone -> texte -> tableau unique (note, écart à son niveau, valeur) -> « Comment lire ». Résultats : carte Stats pentagone (08/12).
     const serie = [{ scores: poly, cls: 'seul', nom: t.equipe }];
     return `<div class="card wide"><div class="card-title">Style de jeu</div>
       ${poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(serie)}</div>` : ''}
       <div class="style-sum">${StyleJeu.proseHTML(prof)}</div>
       ${poly ? StyleJeu.tableauPoly(serie) : ''}
-      ${res ? StyleJeu.resultatsHTML([{ res, cls: 'seul', nom: t.equipe }]) : ''}
       ${StyleJeu.commentLireHTML(prof.eloEstime ? 'Cette équipe n\'a pas d\'Elo ClubElo : comparée à la moyenne du championnat.' : '')}</div>`;
   }
 
@@ -403,8 +424,9 @@
           row('Âge moyen de l\'effectif', num(t.age_moyen_effectif, 1), null),
         ])}
         ${card('Joueurs clés', [...playersRows('Buteurs', t.meilleurs_buteurs), ...playersRows('Passeurs', t.meilleurs_passeurs)])}
-        ${styleCard(t, styleProfile(t, league, elo), StyleJeu.polygone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }),
+        ${pentaCard(t, StyleJeu.pentagone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }),
           StyleJeu.resultats(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }))}
+        ${styleCard(t, styleProfile(t, league, elo), StyleJeu.polygone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }))}
       </div>
       <p class="note">Rang = place de l'équipe dans son championnat (${league.length} équipes) sur la stat, 1<sup>er</sup> = le meilleur
         (pour les buts encaissés et les cartons : le moins). Buteurs et passeurs : probablement toutes compétitions (page principale du club).</p>`;

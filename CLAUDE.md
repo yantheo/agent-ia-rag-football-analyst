@@ -537,7 +537,7 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
 
 **Role.** Descriptif seulement : **jamais utilise par le modele ni par l'agent IA** (piste d'exploration : TODO 1f). Une seule
 source, `style-jeu.js` (objet global `StyleJeu`, chargeable sous Node), chargee par `equipe.html` (carte d'une equipe +
-bloc « Resultats et niveau ») et `confrontation.html` (`StyleJeu.chargerMatch` : requete des deux championnats +
+carte **Stats pentagone** + carte Style de jeu) et `confrontation.html` (`StyleJeu.chargerMatch` : requete des deux championnats +
 `elo-clubs.json`, renvoie `{ carte, pentagone }`, charge apres la comparaison sans la bloquer) et `championnats.html`
 (Stats pentagone de chaque equipe, voir 4). **A chaque modification : changer `style-jeu.js?v=<date>` dans ces 3 pages et lancer `node style-jeu.js` (auto-tests).** Donnees : colonnes de
 `classements_foot` (`StyleJeu.COLONNES`), surtout `stats_avancees` (voir plus bas).
@@ -600,8 +600,8 @@ Huit axes de **comportement**, dans l'ordre de l'octogone (cle interne entre par
 
 Polygone -> texte par equipe -> tableau unique (`tableauPoly` : note, badge « ecart a son niveau » vert >= +10 / rouge
 <= −10 / gris, valeur reelle ; attendu exact en infobulle ; page du match : domicile | axe | exterieur) -> « Comment lire
-ces notes » replie (`COMMENT_LIRE`, `commentLireHTML` ; fiabilite dite une fois : non mesuree). Fiche equipe : + bloc
-« Resultats et niveau » (`resultats` : Elo et rang, Attaque / Defense / Forme).
+ces notes » replie (`COMMENT_LIRE`, `commentLireHTML` ; fiabilite dite une fois : non mesuree). Fiche equipe : le bloc « Resultats et
+niveau » a ete remplace le 08/12 par la carte Stats pentagone (memes notes Attaque / Defense / Forme : doublon), voir 4.
 
 ### 4. Stats pentagone (`PENTA_AXES`, `pentagone`, `pentagoneHTML`) — bandeau de la page d'un match
 
@@ -610,7 +610,8 @@ ces notes » replie (`COMMENT_LIRE`, `commentLireHTML` ; fiabilite dite une fois
 encaisses / match), Physique (taux de duels gagnes au sol et dans les airs ; recoupe l'axe Duels, voulu), Forme (points sur
 les 5 derniers matchs). Note 70 + 12 z, **ecart-type classique** (`zLigue`, pas la MAD) bornee 40-99, + niveau du
 championnat pour Attaque / Defense / Forme : (Elo moyen du championnat − 1672) x 3,6 / 4,1 / 6 pts par 100 Elo -> comparable
-entre deux ligues. Vitesse et Stamina abandonnees (aucune donnee). **Aussi sur `championnats.html`** (2026-12-08, bloc
+entre deux ligues. Vitesse et Stamina abandonnees (aucune donnee). **Aussi sur `equipe.html`** (2026-12-08, carte « Stats pentagone » avant le Style de jeu, `pentaCard` : dessin a gauche, a
+droite Niveau = Elo ClubElo et rang, puis note, detail et fiabilite de chaque axe) **et sur `championnats.html`** (2026-12-08, bloc
 « Stats pentagone » sous le classement) : un pentagone par equipe, ordre du classement, grille de 4 (2 sous 860 px) ; noms
 d'axes seuls dans le SVG (CSS : notes masquees, police agrandie) et notes en ligne sous le dessin ; donnees chargees une fois
 en arriere-plan (`StyleJeu.COLONNES` + `elo-clubs.json`), sans bloquer le classement. Fiabilite : Attaque 57-65 %, Defense 38 %, Forme ~30 %
