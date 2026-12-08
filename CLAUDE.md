@@ -85,6 +85,17 @@ ces 3 pages.
 **`model.js?v=<date>`** est charge par `confrontation.html`, `meilleurs-paris.html` et `comparaison.html` : a
 chaque modification de `model.js`, changer ce `?v=` dans les 3 pages.
 
+**Systeme visuel commun (2026-12-08, `systeme.css`)** : charge par les 9 pages du menu (apres les polices Archivo + Source Sans 3,
+avant le `<style>` de la page, puis `barre-nav.css`). Regles : vert / ambre / rouge = RESULTATS seulement (pastilles V/N/D,
+scores, gagne / perdu / cash-out et gains / pertes de Bankroll) ; tout le reste en trois gris (`--t1`, `--t2`, `--t3`, contraste
+AA) ; deux surfaces et des filets ; fond degrade vert du site garde (decision de l'utilisateur). Domicile / exterieur se lisent
+par la POSITION (et trait plein / pointilles sur les radars), jamais par la couleur. Composants (liste en tete du fichier) :
+en-tete de page (`.tete`), verdict (`.verdict`), radar (`.radar`), barre d'ecart (`.ecart-l`), grille dense (`.dos`), page de
+liste (`.layout` + menu lateral + `.table-block`), ligne de match (`.match-card`), pastilles de resultat. Chaque page ne garde
+dans son `<style>` que ce qui lui est propre. **Toute nouvelle page part de `systeme.css`** ; a chaque modification de ce
+fichier, changer son `?v=` dans les 9 pages. Verifie a la refonte : memes chiffres affiches avant / apres sur toutes les pages,
+aucun debordement a 400 px.
+
 **Barre de navigation (2026-12-08)** : une seule ligne de ~56 px, alignee a gauche, logo compris, collee en haut
 (`header.barre`). Le balisage est duplique dans chaque page (pas de build, pas d'include) ; le style et le comportement sont
 partages : `barre-nav.css` (charge APRES le `<style>` de la page, ses selecteurs `header.barre ...` l'emportent) et
@@ -711,7 +722,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   les 8 axes) ; documentation du Style de jeu regroupee en une section ; Championnats : calendrier limite aux matchs du
   jour ; page d'un match avec une equipe hors des championnats suivis (« Pronostic non disponible ») ; Elo ClubElo du 08/12 et
   instantane du 07/12 (premier avec `stats_avancees`) ; refonte visuelle de la fiche equipe (verdict en tete, radars cote a cote, dossier, filet aux
-  couleurs du club) et barre de navigation sur une ligne sur toutes les pages (branche `design-equipe`).
+  couleurs du club) et barre de navigation sur une ligne sur toutes les pages (branche `design-equipe`) ; systeme visuel extrait dans `systeme.css` et
+  applique aux 9 pages (branche `design-propagation`).
 
 ## Historique git
 
@@ -720,7 +732,7 @@ coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version c
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
 Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). Methode habituelle pour le Style
 de jeu : une branche courte par changement, artefact avant / apres, validation de l'utilisateur, fusion en avance rapide puis
-suppression (12 branches ainsi du 06 au 08/12, dont `design-equipe`).
+suppression (13 branches ainsi du 06 au 08/12, dont `design-equipe` et `design-propagation`).
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
