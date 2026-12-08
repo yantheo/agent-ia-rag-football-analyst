@@ -92,6 +92,10 @@
         .radar-tab td.n.ext { color: var(--ext); }
         .radar-tab td.sep { padding-left: 16px; }
         .prose-match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 40px; margin: 8px 0 16px; }
+        .prose-match.carac { margin: 0 0 40px; }
+        .prose-match.carac .sj-titre { font-family: var(--f-chiffres); font-weight: 700; font-size: 1.125rem; color: var(--t1); margin-bottom: 8px; line-height: 1.3; }
+        .prose-match.carac .sj-sum p { margin: 0 0 8px; max-width: 60ch; }
+        .alertes-match { margin: 16px 0 0; }
         .prose-match .sj-name { font-family: var(--f-chiffres); font-weight: 700; margin-bottom: 4px; }
         .prose-match .ext { text-align: left; }
         .sj-sum { color: var(--t2); font-size: 0.9375rem; line-height: 1.5; }
@@ -519,10 +523,8 @@
                 </div>`;
             }
 
-            const alertsHTML = alertChipsHTML(teamAlerts(home), homeName) + alertChipsHTML(teamAlerts(away), awayName);
-
+            // Alertes buteur / passeur : déplacées sous les buts attendus du verdict (08/12, demande de l'utilisateur).
             return `
-                ${alertsHTML ? `<div class="player-alert-block">${alertsHTML}</div>` : ''}
                 <div class="comparison-grid two-col">
                     ${card('Défense & Discipline', defStats)}
                     ${card('Attaque & Finition', offStats)}
@@ -623,13 +625,15 @@
 
         // Verdict du modèle (refonte 08/12) : composant .verdict — la phrase de pronostic DÉJÀ rédigée par le modèle
         // (Modele.lignesVerdict, partie après « → »), puis la barre 1 / N / 2 et les notes. Aucun texte généré ici.
-        function modelHTML(p, home, away) {
+        // alertes : HTML des alertes buteur / passeur, affichées sous les notes du modèle (après les buts attendus).
+        function modelHTML(p, home, away, alertes) {
+            const al = alertes ? `<div class="player-alert-block alertes-match">${alertes}</div>` : '';
             const inconnues = [home, away].filter(t => t.sansDonnees).map(t => esc(t.equipe));
             if (!p && inconnues.length) return `<section class="verdict"><h2>Pronostic non disponible</h2>
                 <div class="model-note"><p>Aucune donnée pour ${inconnues.join(' et ')} : l'équipe ne joue dans aucun des championnats suivis
                 (ni stats de la saison, ni Elo). Le modèle ne peut pas calculer de probabilités, et l'analyse IA n'est pas proposée.
-                Les statistiques ci-dessous ne concernent que ${esc((home.sansDonnees ? away : home).equipe)}.</p></div></section>`;
-            if (!p) return `<section class="verdict"><h2>Probabilités indisponibles</h2><div class="model-note"><p>Probabilités indisponibles pour cette affiche.</p></div></section>`;
+                Les statistiques ci-dessous ne concernent que ${esc((home.sansDonnees ? away : home).equipe)}.</p></div>${al}</section>`;
+            if (!p) return `<section class="verdict"><h2>Probabilités indisponibles</h2><div class="model-note"><p>Probabilités indisponibles pour cette affiche.</p></div>${al}</section>`;
             const w = v => `${(v * 100).toFixed(1)}%`;
             let titre = null;
             try { titre = (Modele.lignesVerdict(p, home.equipe, away.equipe).pronostic || '').split(' → ')[1] || null; } catch (e) { titre = null; }
@@ -652,7 +656,7 @@
                 <div class="prob-legend">
                     <span>${esc(home.equipe)} ${pct(p.pHome)}</span><span>Nul ${pct(p.pDraw)}</span><span>${esc(away.equipe)} ${pct(p.pAway)}</span>
                 </div>
-                <div class="model-note">${notes.map(n => `<p>${n}</p>`).join('')}</div>
+                <div class="model-note">${notes.map(n => `<p>${n}</p>`).join('')}</div>${al}
             </section>`;
         }
 
@@ -679,6 +683,13 @@
             return `<div class="ecart-l" title="Attendu pour son niveau : ${a.att}"><span class="ecart-val">${e > 0 ? '+' : e < 0 ? '−' : '±'}${Math.abs(e)}</span>`
                 + `<div class="ecart"><i class="g" style="width:${e < 0 ? l : 0}%"></i><i class="d" style="width:${e > 0 ? l : 0}%"></i></div></div>`;
         }
+        // Caractéristiques (08/12, demande de l'utilisateur) : le texte du Style de jeu de chaque équipe (StyleJeu.proseHTML,
+        // rédigé par le code), dans son propre bloc AVANT les radars — le jugement, puis les chiffres qui le prouvent.
+        function caracHTML(home, away, d) {
+            if (!d.profH && !d.profA) return '';
+            const prose = (t, prof, cls) => `<div class="${cls}"><div class="sj-name">${t.sansDonnees ? esc(t.equipe) : teamLink(t.team_id, t.equipe)}</div>${StyleJeu.proseHTML(prof)}</div>`;
+            return `<h2 class="section-titre">Caractéristiques</h2><div class="prose-match carac">${prose(home, d.profH, 'dom')}${prose(away, d.profA, 'ext')}</div>`;
+        }
         function radarsHTML(home, away, d) {
             const leg = `<div class="radar-leg"><span><i></i>${esc(home.equipe)}</span><span class="ext"><i></i>${esc(away.equipe)}</span></div>`;
             const tete = `<thead><tr><th>Axe</th><th class="cote dom-c">${esc(home.equipe)}</th><th class="cote ext-c">${esc(away.equipe)}</th></tr></thead>`;
@@ -699,10 +710,8 @@
                     return `<td class="n ${cls}">${a.val}</td><td class="e">${ecartHTML(a)}</td><td class="vb" title="${esc(a.det || '')}">${esc(a.brut ?? '')}</td>`; };
                 const lignes = StyleJeu.POLY_AXES.map((ax, i) => `<tr><td class="ax">${esc(ax.titre)}<small>${esc(ax.unite || '')}</small></td>${cell(d.polyH, i, 'dom-c')}${cell(d.polyA, i, 'ext sep')}</tr>`).join('');
                 const teteS = `<thead><tr><th>Axe</th><th class="cote dom-c" colspan="3">${esc(home.equipe)}<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small></th><th class="cote ext-c" colspan="3">${esc(away.equipe)}<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small></th></tr></thead>`;
-                const prose = (t, prof, cls) => `<div class="${cls}"><div class="sj-name">${t.sansDonnees ? esc(t.equipe) : teamLink(t.team_id, t.equipe)}</div>${StyleJeu.proseHTML(prof, { plie: true })}</div>`;
                 blocs.push(`<div class="radar"><h3>Style<span>comment elles jouent</span></h3>
-                    <div class="radar-corps"><div>${svg}${leg}</div><table class="radar-tab">${teteS}<tbody>${lignes}</tbody></table></div>
-                    <div class="prose-match">${prose(home, d.profH, 'dom')}${prose(away, d.profA, 'ext')}</div></div>`);
+                    <div class="radar-corps"><div>${svg}${leg}</div><table class="radar-tab">${teteS}<tbody>${lignes}</tbody></table></div></div>`);
             }
             if (!blocs.length) return '';
             const estime = [[home, d.profH], [away, d.profA]].filter(([, p]) => p && p.eloEstime).map(([t]) => esc(t.equipe));
@@ -790,7 +799,8 @@
                     if (probs) probs.meforme = Modele.alerteMeforme(probs, home.forme_recente_championnat, away.forme_recente_championnat); }
                 current = { home, away, probs };
 
-                content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away) + '<div id="radars-box"></div>'
+                const alertes = alertChipsHTML(teamAlerts(homeRow || null), home.equipe) + alertChipsHTML(teamAlerts(awayRow || null), away.equipe);
+                content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away, alertes) + '<div id="carac-box"></div><div id="radars-box"></div>'
                     + '<h2 class="section-titre">Le dossier</h2>'
                     + buildComparisonHTML(homeRow || null, awayRow || null, [home.equipe, away.equipe]);
                 if (incomplet) {
@@ -803,7 +813,8 @@
                 // Style de jeu (carte) + Stats pentagone (bandeau) : un seul chargement (deux championnats + Elo).
                 chargerRadars(home, away).then(d => {
                     if (!current || current.home !== home) return;
-                    const el = document.getElementById('radars-box');
+                    const el = document.getElementById('radars-box'), ca = document.getElementById('carac-box');
+                    if (ca) ca.innerHTML = caracHTML(home, away, d);
                     if (el) el.innerHTML = radarsHTML(home, away, d);
                 }).catch(err => console.warn('Style de jeu indisponible', err));
                 zone.style.display = '';
