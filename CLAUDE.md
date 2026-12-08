@@ -632,6 +632,17 @@ de jeu » ci-dessous decrivent la v2 (polygone de « valeur » a 6 axes, ancienn
 Inchange : prose (mots interdits : pressing, bloc haut / bas, jeu direct ; l'axe peut s'appeler Pressing), ponderation
 √fiabilite reportee, fiabilite des 6 axes de style non mesuree. Tests : `node style-jeu.js`. Comparaison visuelle :
 artefact prive « Polygone Jeu, avant et apres » (claude.ai/artifact/2D9mfQ684pD8M837prurFw, 3e colonne = version retenue).
+**Echelle robuste + compression douce (2026-12-08, decision de l'utilisateur ; Style de jeu seulement)** : le z du polygone et de
+la prose se calcule avec la **mediane et 1,4826 x MAD** (`zLigueRobuste`, `echelleRobuste`) au lieu de la moyenne et de
+l'ecart-type : un club hors norme dilatait l'echelle de tout son championnat (Ligue 1, Dribbles : Auxerre tassait les autres,
+PSG 82 -> 94 ; sd > 1,3 x MAD dans 6 championnats sur 10 en Dribbles). **Ne pas revenir a l'ecart-type** (raison et cas dans le
+commentaire du code). Note = `noteDouce` : 70 + 12 z jusqu'a 2 ecarts (46 / 94), puis saturation tanh vers 40 / 99 (echelle
+3 x la marge restante) au lieu de la coupe nette : 11 notes aux bornes sur 8 axes x 192 equipes (30 avant, 78 avec MAD + coupe),
+ordre garde sauf ex-aequo d'arrondi (Discipline L1 : Lyon 42, Auxerre 41, Toulouse 41, accepte). Pentagone et « Resultats et
+niveau » inchanges (`zLigue`, verifie sur les 192 equipes). Mesure prealable (aucun axe « ne separe jamais ») et rapport :
+artefact prive « Echelle robuste du Style de jeu » (claude.ai/artifact/B977PBkW8SbzD4LhQmJnfh), `donnees/rapports/separation-
+axes-2026-12-08.md` (local). Suites dans `TODO.md` 1d : Possession un peu sur-corrigee ; seuils 0,5 / 1 du texte trop sensibles
+(70 titres sur 192 changent avec l'echelle), a revoir apres la mesure de fiabilite.
 
 ## Branche experimentale `donnees-reelles` (2026-11-07)
 
@@ -674,7 +685,7 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   Stats pentagone en performance seule (Technique sans possession, Physique en taux de duels gagnes) ; prose du Style de jeu
   alignee sur les 8 axes ; silhouette « attendu » retiree du dessin ; accents du tableau de comparaison ; carte Style de jeu
   sans doublons (tableau unique avec badge d'ecart, « Comment lire » replie).
-- **2026-12-08** : noms d affichage : pentagone Technique -> Passes (07/12 au soir), Style de jeu Cotes / Percussion / Controle -> Centres / Dribbles / Possession.
+- **2026-12-08** : noms d affichage : pentagone Technique -> Passes (07/12 au soir), Style de jeu Cotes / Percussion / Controle -> Centres / Dribbles / Possession. Mesure de separation des 8 axes ; Style de jeu en echelle robuste (MAD) + compression douce.
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
   Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du
@@ -688,7 +699,7 @@ coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version c
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
 Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). `polygone-jeu` fusionnee dans
 `main` (avance rapide) puis supprimee le 2026-12-06 ; `style-8-axes`, `pentagone-perf`, `prose-8-axes` et `ux-style-jeu` idem le
-2026-12-07.
+2026-12-07 ; `echelle-robuste` idem le 2026-12-08.
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 

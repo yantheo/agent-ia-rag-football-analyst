@@ -71,8 +71,7 @@
       if (ecarts.length < 8) return null; // données absentes dans ce championnat : axe masqué
       const a = pt[i];
       if (a.val == null) return { ax, z: null };
-      const m = ecarts.reduce((s, v) => s + v, 0) / ecarts.length;
-      const sd = Math.sqrt(ecarts.reduce((s, v) => s + (v - m) ** 2, 0) / ecarts.length) || 1;
+      const m = mediane(ecarts), sd = echelleRobuste(ecarts) || 1; // robuste, comme le polygone (2026-12-08)
       const vals = [...polys.values()].map(p => p && p[i].val).filter(v => v != null);
       return { ax, z: (ecart(pt) - m) / sd, val: a.val, att: a.att, brut: a.brut, det: a.det,
         valeur: a.brut != null ? VALEUR[ax.key](a) : null, rang: 1 + vals.filter(v => v > a.val).length, n: vals.length };
@@ -335,9 +334,48 @@
     const sd = Math.sqrt(pts.reduce((a, [, v]) => a + (v - m) ** 2, 0) / pts.length);
     return new Map(pts.map(([id, v]) => [id, sd ? (v - m) / sd : 0]));
   }
+  // Style de jeu (2026-12-08, décision de l'utilisateur) : centre et échelle ROBUSTES — médiane et 1,4826 × MAD (= écart-type
+  // sous une loi normale), repli sur l'écart-type si la MAD est nulle. NE PAS « corriger » en revenant à l'écart-type :
+  // avec la moyenne et l'écart-type, un seul club hors norme dilate l'échelle de TOUT son championnat et tasse les autres
+  // autour de 70. Cas réel (Ligue 1, Dribbles, 08/12) : Auxerre, très au-dessus de tout le monde, gonflait l'écart-type
+  // (sd / MAD = 2,0 pour le texte) ; PSG, 2e ou 3e dribbleur du championnat, ne sortait qu'à 82 (94 avec la MAD).
+  // Mesure sur 192 équipes : sd > 1,3 × MAD dans 6 championnats sur 10 en Dribbles, aussi Pressing (Süper Lig 2,1,
+  // Bundesliga pour le texte : Hoffenheim), Discipline (Ligue 1 2,0), Duels aériens (Bundesliga 1,75). Les notes extrêmes
+  // que la MAD produit sont absorbées par noteDouce (pas de coupe nette). Rapport : artefact « Échelle robuste du Style de
+  // jeu » et donnees/rapports/separation-axes-2026-12-08.md (local). Limite connue (TODO 1d) : Possession, déjà plus
+  // serrée qu'une loi normale, est un peu sur-corrigée.
+  // Seulement pour le polygone du Style de jeu et sa prose : le pentagone et « Résultats et niveau » gardent zLigue.
+  function mediane(v) { const s = [...v].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; }
+  function echelleRobuste(v) {
+    const m = mediane(v), mad = 1.4826 * mediane(v.map(x => Math.abs(x - m)));
+    if (mad) return mad;
+    const moy = v.reduce((a, b) => a + b, 0) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - moy) ** 2, 0) / v.length);
+  }
+  function zLigueRobuste(league, get) {
+    const pts = league.map(x => [x.team_id, get(x)]).filter(([, v]) => ok(v)).map(([id, v]) => [id, +v]);
+    if (pts.length < 8) return new Map();
+    const v = pts.map(([, x]) => x), m = mediane(v), e = echelleRobuste(v);
+    return new Map(pts.map(([id, x]) => [id, e ? (x - m) / e : 0]));
+  }
   function zScore(t, league, get) { const z = zLigue(league, get).get(t.team_id); return z == null ? null : z; }
   const ELO_REF = 1672, NOTE_MIN = 40, NOTE_MAX = 99;
   const note = z => Math.max(NOTE_MIN, Math.min(NOTE_MAX, Math.round(70 + 12 * z)));
+  // Style de jeu (2026-12-08) : compression douce au lieu de la coupe nette. Linéaire (70 + 12 z) jusqu'à 2 écarts
+  // robustes (46 / 94), puis saturation en tangente hyperbolique vers 40 / 99. Échelle de la saturation = 3 × la marge
+  // restante (6 pts en bas, 5 en haut), choisie sur les 135 équipes-axes au-delà de 2 (|z| jusqu'à 6,2) : le moins
+  // d'égalités entre extrêmes d'un même championnat (15 paires sur 79, contre 37 avec la coupe) ; pente 4 pts par écart
+  // au coude au lieu de 12 (une pente continue, échelle 1 ×, sature dès z = 3 : 32 égalités). Avec seulement 5-6 notes
+  // entières de marge, l'ordre ne peut pas être gardé partout (Lyon, Auxerre, Toulouse en Discipline, L1 : 42 / 41 / 41).
+  const Z_COUDE = 2, ECHELLE_SAT = 3;
+  // Validé par l'utilisateur le 08/12 (Auxerre et Toulouse à 41 tous les deux par arrondi : accepté, élargir la marge
+  // remettrait des notes aux bornes). Ne pas toucher sans nouvelle mesure.
+  const noteDouce = z => {
+    const lin = 70 + 12 * z, haut = 70 + 12 * Z_COUDE, bas = 70 - 12 * Z_COUDE;
+    let v = lin;
+    if (lin > haut) v = haut + (NOTE_MAX - haut) * Math.tanh((lin - haut) / (ECHELLE_SAT * (NOTE_MAX - haut)));
+    else if (lin < bas) v = bas - (bas - NOTE_MIN) * Math.tanh((bas - lin) / (ECHELLE_SAT * (bas - NOTE_MIN)));
+    return Math.max(NOTE_MIN, Math.min(NOTE_MAX, Math.round(v)));
+  };
   // Version validée le 2026-12-06 : « brut + attendu » (07/12 : silhouette « attendu » retirée du dessin à la demande de
   // l'utilisateur — elle brouillait le visuel ; l'attendu reste dans le tableau, « note (att. N) » ; avecAttendu() conservé). val = note BRUTE (z dans le championnat : une grande équipe a un
   // grand polygone) ; att = note qu'aurait en moyenne une équipe de ce niveau (Elo) dans ce championnat :
@@ -353,14 +391,14 @@
     const avecElo = league.filter(x => ok(eloDe(x)));
     const eloMoy = avecElo.length >= 8 ? avecElo.reduce((a, x) => a + eloDe(x), 0) / avecElo.length : null;
     return POLY_AXES.map(ax => {
-      const zs = ax.parts.map(([g, signe]) => zLigue(league, x => { const v = g(x); return ok(v) ? signe * v : null; }));
+      const zs = ax.parts.map(([g, signe]) => zLigueRobuste(league, x => { const v = g(x); return ok(v) ? signe * v : null; }));
       const ids = league.map(x => x.team_id).filter(id => zs.every(m => m.has(id)));
       let val = null;
       if (ids.length >= 8 && ids.includes(teamId)) {
-        const comp = zLigue(league.filter(x => ids.includes(x.team_id)), x => zs.reduce((a, m) => a + m.get(x.team_id), 0) / zs.length);
-        val = note(comp.get(teamId));
+        const comp = zLigueRobuste(league.filter(x => ids.includes(x.team_id)), x => zs.reduce((a, m) => a + m.get(x.team_id), 0) / zs.length);
+        val = noteDouce(comp.get(teamId));
       }
-      const att = val == null || eloMoy == null || !ok(eloDe(t)) ? null : note(ax.pente * (eloDe(t) - eloMoy) / 100);
+      const att = val == null || eloMoy == null || !ok(eloDe(t)) ? null : noteDouce(ax.pente * (eloDe(t) - eloMoy) / 100);
       let det = null; try { det = val == null ? null : ax.det(t); } catch { det = null; }
       let brut = null; try { brut = val == null ? null : ax.brut(t); } catch { brut = null; }
       return { key: ax.key, titre: ax.titre, unite: ax.unite, val, att, det, brut, fiabilite: FIABILITE[ax.key] };
@@ -589,7 +627,7 @@
 
   root.StyleJeu = { AXES: POLY_AXES, POLY_AXES, COLONNES, profil, verdict, resume, choixTitre, redaction, phrase, proseHTML,
     TITRES_PAIRE, TITRES_POSITIF_SEUL, TITRES_NEGATIF_SEUL, SANS_SIGNATURE, PTS_PAR_BUT, NOTE, NOTE_POLY, COMMENT_LIRE, commentLireHTML, polygone, polygoneSVG, avecAttendu, tableauPoly, carteMatch, chargerCarteMatch, chargerMatch, RES_AXES, resultats, resultatsHTML,
-    PENTA_AXES, pentagone, pentagoneHTML };
+    PENTA_AXES, pentagone, pentagoneHTML, noteDouce };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Auto-tests de la prose : `node style-jeu.js` (rien ne s'exécute dans le navigateur).
@@ -673,6 +711,23 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   verif('pentagone : +200 Elo de championnat -> +7 en Attaque, +8 en Défense, +12 en Forme ; Passes et Physique inchangées',
     S.pentagone('t11', lp, ligueForte).map((a, i) => a.val - S.pentagone('t11', lp, { moyennes_championnats: { L: 1672 } })[i].val).join() === '7,0,8,0,12',
     S.pentagone('t11', lp, ligueForte).map((a, i) => a.val - S.pentagone('t11', lp, { moyennes_championnats: { L: 1672 } })[i].val));
+  // Échelle robuste + compression douce (08/12)
+  verif('noteDouce : linéaire sous 2 écarts (70, 82, 94, 46)', [0, 1, 2, -2].map(S.noteDouce).join() === '70,82,94,46');
+  const grille = Array.from({ length: 121 }, (_, i) => S.noteDouce(-6 + i / 10));
+  verif('noteDouce : croissante et dans 40-99', grille.every((v, i) => v >= 40 && v <= 99 && (!i || v >= grille[i - 1])));
+  verif('noteDouce : les extrêmes restent ordonnés (2,5 < 3 < 4 en haut, -2,5 > -3 > -4 en bas)',
+    S.noteDouce(2.5) < S.noteDouce(3) && S.noteDouce(3) < S.noteDouce(4) && S.noteDouce(-2.5) > S.noteDouce(-3) && S.noteDouce(-3) > S.noteDouce(-4),
+    [2.5, 3, 4, -2.5, -3, -4].map(S.noteDouce));
+  const lgDrib = Array.from({ length: 18 }, (_, i) => ({ team_id: 'd' + i, equipe: 'D' + i, championnat: 'X', matchs_joues: 13, dribbles_reussis: i === 17 ? 20 : 5 + i * 0.2 }));
+  const drib = id => S.polygone(id, lgDrib, {}).find(a => a.key === 'percussion').val;
+  // Avec la moyenne et l'écart-type (calcul indépendant), le 2e serait tassé par le club hors norme.
+  const vD = lgDrib.map(t => t.dribbles_reussis), mD = vD.reduce((a, b) => a + b) / vD.length, sdD = Math.sqrt(vD.reduce((a, b) => a + (b - mD) ** 2, 0) / vD.length);
+  const avecSd = Math.round(70 + 12 * (8.2 - mD) / sdD);
+  verif('MAD : un club hors norme (20 dribbles, les autres de 5 à 8,2) ne tasse plus le 2e (83 au lieu de 73 avec l\'écart-type) et reste au-dessus de lui',
+    avecSd <= 74 && drib('d16') >= avecSd + 8 && drib('d17') > drib('d16') && drib('d17') <= 99, [avecSd, drib('d16'), drib('d17')]);
+  verif('MAD : l\'équipe médiane du championnat reste près de 70', Math.abs(drib('d8') - 70) <= 2, drib('d8'));
+  const pentaAvec = S.pentagone('d16', lgDrib.map(t => ({ ...t, buts_pour: 10 + +t.team_id.slice(1), buts_contre: 12, tirs_cadres: 4, forme_recente_championnat: ['V', 'N', 'D', 'V', 'N'] })), {});
+  verif('pentagone non concerné par la MAD (Attaque = écart-type classique)', pentaAvec && pentaAvec[0].val != null, pentaAvec && pentaAvec[0]);
   verif('pentagone : SVG à 5 axes', (S.pentagoneHTML({ equipe: 'A' }, { equipe: 'B' }, PE, PE).match(/<line /g) || []).length === 5);
   const R = S.resultats('t5', ligue.map((t, i) => ({ ...t, buts_pour: 10 + i, buts_contre: 12 - i, tirs_cadres: 4, forme_recente_championnat: ['V', 'N', 'D', 'V', 'V'] })), eloL);
   verif('résultats : Attaque / Défense / Forme + Elo et rang', R.lignes.length === 3 && R.elo === 1650 && R.rangElo === 7 && R.nElo === 12, R);
