@@ -90,7 +90,7 @@ avant le `<style>` de la page, puis `barre-nav.css`). Regles : vert / ambre / ro
 scores, gagne / perdu / cash-out et gains / pertes de Bankroll) ; tout le reste en trois gris (`--t1`, `--t2`, `--t3`, contraste
 AA) ; deux surfaces et des filets ; fond degrade vert du site garde (decision de l'utilisateur). Domicile / exterieur (page d'un
 match) : **BLEU / ROUGE** (`--dom` / `--ext` de `confrontation.html`, code couleur retabli a la demande de l'utilisateur le
-08/12), en plus de la position et du trait plein / pointilles sur les radars. Composants (liste en tete du fichier) :
+08/12), en plus de la position ; meme trait plein pour les deux radars (pointilles retires a sa demande). Composants (liste en tete du fichier) :
 en-tete de page (`.tete`), verdict (`.verdict`), radar (`.radar`), barre d'ecart (`.ecart-l`), grille dense (`.dos`), page de
 liste (`.layout` + menu lateral + `.table-block`), ligne de match (`.match-card`), pastilles de resultat. Chaque page ne garde
 dans son `<style>` que ce qui lui est propre. **Toute nouvelle page part de `systeme.css`** ; a chaque modification de ce

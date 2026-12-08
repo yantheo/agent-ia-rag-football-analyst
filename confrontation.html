@@ -15,11 +15,11 @@
     <style>
         /* Page d'un match / Confrontation — refonte « design-propagation » (08/12) sur systeme.css.
            Code couleur domicile / extérieur rétabli à la demande de l'utilisateur (08/12) : DOMICILE en BLEU, EXTÉRIEUR en ROUGE
-           (noms, radars, tableaux, barre de probabilités, comparaison), en plus de la position (gauche / droite) et du trait
-           (plein / pointillés) sur les radars. Teintes claires pour le texte (contraste AA), plus soutenues pour les aplats. */
+           (noms, radars, tableaux, barre de probabilités, comparaison), en plus de la position (gauche / droite). Même trait plein
+           pour les deux radars (pointillés retirés à la demande de l'utilisateur). Teintes claires pour le texte (contraste AA), plus soutenues pour les aplats. */
         :root {
             --dom: #60a5fa; --ext: #f87171; --dom-fond: #2563eb; --ext-fond: #dc2626;
-            /* Radars à deux équipes (polygoneSVG) : domicile bleu plein, extérieur rouge en pointillés */
+            /* Radars à deux équipes (polygoneSVG) : domicile bleu, extérieur rouge, même trait plein */
             --green-primary: var(--dom); --red: var(--ext);
         }
         .tete .eq-nom > :first-child { color: var(--dom); }
@@ -83,10 +83,9 @@
         .tete + .verdict { margin: 0 0 40px; border-top: 0; padding-top: 32px; }
         .radars-match .radar-tab td.e { width: 110px; }
         .radars-match .radar-corps { grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; }
-        .radar svg polygon[style*="var(--red)"] { stroke-dasharray: 6 4; }
         .radar-leg { display: flex; gap: 16px; justify-content: center; font-size: 0.8125rem; color: var(--t2); margin-top: 4px; flex-wrap: wrap; }
         .radar-leg i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--green-primary); vertical-align: middle; margin-right: 6px; }
-        .radar-leg .ext i { border-top: 2px dashed var(--red); }
+        .radar-leg .ext i { border-top-color: var(--red); }
         .radar-tab th { font-weight: 600; font-size: 0.8125rem; color: var(--t1); text-align: right; padding: 0 0 6px; border-bottom: 1px solid var(--filet-fort); }
         .radar-tab th:first-child { text-align: left; }
         .radar-tab th.cote { padding-left: 12px; }
