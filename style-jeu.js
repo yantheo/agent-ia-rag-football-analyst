@@ -299,17 +299,23 @@
   // LA PENTE DÉPEND DE L'ÉCHELLE DE LA NOTE. Tout changement de l'échelle (zLigueRobuste, noteDouce, 70 + 12 z) ou d'un axe
   // impose de la REMESURER (pas de la convertir) : `node tools/recaler_pentes_style.js`, qui donne aussi la corrélation
   // résiduelle championnat par championnat. Historique : 06/12, z à l'écart-type (tools/mesure_dimensions_style.py) ;
-  // 08/12, remesurée sur la note affichée après le passage à la MAD + compression douce (192 équipes) — corrélation
-  // résiduelle globale de (note − attendu) avec l'Elo = 0 sur les 8 axes (Possession était à −0,09 avec l'ancienne pente).
-  // Mesurée sur le z brut, elle sur-corrigeait (les z extrêmes de la MAD pèsent dans la régression, la note les comprime).
-  // Limite connue : pente commune aux 10 championnats. Centres est hétérogène (Ligue 1 et Liga : les grosses équipes
-  // centrent moins, Serie A, Süper Lig, Eredivisie : plus ; résidu −0,57 / −0,56 en Ligue 1 / Liga) — voir TODO.md 1e.
+  // 08/12, remesurée sur la note affichée après le passage à la MAD + compression douce (192 équipes). Le résidu global
+  // (note − attendu) est alors décorrélé de l'Elo PAR CONSTRUCTION (moindres carrés) : ce n'est pas une preuve. La preuve
+  // est le contrôle par championnat : 3 cases sur 80 (8 axes × 10 championnats) au-delà du seuil de bruit, pour ~4
+  // attendues par hasard. Mesurée sur le z brut, la pente sur-corrigeait (les z extrêmes de la MAD pèsent dans la
+  // régression, la note les comprime : Duels −0,14).
+  // Limite connue : pente commune aux 10 championnats, fausse pour Centres (voir l'axe).
   const POLY_AXES = [
     { key: 'creation', titre: 'Création', pente: 0.7062, parts: [[tirsM, 1], [passesClesM, 1]],
       unite: 'tirs / match', brut: x => un(tirsM(x)),
       det: x => `${un(tirsM(x))} tirs et ${un(passesClesM(x))} passes menant à un tir par match` },
     // 2026-12-07 (variante 8 axes) : dimension C3 de l'ACP. VOLUME par match, pas le ratio de l'article (centres / touches du
     // dernier tiers : r possession +0,67, avoir le ballon gonfle le dénominateur) ; corners compris (aucun décompte séparé).
+    // ATTENTION (08/12) : le TEXTE « centres » (titre, trait, badge d'écart) est PEU FIABLE en Ligue 1 et en Liga. Effets
+    // de niveau opposés selon le championnat (note brute / Elo : +0,66 Serie A, +0,54 Süper Lig, +0,56 Eredivisie ;
+    // −0,42 Ligue 1, −0,37 Liga ; hétérogénéité p = 0,005) : la pente commune est la moyenne de deux effets contraires et
+    // sous-estime les grosses équipes de Ligue 1 et de Liga (résidu −0,57 / −0,56). Correctif prévu (TODO.md, en tête) :
+    // pente par championnat rétrécie vers la pente globale (K = var_bruit / var_vraie). Le polygone brut n'est pas concerné.
     { key: 'cotes', titre: 'Centres', pente: 0.2355, parts: [[centresM, 1]],
       unite: 'centres / match', brut: x => un(centresM(x)),
       det: x => `${un(centresM(x))} centres et corners par match (corners compris)` },
