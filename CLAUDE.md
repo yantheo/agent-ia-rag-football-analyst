@@ -23,8 +23,8 @@ Pages actuelles :
   dans le rapport (l'ancien « Indice de confiance » est encore lu pour le cache). Depuis le 2026-12-06, trois
   onglets de plus, sans IA : **+2,5 buts**, **Nuls**, **Buteurs / Passeurs** (`#buts`, `#nuls`, `#buteurs`, voir la
   section de la page).
-- **`championnats.html`** — Menu lateral des championnats scrapes, bloc **Calendrier** au-dessus du classement
-  (2026-12-06), classement du championnat choisi + top/flop 5 par championnat (forme, attaque, defense, efficacite, possession, points vs attendus).
+- **`championnats.html`** — Menu lateral des championnats scrapes, bloc **Calendrier** (matchs du jour) au-dessus du
+  classement (2026-12-06), **Stats pentagone** de chaque equipe sous le classement (2026-12-08), classement du championnat choisi + top/flop 5 par championnat (forme, attaque, defense, efficacite, possession, points vs attendus).
 - **`meilleures-equipes.html`** / **`pires-equipes.html`** — Classements toutes ligues confondues sur les
   memes 6 metriques + domicile / exterieur (pires = meme calcul, tri inverse). Top 20 (`TOP_N`). Menu
   lateral a gauche (meme style que `championnats.html`), **genere depuis les `.table-block` du HTML**
@@ -70,8 +70,9 @@ Pages actuelles :
   et marche demarge, scores, bilan Brier / log-loss sur les predictions figees, « Mon prono » (voir la
   section des modeles).
 
-**`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : bloc « Style de jeu », charge par `equipe.html` et
-`confrontation.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=` dans ces 2 pages.
+**`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : Style de jeu et Stats pentagone, charge par `equipe.html`,
+`confrontation.html` et `championnats.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=` dans
+ces 3 pages.
 
 **`model.js?v=<date>`** est charge par `confrontation.html`, `meilleurs-paris.html` et `comparaison.html` : a
 chaque modification de `model.js`, changer ce `?v=` dans les 3 pages.
@@ -537,8 +538,8 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
 **Role.** Descriptif seulement : **jamais utilise par le modele ni par l'agent IA** (piste d'exploration : TODO 1f). Une seule
 source, `style-jeu.js` (objet global `StyleJeu`, chargeable sous Node), chargee par `equipe.html` (carte d'une equipe +
 bloc « Resultats et niveau ») et `confrontation.html` (`StyleJeu.chargerMatch` : requete des deux championnats +
-`elo-clubs.json`, renvoie `{ carte, pentagone }`, charge apres la comparaison sans la bloquer). **A chaque modification :
-changer `style-jeu.js?v=<date>` dans ces 2 pages et lancer `node style-jeu.js` (auto-tests).** Donnees : colonnes de
+`elo-clubs.json`, renvoie `{ carte, pentagone }`, charge apres la comparaison sans la bloquer) et `championnats.html`
+(Stats pentagone de chaque equipe, voir 4). **A chaque modification : changer `style-jeu.js?v=<date>` dans ces 3 pages et lancer `node style-jeu.js` (auto-tests).** Donnees : colonnes de
 `classements_foot` (`StyleJeu.COLONNES`), surtout `stats_avancees` (voir plus bas).
 
 ### 1. Style de jeu : polygone a 8 axes (`POLY_AXES`, `polygone`, `polygoneSVG`)
@@ -609,7 +610,10 @@ ces notes » replie (`COMMENT_LIRE`, `commentLireHTML` ; fiabilite dite une fois
 encaisses / match), Physique (taux de duels gagnes au sol et dans les airs ; recoupe l'axe Duels, voulu), Forme (points sur
 les 5 derniers matchs). Note 70 + 12 z, **ecart-type classique** (`zLigue`, pas la MAD) bornee 40-99, + niveau du
 championnat pour Attaque / Defense / Forme : (Elo moyen du championnat − 1672) x 3,6 / 4,1 / 6 pts par 100 Elo -> comparable
-entre deux ligues. Vitesse et Stamina abandonnees (aucune donnee). Fiabilite : Attaque 57-65 %, Defense 38 %, Forme ~30 %
+entre deux ligues. Vitesse et Stamina abandonnees (aucune donnee). **Aussi sur `championnats.html`** (2026-12-08, bloc
+« Stats pentagone » sous le classement) : un pentagone par equipe, ordre du classement, grille de 4 (2 sous 860 px) ; noms
+d'axes seuls dans le SVG (CSS : notes masquees, police agrandie) et notes en ligne sous le dessin ; donnees chargees une fois
+en arriere-plan (`StyleJeu.COLONNES` + `elo-clubs.json`), sans bloquer le classement. Fiabilite : Attaque 57-65 %, Defense 38 %, Forme ~30 %
 (mesure du 05/12), Passes et Physique non mesurees.
 
 ### 5. Donnees `stats_avancees` (2026-12-06)
