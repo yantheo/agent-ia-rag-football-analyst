@@ -351,7 +351,7 @@ explicite (Elo moyen du championnat + prediction `eloDegrade` « Elo approximati
 sans Elo. Toute nouvelle equipe (promue, adversaire de Coupe d'Europe en `-eu`) doit etre ajoutee au mapping.
 `Modele.v1` garde sa propre table `LEAGUE_ELO` (ClubElo du 02/11), figee avec la v1 (reference, ne pas modifier).
 
-**Snapshot actuel : ClubElo du 2026-12-04** (genere le 05/12) : 199 equipes avec Elo, **0 en Elo approximatif**.
+**Snapshot actuel : ClubElo du 2026-12-08** (precedent : 04/12, genere le 05/12) : 199 equipes avec Elo, **0 en Elo approximatif**.
 Lecture de la page ClubElo (clubelo.com, HTTPS ; l'API api.clubelo.com ne repondait pas le 05/12) — pieges, tous
 silencieux, tous corriges dans le script :
 - 03/11 : Elo impossibles (Lorient 157, Atalanta 210, Benfica 554... retires le 07/11) -> garde-fou : refus de tout
@@ -514,11 +514,11 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
   Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c** (gpt-4.1-mini, prompt et
   workflow inchanges depuis le 07/11, **n'utilise pas le Style de jeu**) ; **Style de jeu** (carte sur Equipe et la page d'un
   match) et **Stats pentagone** (bandeau du match) — voir la section suivante ; Championnats : bloc Calendrier ; Elo ClubElo
-  du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec
+  du 08/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec
   `stats_avancees` (~11 min de plus).
 - **Point ouvert n°1 : fiabilite des axes** (8 du Style de jeu, Passes / Physique du pentagone) — non mesuree, affichee
   « non mesuree ». Mesure par les ecarts entre instantanes hebdomadaires (`TODO.md`, 1c) : le 1er instantane utile est le
-  prochain (celui du 04/12 n'a pas `stats_avancees`), estimation utilisable vers mi / fin janvier. Ponderation
+  instantane du 07/12 (pris le 08/12 ; celui du 04/12 n'a pas `stats_avancees`), estimation utilisable vers mi / fin janvier. Ponderation
   `√fiabilite` et revision des seuils du texte (TODO 1d) reportees jusque-la.
 - **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v3-DC / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
   predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
