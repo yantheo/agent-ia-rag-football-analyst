@@ -11,18 +11,6 @@
     <style>
         /* Championnats — refonte « design-propagation » (08/12) : système commun dans systeme.css (pages de liste). */
         .league-content > .table-block + .table-block { margin-top: 8px; }
-        /* Stats pentagone de chaque équipe : grille de 4 (2 sous 860 px), ordre du classement */
-        .penta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
-        @media (max-width: 860px) { .penta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        .penta-card { background: var(--surface); border-radius: 10px; padding: 8px 6px 4px; min-width: 0; }
-        .penta-card .penta-nom { font-size: 0.875rem; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .penta-card .penta-nom .pos { color: var(--t3); font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; margin-right: 4px; }
-        .penta-card svg { width: 100%; height: auto; display: block; overflow: visible; }
-        .penta-card svg text { font-size: 19px !important; fill: var(--t2) !important; }
-        .penta-card svg text:nth-of-type(2n) { display: none; }
-        .penta-notes { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 8px; font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; font-size: 0.75rem; color: var(--t3); padding: 2px 0 4px; }
-        .penta-notes b { color: var(--t1); font-weight: 700; }
-        .penta-vide { color: var(--t3); font-size: 0.875rem; }
         /* Calendrier du championnat (matchs du jour) */
         .cal-day { font-size: 0.875rem; color: var(--t3); font-weight: 600; margin: 12px 0 2px; }
         td.cal-heure { font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; color: var(--t1); width: 56px; }
@@ -109,17 +97,6 @@
                         </div>
                         <p class="footnote">Position et points tels que publiés par la source (pénalités et critères de départage propres à chaque championnat inclus). Forme : 5 derniers matchs de championnat, du plus récent (à gauche) au plus ancien.</p>
                     </div>
-
-                    <div class="table-block" id="penta-block">
-                        <h3>&#11040; Stats pentagone</h3>
-                        <div id="penta-content"><p class="penta-vide">Chargement…</p></div>
-                        <p class="footnote">Performance de chaque équipe, dans l'ordre du classement : note de 40 à 99, 70 = équipe moyenne de son championnat. Attaque (buts et tirs cadrés), Défense (buts encaissés) et Forme (points sur 5 matchs) tiennent compte du niveau du championnat ; Passes (précision, ballons perdus par passe) et Physique (part des duels gagnés) restent relatives au championnat. Fiabilité : Attaque 57-65 %, Défense 38 %, Forme ~30 %, Passes et Physique non mesurées. Le style de jeu de chaque équipe est sur sa fiche.</p>
-                    </div>
-
-                    <div class="mini-grid" id="split-grid"></div>
-
-                    <div class="mini-grid" id="mini-grid"></div>
-                </div>
             </section>
         </div>
     </main>
@@ -130,7 +107,6 @@
         </div>
     </footer>
 
-<script src="style-jeu.js?v=2026-12-08-pointfort"></script>
 <script>
 
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
@@ -473,39 +449,6 @@
       </div>`;
   }
 
-  // Stats pentagone (2026-12-08) : même calcul que le bandeau de la page d'un match (StyleJeu.pentagone), pour chaque
-  // équipe du championnat, dans l'ordre du classement. Données chargées une fois, en arrière-plan (colonnes du Style de jeu,
-  // dont stats_avancees, + elo-clubs.json pour le niveau du championnat), sans bloquer le classement.
-  let pentaDonnees = null;
-  function chargerPentaDonnees() {
-    if (!pentaDonnees) pentaDonnees = Promise.all([
-      supabaseGet('classements_foot', 'select=' + StyleJeu.COLONNES),
-      fetch('elo-clubs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
-    ]).then(([rows, elo]) => {
-      const parLigue = {};
-      rows.forEach(t => (parLigue[t.championnat] = parLigue[t.championnat] || []).push(t));
-      return { parLigue, elo };
-    });
-    return pentaDonnees;
-  }
-  function renderPentagones(lg, teams) {
-    const el = document.getElementById('penta-content');
-    if (!window.StyleJeu) { document.getElementById('penta-block').hidden = true; return; }
-    chargerPentaDonnees().then(({ parLigue, elo }) => {
-      if (document.getElementById('league-title').textContent !== lg) return; // autre championnat choisi entre-temps
-      const ligue = parLigue[lg] || [];
-      const ordre = teams.slice().sort((a, b) => (a.position || 99) - (b.position || 99));
-      const cartes = ordre.map(t => {
-        const scores = StyleJeu.pentagone(t.team_id, ligue, elo);
-        if (!scores || scores.every(a => a.val == null)) return '';
-        const svg = StyleJeu.polygoneSVG([{ nom: t.equipe, scores, cls: 'seul' }], StyleJeu.PENTA_AXES);
-        const notes = scores.map(a => `<span title="${esc(a.titre + (a.det ? ' : ' + a.det : ''))}">${esc(a.titre.slice(0, 3))} <b>${a.val == null ? '—' : a.val}</b></span>`).join('');
-        return `<div class="penta-card"><div class="penta-nom"><span class="pos">${esc(t.position || '')}</span>${teamLink(t.team_id, t.equipe)}</div>${svg}<div class="penta-notes">${notes}</div></div>`;
-      }).filter(Boolean);
-      el.innerHTML = cartes.length ? `<div class="penta-grid">${cartes.join('')}</div>` : '<p class="penta-vide">Pas de données pour ce championnat.</p>';
-    }).catch(err => { console.warn('Stats pentagone indisponibles', err); el.innerHTML = '<p class="penta-vide">Stats pentagone indisponibles.</p>'; });
-  }
-
   function renderLeague(lg) {
     const teams = byLeague[lg];
     document.getElementById('league-title').textContent = lg;
@@ -516,7 +459,6 @@
 
     renderCalendar(lg, teams);
     renderStandings(teams);
-    renderPentagones(lg, teams);
     renderSplit(teams);
 
     // Une rangee par metrique : meilleur a gauche, pire a droite
