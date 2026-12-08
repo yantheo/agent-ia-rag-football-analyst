@@ -513,8 +513,8 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
   conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » ; onglets +2,5 buts / Nuls /
   Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c** (gpt-4.1-mini, prompt et
   workflow inchanges depuis le 07/11, **n'utilise pas le Style de jeu**) ; **Style de jeu** (carte sur Equipe et la page d'un
-  match) et **Stats pentagone** (bandeau du match) — voir la section suivante ; Championnats : bloc Calendrier ; Elo ClubElo
-  du 08/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec
+  match) et **Stats pentagone** (bandeau du match) — voir la section suivante ; Championnats : bloc Calendrier (matchs du jour) ; page d'un match avec
+  un adversaire non suivi (« Pronostic non disponible ») ; Elo ClubElo du 08/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec
   `stats_avancees` (~11 min de plus).
 - **Point ouvert n°1 : fiabilite des axes** (8 du Style de jeu, Passes / Physique du pentagone) — non mesuree, affichee
   « non mesuree ». Mesure par les ecarts entre instantanes hebdomadaires (`TODO.md`, 1c) : le 1er instantane utile est le
@@ -524,7 +524,7 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
   predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
   soiree suivie). Bilans des soirees : `suivi-pronos/` (local, dernier : 07/11). Les predictions figees du 03/11
   au 07/11 des 5 equipes a Elo impossible (Deportivo, Lorient, Atalanta, Gil Vicente, Benfica) sont biaisees.
-- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (sans en manquer un), avec
+- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (prochain : 14 ou 15/12, sans en manquer un), avec
   recalage des pentes du Style de jeu, puis fiabilite des axes (1c)** ; piste d'exploration : le Style de jeu dans le
   prompt de l'agent IA (TODO 1f) ; scraper Elo backend, rattraper le gel des predictions, decisions en attente (v3 contre
   v2, « Favori en méforme »), journalisation.
@@ -688,7 +688,9 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
 - **2026-12-08** : noms d'affichage (pentagone Technique -> Passes ; Style de jeu Cotes / Percussion / Controle -> Centres /
   Dribbles / Possession) ; mesure de separation des 8 axes ; Style de jeu en echelle robuste (MAD) + compression douce ;
   pentes de l'attendu remesurees sur la note (`tools/recaler_pentes_style.js`) puis retrecies par championnat (Centres, puis
-  les 8 axes) ; documentation du Style de jeu regroupee en une section.
+  les 8 axes) ; documentation du Style de jeu regroupee en une section ; Championnats : calendrier limite aux matchs du
+  jour ; page d'un match avec une equipe hors des championnats suivis (« Pronostic non disponible ») ; Elo ClubElo du 08/12 et
+  instantane du 07/12 (premier avec `stats_avancees`).
 
 ## Historique git
 
