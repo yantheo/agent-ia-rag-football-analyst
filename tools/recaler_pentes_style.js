@@ -3,6 +3,7 @@
 //
 //   node tools/recaler_pentes_style.js            (lit classements_foot sur Supabase, clé anon publique d'equipe.html)
 //   node tools/recaler_pentes_style.js equipes.json   (export local de classements_foot, colonnes StyleJeu.COLONNES)
+//   options : --code (tables à coller dans PENTES_CHAMP de style-jeu.js), --detail (pentes par championnat de chaque axe)
 //
 // Méthode (2026-12-08) : la pente est REMESURÉE sur la note affichée, là où se fait la comparaison note − attendu :
 // régression poolée « within » de (note − moyenne du championnat) / 12 sur (Elo − Elo moyen du championnat) / 100.
@@ -11,9 +12,9 @@
 // la régression, alors que noteDouce les comprime ; une pente mesurée sur le z sur-corrige la note (Duels : r résiduel
 // −0,14 au lieu de 0). À RELANCER après tout changement de l'échelle (zLigueRobuste, noteDouce, 70 + 12 z) ou des axes.
 //
-// Pentes par championnat (Centres depuis le 08/12, `pentesChamp`) : pente de chaque championnat RÉTRÉCIE vers la pente
+// Pentes par championnat (PENTES_CHAMP, 8 axes depuis le 08/12) : pente de chaque championnat RÉTRÉCIE vers la pente
 // globale, b* = w × b_l + (1 − w) × b, w = τ² / (τ² + se_l²), τ² = variance observée des pentes − bruit moyen (0 si
-// négatif). Le script les calcule pour les 8 axes ; seuls les axes à hétérogénéité nette en reçoivent dans le code.
+// négatif). Un axe homogène (τ² = 0) retombe exactement sur la pente globale.
 // Le contrôle par championnat utilise l'attendu RÉELLEMENT calculé par style-jeu.js (note − att du polygone).
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..');
@@ -22,7 +23,8 @@ const S = globalThis.StyleJeu;
 const elo = JSON.parse(fs.readFileSync(path.join(R, 'elo-clubs.json'), 'utf8'));
 
 async function equipes() {
-  if (process.argv[2]) return JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+  const fichier = process.argv.slice(2).find(a => !a.startsWith('--'));
+  if (fichier) return JSON.parse(fs.readFileSync(fichier, 'utf8'));
   const html = fs.readFileSync(path.join(R, 'equipe.html'), 'utf8');
   const url = html.match(/SUPABASE_URL = '([^']+)'/)[1], key = html.match(/SUPABASE_ANON_KEY = '([^']+)'/)[1];
   const r = await fetch(`${url}/rest/v1/classements_foot?select=${S.COLONNES}&limit=1000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
@@ -45,6 +47,7 @@ const corr = (x, y) => { const n = x.length, mx = x.reduce((a, b) => a + b) / n,
     return { l, L, me };
   }).filter(Boolean);
   console.log(`${eq.length} équipes, ${Object.keys(lig).length} championnats\n`);
+  const code = [];
   S.POLY_AXES.forEach((ax, i) => {
     let SXY = 0, SXX = 0;
     const par = groupe(i).map(({ l, L, me }) => {
@@ -64,10 +67,13 @@ const corr = (x, y) => { const n = x.length, mx = x.reduce((a, b) => a + b) / n,
       chi += (L.length - 3) * Math.atanh(r) ** 2;
       if (Math.abs(r) > 1.96 / Math.sqrt(L.length - 1)) cellules.push(`${l} ${r.toFixed(2)}`);
     }
-    console.log(`${ax.titre.padEnd(11)} pente codée ${ax.pente.toFixed(4)}${ax.pentesChamp ? ' (+ par championnat)' : ''}  remesurée ${p.toFixed(4)}` +
+    console.log(`${ax.titre.padEnd(11)} pente codée ${ax.pente.toFixed(4)}${S.PENTES_CHAMP && S.PENTES_CHAMP[ax.key] ? ' (+ par championnat)' : ''}  remesurée ${p.toFixed(4)}` +
       `  | τ² ${tau2.toFixed(4)} (K = bruit / τ² ${tau2 ? (bruit / tau2).toFixed(2) : '∞'})` +
       `  | résidu du code, chi2 ${chi.toFixed(1)} (ddl ${par.length - 1}), hors bruit : ${cellules.join(', ') || 'aucun championnat'}`);
-    if (tau2 > 0 && (ax.pentesChamp || process.argv.includes('--detail')))
-      for (const q of par) { const w = tau2 / (tau2 + q.se2); console.log(`    ${q.l.padEnd(24)} brute ${q.b.toFixed(4)}  poids ${w.toFixed(2)}  rétrécie ${(w * q.b + (1 - w) * p).toFixed(4)}  codée ${ax.pentesChamp && ax.pentesChamp[q.l] != null ? ax.pentesChamp[q.l].toFixed(4) : '—'}`); }
+    // --code : table prête à coller dans PENTES_CHAMP (pente globale partout si τ² = 0)
+    if (process.argv.includes('--code')) code.push(`    ${ax.key}: { ` + par.map(q => { const w = tau2 / (tau2 + q.se2); return `${JSON.stringify(q.l)}: ${(w * q.b + (1 - w) * p).toFixed(4)}`; }).join(', ') + ' },');
+    if (tau2 > 0 && (ax.key === 'cotes' || process.argv.includes('--detail')))
+      for (const q of par) { const w = tau2 / (tau2 + q.se2); console.log(`    ${q.l.padEnd(24)} brute ${q.b.toFixed(4)}  poids ${w.toFixed(2)}  rétrécie ${(w * q.b + (1 - w) * p).toFixed(4)}  codée ${S.pentePour(ax, q.l).toFixed(4)}`); }
   });
+  if (code.length) console.log('\n' + code.join('\n'));
 })().catch(e => { console.error(e.message); process.exit(1); });
