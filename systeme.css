@@ -1,0 +1,151 @@
+/* Système visuel commun (2026-12-08, extrait de equipe.html sans changement de rendu ; mission « design-propagation »).
+   À charger dans chaque page APRÈS les polices et AVANT le <style> propre à la page, puis barre-nav.css.
+
+   Règles : vert / ambre / rouge = RÉSULTATS seulement (pastilles V / N / D, scores) ; tout le reste en trois gris (--t1, --t2,
+   --t3, contraste AA) ; deux surfaces (--fond, --surface) et des filets ; Archivo pour titres et chiffres (chiffres
+   tabulaires), Source Sans 3 pour la prose ; grille de 8 px ; fond dégradé vert du site gardé (décision de l'utilisateur).
+
+   Composants (noms de classes) :
+   - jetons ................ :root (surfaces, gris, résultats, polices, alias pour style-jeu.js et barre-nav.css)
+   - en-tête de page ....... .tete > .tete-ligne > h1.eq-nom (filet d'accent : --club, gris par défaut) + .eq-meta (méta à droite)
+   - bloc verdict .......... .verdict > h2 (phrase au corps d'un titre) + .preuve (paragraphes) ; .etiquettes / .etiquette / .chip
+   - titres de section ..... h2.section-titre + p.section-sous
+   - bloc radar ............ .radars > .radar > h3 + .radar-corps (svg à gauche, table.radar-tab à droite) + .radar-note
+   - barre d'écart ......... .ecart-l > .ecart-val + .ecart (i.g / i.d), signe + barre grise depuis une ligne centrale
+   - grille dense .......... .dos > section > h3 + table (td.k libellé, td.v valeur, span.rank rang en exposant)
+   - résultats ............. .pill-res.V/.N/.D, .score-res
+   - divers ................ .container, .bg-pattern, .note, .state, .sj-more (« Comment lire » replié) */
+/* Fiche équipe — refonte « design-equipe » (2026-12-08). La page descend du jugement vers la preuve : verdict, puis
+   performance et style, puis le dossier complet.
+   Couleur : vert / ambre / rouge = RÉSULTATS seulement (pastilles V / N / D, scores récents). Tout le reste en gris,
+   trois niveaux (--t1 principal, --t2 secondaire, --t3 discret, contraste AA sur --fond et --surface).
+   Deux surfaces (page, surface surélevée), des filets plutôt que des bordures.
+   Typo : Archivo pour titres et chiffres (chiffres tabulaires), Source Sans 3 pour la prose. Grille de 8 px. */
+:root {
+    --fond: #0a0f0d;
+    --surface: #141a18;
+    --filet: rgba(255, 255, 255, 0.08);
+    --filet-fort: rgba(255, 255, 255, 0.14);
+    --t1: #eef2ef;
+    --t2: #b6bfba;
+    --t3: #8f9994;
+    --res-v: #166534; --res-n: #854d0e; --res-d: #991b1b;
+    --trait-radar: #d3dad6;
+    --f-chiffres: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --f-texte: 'Source Sans 3', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    /* Noms attendus par style-jeu.js (polygoneSVG) et barre-nav.css : rabattus sur le gris */
+    --green-primary: var(--trait-radar);
+    --text-primary: var(--t1); --text-secondary: var(--t2); --text-muted: var(--t3);
+    --border: var(--filet-fort); --red: var(--t2); --bg-secondary: var(--fond); --bg-card: var(--surface);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--f-texte); background: var(--fond); color: var(--t1); min-height: 100vh; line-height: 1.5; font-size: 16px; }
+a { color: inherit; }
+a:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+.num, .eq-meta, .dos td.v, .radar-tab td.n, .rank { font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
+/* Fond dégradé vert du site, gardé à la demande de l'utilisateur (08/12) : ambiance, pas un signal (la règle « vert =
+   résultats » vaut pour le texte et les marques). */
+.bg-pattern {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(34, 197, 94, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
+}
+main { position: relative; z-index: 1; }
+.container { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { padding-block: 32px 64px; }
+html header.barre .barre-in { max-width: 1100px; } /* même colonne que le contenu */
+.state { color: var(--t3); padding: 40px 0; text-align: center; }
+.state.err { color: var(--t1); }
+
+/* ---------- 1. Verdict (héros) ---------- */
+.tete { padding-bottom: 32px; border-bottom: 1px solid var(--filet); margin-bottom: 32px; }
+.tete-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+.eq-nom { font-family: var(--f-chiffres); font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-stretch: 90%; }
+/* Seule touche aux couleurs du club (choix de l'utilisateur, 08/12) : filet sous le nom, couleur de couleurs-clubs.json ;
+   club absent : filet gris. Les couleurs des résultats ne changent pas. */
+.eq-nom { display: inline-block; padding-bottom: 6px; box-shadow: inset 0 -4px 0 var(--club, var(--filet-fort)); }
+.eq-meta { color: var(--t3); font-size: 0.875rem; }
+.eq-meta a { color: var(--t2); text-decoration: underline; text-decoration-color: var(--filet-fort); text-underline-offset: 3px; }
+.eq-meta a:hover { color: var(--t1); }
+.eq-meta .sep { margin: 0 6px; }
+.eq-meta b { color: var(--t1); font-weight: 600; }
+.verdict { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--filet); }
+.verdict h2 { font-family: var(--f-chiffres); font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; max-width: 42ch; text-wrap: balance; }
+.verdict .preuve { margin-top: 16px; display: grid; gap: 8px; max-width: 68ch; font-size: 1.125rem; color: var(--t2); line-height: 1.5; }
+.verdict .preuve b { color: var(--t1); font-weight: 600; }
+.verdict .sans { color: var(--t3); }
+.etiquettes { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 40px; font-size: 0.9375rem; }
+.etiquette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--t2); }
+.etiquette .quoi { color: var(--t3); }
+.etiquette .palier { color: var(--t1); font-weight: 600; }
+.etiquette small { color: var(--t3); font-size: 0.875rem; }
+.chip { font-size: 0.8125rem; padding: 1px 8px; border-radius: 100px; color: var(--t2); border: 1px solid var(--filet-fort); }
+.today { margin-top: 16px; font-size: 0.9375rem; color: var(--t2); }
+.today a { color: var(--t1); font-weight: 600; text-decoration: underline; text-decoration-color: var(--filet-fort); text-underline-offset: 3px; }
+.today.alerte { color: var(--t1); }
+
+/* ---------- 2. Performance et style (deux radars, même grammaire) ---------- */
+.section-titre { font-family: var(--f-chiffres); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
+.section-sous { color: var(--t3); font-size: 0.875rem; margin-bottom: 16px; max-width: 80ch; }
+.radars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 40px; }
+.radar { background: var(--surface); border-radius: 12px; padding: 16px; min-width: 0; display: grid; grid-template-rows: auto 1fr auto; }
+.radar h3 { font-family: var(--f-chiffres); font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.radar h3 span { color: var(--t3); font-weight: 400; font-family: var(--f-texte); font-size: 0.875rem; margin-left: 6px; }
+.radar-corps { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.radar svg { width: 100%; height: auto; display: block; overflow: visible; }
+.radar svg text { font-size: 22px !important; fill: var(--t2) !important; font-family: var(--f-texte); }
+.radar svg text:nth-of-type(2n) { display: none; }
+.radar-tab { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.radar-tab td { padding: 5px 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+.radar-tab tr:last-child td { border-bottom: 0; }
+.radar-tab td.ax { color: var(--t2); padding-right: 8px; }
+.radar-tab td.ax small { display: block; color: var(--t3); font-size: 0.75rem; line-height: 1.35; }
+.radar-tab td.n { text-align: right; font-weight: 700; font-size: 1rem; color: var(--t1); width: 2.6em; }
+.radar-tab td.e { width: 84px; padding-left: 8px; }
+.radar-tab td.vb { text-align: right; color: var(--t2); font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; padding-left: 8px; white-space: nowrap; }
+.radar-tab td.vb small { display: block; color: var(--t3); font-family: var(--f-texte); font-size: 0.75rem; line-height: 1.3; }
+/* Écart à son niveau : signe + barre depuis une ligne centrale, sans couleur (vert / rouge = résultats) */
+.ecart-l { display: flex; align-items: center; gap: 6px; height: 1.5em; }
+.ecart-val { font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; font-size: 0.8125rem; color: var(--t2); width: 2.4em; text-align: right; flex: none; }
+.ecart { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; height: 12px; position: relative; }
+.ecart::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--t3); }
+.ecart i { display: block; height: 6px; background: var(--t2); }
+.ecart .g { justify-self: end; } .ecart .d { justify-self: start; }
+.radar-note { color: var(--t3); font-size: 0.8125rem; margin-top: 12px; line-height: 1.45; }
+.sj-more { grid-column: 1 / -1; color: var(--t2); font-size: 0.875rem; margin: -24px 0 40px; }
+.sj-more > summary { cursor: pointer; color: var(--t3); padding: 4px 0; }
+.sj-more > summary:hover { color: var(--t1); }
+.sj-more p { margin: 8px 0; max-width: 80ch; line-height: 1.5; }
+.sj-more b { color: var(--t1); }
+
+/* ---------- 3. Le dossier (grille dense) ---------- */
+.dos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; }
+.dos section { min-width: 0; }
+.dos h3 { font-family: var(--f-chiffres); font-size: 1rem; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid var(--filet-fort); }
+.dos table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.dos td { padding: 7px 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+.dos td.k { color: var(--t2); padding-right: 12px; }
+.dos td.v { text-align: right; color: var(--t1); }
+.dos td.v.txt { font-family: var(--f-texte); }
+.dos td.note-ligne { color: var(--t3); font-size: 0.8125rem; }
+.rank { color: var(--t3); font-size: 0.8125rem; margin-left: 6px; }
+.rank.top { color: var(--t1); font-weight: 600; }
+.pill-res { display: inline-block; width: 22px; text-align: center; font-weight: 700; border-radius: 4px; margin-left: 2px; font-size: 0.8125rem; color: #fff; font-family: var(--f-chiffres); }
+.pill-res.V { background: var(--res-v); } .pill-res.N { background: var(--res-n); } .pill-res.D { background: var(--res-d); }
+.score-res { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 0.8125rem; margin: 1px; color: #fff; font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
+.note { color: var(--t3); font-size: 0.8125rem; margin-top: 32px; max-width: 100ch; }
+
+@media (max-width: 960px) {
+    .radars { grid-template-columns: minmax(0, 1fr); }
+    .dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .eq-nom { font-size: 2rem; }
+    .verdict h2 { font-size: 1.375rem; }
+    .verdict .preuve { font-size: 1rem; }
+    .dos { grid-template-columns: minmax(0, 1fr); }
+    .radar-corps { grid-template-columns: minmax(0, 1fr); }
+    .radar svg { max-width: 260px; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
