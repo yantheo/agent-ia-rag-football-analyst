@@ -46,6 +46,9 @@
         .tete { padding-bottom: 32px; border-bottom: 1px solid var(--filet); margin-bottom: 32px; }
         .tete-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
         .eq-nom { font-family: var(--f-chiffres); font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-stretch: 90%; }
+        /* Seule touche aux couleurs du club (choix de l'utilisateur, 08/12) : filet sous le nom, couleur de couleurs-clubs.json ;
+           club absent : filet gris. Les couleurs des résultats ne changent pas. */
+        .eq-nom { display: inline-block; padding-bottom: 6px; box-shadow: inset 0 -4px 0 var(--club, var(--filet-fort)); }
         .eq-meta { color: var(--t3); font-size: 0.875rem; }
         .eq-meta a { color: var(--t2); text-decoration: underline; text-decoration-color: var(--filet-fort); text-underline-offset: 3px; }
         .eq-meta a:hover { color: var(--t1); }
@@ -330,7 +333,7 @@
       ${prof ? StyleJeu.commentLireHTML(prof.eloEstime ? 'Cette équipe n\'a pas d\'Elo ClubElo : comparée à la moyenne du championnat.' : '') : ''}`;
   }
 
-  function render(t, league, todayMatch, elo, moyLigues) {
+  function render(t, league, todayMatch, elo, moyLigues, couleurClub) {
     const j = t.matchs_joues || 0;
     const ppm = j ? t.points / j : null;
     const diff = (t.buts_pour ?? 0) - (t.buts_contre ?? 0);
@@ -349,7 +352,7 @@
     $('content').innerHTML = `
       <section class="tete">
         <div class="tete-ligne">
-          <h1 class="eq-nom">${esc(t.equipe)}</h1>
+          <h1 class="eq-nom"${couleurClub ? ` style="--club:${couleurClub}"` : ''}>${esc(t.equipe)}</h1>
           <div class="eq-meta"><a href="championnats.html#${encodeURIComponent(t.championnat)}">${esc(t.championnat)}</a><span class="sep">·</span><b>${t.position ?? '—'}<sup>${t.position === 1 ? 'er' : 'e'}</sup></b><span class="sep">·</span>${t.points ?? '—'} pts<span class="sep">·</span>${j} matchs<span class="sep">·</span>${t.victoires ?? '—'}/${t.nuls ?? '—'}/${t.defaites ?? '—'}<span class="sep">·</span>mis à jour le ${esc((t.updated_at || '').slice(0, 10) || '—')}</div>
         </div>
         ${todayHTML}${stale}
@@ -442,14 +445,16 @@
       if (!t) { $('content').innerHTML = `<div class="state err">Équipe introuvable : ${esc(teamId)}</div>`; return; }
       const today = new Date().toLocaleDateString('sv-SE');
       const tomorrow = new Date(Date.now() + 86400000).toLocaleDateString('sv-SE');
-      const [league, matches, eloData] = await Promise.all([
+      const [league, matches, eloData, couleurs] = await Promise.all([
         sb('classements_foot', `championnat=eq.${encodeURIComponent(t.championnat)}&select=*`),
         sb('calendrier', `date_match=gte.${today}&date_match=lt.${tomorrow}&or=(team_id_domicile.eq.${encodeURIComponent(teamId)},team_id_exterieur.eq.${encodeURIComponent(teamId)})&select=equipe_domicile,equipe_exterieur,heure,match_id,team_id_domicile,team_id_exterieur`).catch(() => []),
         fetch('elo-clubs.json').then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch('couleurs-clubs.json').then(r => r.ok ? r.json() : null).catch(() => null),
       ]);
       const lg = league.filter(fresh);
       const tt = lg.find(x => x.team_id === t.team_id) || t;
-      render(tt, lg.includes(tt) ? lg : lg.concat(tt), matches[0] || null, (eloData && eloData.equipes) || {}, eloData && eloData.moyennes_championnats);
+      render(tt, lg.includes(tt) ? lg : lg.concat(tt), matches[0] || null, (eloData && eloData.equipes) || {}, eloData && eloData.moyennes_championnats,
+        couleurs && /^#[0-9A-Fa-f]{6}$/.test(couleurs[tt.team_id] || '') ? couleurs[tt.team_id] : null);
     } catch (e) {
       console.error(e);
       $('content').innerHTML = `<div class="state err">Erreur de chargement : ${esc(e.message)}</div>`;
