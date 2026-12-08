@@ -319,7 +319,7 @@ avant `date_match` (sinon « apres coup », exclu) ; verrouille en lecture seule
 But : mesurer si l'intuition « dynamique / forme » de l'utilisateur apporte quelque chose aux modeles.
 `node model.tests.js` = tests chiffres (valeurs attendues calculees independamment, tolerance 0,005).
 **Cache** : GitHub Pages sert `model.js` avec `max-age=600`. Les pages le chargent en
-`model.js?v=<date>` : **a chaque modification de `model.js`, changer ce `?v=` dans les 4 pages qui le
+`model.js?v=<date>` : **a chaque modification de `model.js`, changer ce `?v=` dans les 3 pages qui le
 chargent** (`confrontation.html`, `meilleurs-paris.html`, `comparaison.html`), sinon un navigateur garde l'ancien `model.js` avec la nouvelle page (vu le
 2026-11-04 : `Cannot read properties of undefined (reading 'combiner')`, tableau vide).
 
@@ -502,170 +502,137 @@ Retro-test (`tools/retro_test_forme.js`, branche `donnees-reelles`) : ces favori
 qu'annonce ; « pas de pari » sur eux reduit la perte (-0,9 % -> -0,6 % en v3) mais ~1,5-2 sigma, seuil choisi
 apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soirees et l'Elo ClubElo confirment.
 
-## Etat actuel (2026-12-07)
+## Etat actuel (2026-12-08)
 
 - **En production** : modele **v3-DC** (v3 + correction des nuls, depuis le 06/12 ; page d'un match, Meilleurs Paris ;
   conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » ; onglets +2,5 buts / Nuls /
   Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c** (gpt-4.1-mini, prompt et
-  workflow inchanges depuis le 07/11) ; **Style de jeu v3** sur Équipe et la page d'un match (8 axes de comportement,
-  note brute + attendu pour le niveau dans le tableau, prose alignee sur les 8 axes) et **Stats pentagone** (performance
-  seule) dans le bandeau du match — voir leur section ; Championnats : bloc Calendrier ; Elo ClubElo du 04/12 ; scrape
-  quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec `stats_avancees` (35
-  classements de stats d'equipe footmercato, ~11 min de plus).
+  workflow inchanges depuis le 07/11, **n'utilise pas le Style de jeu**) ; **Style de jeu** (carte sur Equipe et la page d'un
+  match) et **Stats pentagone** (bandeau du match) — voir la section suivante ; Championnats : bloc Calendrier ; Elo ClubElo
+  du 04/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec
+  `stats_avancees` (~11 min de plus).
 - **Point ouvert n°1 : fiabilite des axes** (8 du Style de jeu, Passes / Physique du pentagone) — non mesuree, affichee
   « non mesuree ». Mesure par les ecarts entre instantanes hebdomadaires (`TODO.md`, 1c) : le 1er instantane utile est le
   prochain (celui du 04/12 n'a pas `stats_avancees`), estimation utilisable vers mi / fin janvier. Ponderation
-  `√fiabilite` reportee jusque-la.
+  `√fiabilite` et revision des seuils du texte (TODO 1d) reportees jusque-la.
 - **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v3-DC / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
   predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
   soiree suivie). Bilans des soirees : `suivi-pronos/` (local, dernier : 07/11). Les predictions figees du 03/11
   au 07/11 des 5 equipes a Elo impossible (Deportivo, Lorient, Atalanta, Gil Vicente, Benfica) sont biaisees.
-- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (sans en manquer un) puis
-  fiabilite des axes (1c)**, phrase du Style de jeu dans le rapport IA (workflow de test d'abord),
-  scraper Elo backend, instantane hebdomadaire de `classements_foot` avec l'Elo, rattraper le gel des predictions,
-  decisions en attente (v3 contre v2, « Favori en méforme »), journalisation.
+- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (sans en manquer un), avec
+  recalage des pentes du Style de jeu, puis fiabilite des axes (1c)** ; piste d'exploration : le Style de jeu dans le
+  prompt de l'agent IA (TODO 1f) ; scraper Elo backend, rattraper le gel des predictions, decisions en attente (v3 contre
+  v2, « Favori en méforme »), journalisation.
 - **Reprendre une session** : lire `TODO.md`, tester localement (`python3 -m http.server 8000` a la racine,
   `?n8n=test` pour l'agent de test), `node model.tests.js`, `node lecture-contexte.js` et `node style-jeu.js` apres
   toute modif.
 
-## Style de jeu (`style-jeu.js`, 2026-11-07 -> 2026-12-06)
+## Style de jeu et Stats pentagone (`style-jeu.js`) — etat au 2026-12-08
 
-Descriptif seulement : **jamais utilise par le modele ni par l'IA**. Une seule source, `style-jeu.js` (objet
-`StyleJeu`), chargee par `equipe.html` (carte de l'equipe seule) et `confrontation.html` (carte des deux equipes, `StyleJeu.chargerCarteMatch` : requete des deux championnats + `elo-clubs.json`, chargee
-apres la comparaison sans la bloquer, sous Profil & Classement / Joueurs cles).
-**Carte en trois blocs (06/12)** : polygone ; tableau « note · valeur » par axe avec la fiabilite (`tableauPoly` ; page du
-match : domicile a gauche, axe au milieu, exterieur a droite) ; prose par equipe (voir 3). Detail par axe des
-commentaires replie (« Detail par axe »).
+**Role.** Descriptif seulement : **jamais utilise par le modele ni par l'agent IA** (piste d'exploration : TODO 1f). Une seule
+source, `style-jeu.js` (objet global `StyleJeu`, chargeable sous Node), chargee par `equipe.html` (carte d'une equipe +
+bloc « Resultats et niveau ») et `confrontation.html` (`StyleJeu.chargerMatch` : requete des deux championnats +
+`elo-clubs.json`, renvoie `{ carte, pentagone }`, charge apres la comparaison sans la bloquer). **A chaque modification :
+changer `style-jeu.js?v=<date>` dans ces 2 pages et lancer `node style-jeu.js` (auto-tests).** Donnees : colonnes de
+`classements_foot` (`StyleJeu.COLONNES`), surtout `stats_avancees` (voir plus bas).
 
-**1. Polygone facon PES** (`StyleJeu.polygone(id, ligue, moyennes_championnats)`, `polygoneSVG`). 6 axes ou
-**plus grand = mieux** : Attaque (buts + tirs cadres /match), Defense (buts encaisses /match), Technique
-(possession + precision des passes), Physique (duels gagnes, voir piege), Dribble (dribbles reussis /match), Forme
-(pts sur les 5 derniers matchs). Note = **70 + 12 x z** (z = ecart a la moyenne de SON championnat en
-ecarts-types ; axe a deux composantes = moyenne des z), bornee 40-99, **+ niveau de la ligue** pour Attaque /
-Defense / Forme : (Elo moyen du championnat − 1672) x 3,6 / 4,1 / 6 pts par 100 Elo (derive du x1,25 buts par 100
-Elo du modele et de la dispersion mesuree le 05/12). Technique, Physique, Dribble restent relatifs a la ligue
-(style). Dessin de 40 (centre) a 100 ; pointilles = 70 (equipe moyenne). Superpose vert / rouge en comparaison.
-Pieges : le rang 0-100 (premiere version) faisait lire « 0 » comme « nul » ; **duels gagnes = un NOMBRE** (pas un %)
-: une equipe qui a le ballon en dispute moins (Leverkusen et Bayern derniers de Bundesliga, PSG 6/100) -> Physique
-= rang de l'ecart a l'attendu pour la possession (lien avec pts/match +0,02 brut -> +0,15). Ecartes : vitesse et
-collectif (pas de donnees), tacles et cartons (plus grand ≠ mieux ; cartons ~9 % de vrais ecarts a 12 matchs).
-**Fiabilite par axe** (part des ecarts entre equipes qui n'est pas du hasard, ~13 matchs ; mesure du 05/12,
-`tools/mesure_fiabilite_style.js` sur la branche) : Attaque = buts 57 % / tirs cadres 65 %, Defense 38 %, Forme ~30 % ;
-**Technique, Physique, Dribble NON mesurees** (pas de donnees par match ; Poisson = maximum seulement). Affichee dans
-l'infobulle de chaque point (`FIABILITE`). **Ponderation `70 + 12 x z x √fiabilite` decidee mais REPORTEE** jusqu'a ce
-que les 6 fiabilites soient mesurees (ponderer 3 axes sur 6 grossirait les autres) ; √ et non x fiabilite (raison
-dans le commentaire de `polygone()`). Mesure attendue par les ecarts entre instantanes hebdomadaires
-(`donnees/classements/`, depuis le 04/12 ; attention : valeurs par match arrondies a 0,1 et possession a l'unite,
-erreur amplifiee par J dans un ecart d'une semaine -> travailler sur des blocs de plusieurs semaines).
+### 1. Style de jeu : polygone a 8 axes (`POLY_AXES`, `polygone`, `polygoneSVG`)
 
-**2. Commentaires** (`StyleJeu.profil`, `resume`) : 6 axes compares a l'**attendu pour le niveau** dans le
-championnat (regression sur l'Elo ClubElo ; equipe sans Elo : niveau estime d'apres ses points par match),
-car possession, passes, tirs refletent d'abord la force (possession vs pts/match : 0,54). Axes : controle
-(possession + passes, correlation 0,84 -> un seul axe), percussion (dribbles), volume de tirs cadres, intensite
-defensive (tacles) et duels (attendu = niveau ET possession, `fitN`), qualite des centres (part de centres reussis :
-execution, pas style — le NOMBRE de centres n'existe pas chez footmercato ; en dernier, mention dans `NOTE`). Etiquette
-« nettement au-dessus / au-dessus / dans la norme / en dessous » (seuils 0,5 et 1 ecart-type) + phrase de resume
-des traits marques. Un axe sans donnees dans le championnat (< 8 equipes) est masque.
+Huit axes de **comportement**, dans l'ordre de l'octogone (cle interne entre parentheses, ne pas la renommer) :
 
-**3. Prose « commentateur »** (06/12, `StyleJeu.redaction` / `phrase` = texte brut / `proseHTML`) : **le code choisit
-chaque formule**, rien n'est genere librement (lecon de l'agent v10). Titre = paire (axe le plus positif, le plus
-negatif) parmi |z| >= 1 (`TITRES_PAIRE`, repli `TITRES_POSITIF_SEUL` / `TITRES_NEGATIF_SEUL`, sinon « pas de signature
-marquee ») ; trait = rangs dans le championnat + ecart a l'attendu ; « Ce qui manque » = axe au z le plus bas (<= -0,5),
-converti en buts / points SEULEMENT pour les tirs cadres (reussite du championnat x 0,63 pt par but : mesure sur
-2 159 equipes-saisons football-data ; aucun lien mesure pour les autres axes) ; « Ce qui inquiete » = reussite au-dessus
-du championnat de plus de 1,5 erreur-type binomiale (sans seuil : bruit, cf. v10c), sinon tirs cadres crees / but
-encaisse dans le quart le plus faible, sinon omis. Mots interdits : pressing, bloc haut / bas, jeu direct. Chaque
-phrase contient un chiffre ou un nom propre. Auto-tests : **`node style-jeu.js`**. A venir (mission separee) :
-`phrase` dans le payload n8n, inseree APRES l'IA par le noeud « Lignes du verdict » (comme `paragrapheRisque`).
+| Axe affiche | Mesure | Signe |
+|---|---|---|
+| Creation (`creation`) | tirs + passes menant a un tir, par match | + |
+| Centres (`cotes`) | centres par match, corners compris (volume : le ratio de l'article d'A. Hakim suit la possession a +0,67) | + |
+| Dribbles (`percussion`) | dribbles reussis par match (colonne `dribbles_reussis`) | + |
+| Possession (`controle`) | possession + precision des passes + part des passes dans le camp adverse | + |
+| Pressing (`pressing`) | passes adverses par action defensive | − |
+| Intensite (`intensite`) | duels + recuperations + tacles reussis, par match | + |
+| Duels (`duels`) | taux de duels gagnes au sol ((DG − AG) / ((DG − AG) + (DP − AP))) et dans les airs | + |
+| Discipline (`discipline`) | fautes par tacle reussi ou interception | − |
 
-**Donnees avancees (2026-12-06, B11)** : colonne jsonb **`stats_avancees`** de `classements_foot` =
-`{ "<code footmercato>": {"total", "par_match", "rang"}, "_source": {...} }`, 32 classements de stats d'equipe
-footmercato (« Classement complet » de l'onglet Stats : tirs, passes cles, tirs crees, passes, centres reussis / manques,
-interceptions, recuperations, actions defensives, passes adverses, duels aeriens, origine des buts, fautes...). Codes en %
-: valeur dans `total`, `par_match` null. Remplie par `scraper_team_standings.py` (backend, a la fin de `/run/all`, ~11 min),
-192/192 equipes depuis le 06/12. **Pas encore affichee** ; descriptive seulement (ni modele ni IA). Detail, garde-fous et
-verifications : CLAUDE.md du backend. Liste des 81 codes disponibles : `TODO.md`, B11.
-**Donnees** : colonnes `tacles_reussis`, `duels_gagnes`, `precision_centres_en_pourcentage` ajoutees le 01/12
-(onglet Stats footmercato, backend `scraper_detail_team.py`). Mesures qui ont ecarte d'autres idees (02/12) : % de
-tirs cadres (total des tirs absent de footmercato ; ~11 % de vrais ecarts a 13 matchs sur football-data), % de
-victoires domicile / exterieur (0 % de vrais ecarts a ~6 matchs), age, part du meilleur buteur, penalties (hasard).
-Tests de non-regression faits a chaque etape : memes resultats sur les 192 equipes pour les axes existants.
+- **Note affichee = BRUTE** (decision du 06/12, a garder : le dessin se lit d'un coup d'oeil, une grande equipe a un grand
+  polygone ; la version « nette du niveau » rendait le PSG trop petit). Composantes et note = ecart a son championnat avec
+  une **echelle robuste** (`zLigueRobuste` : mediane et 1,4826 x MAD ; un club hors norme ne tasse plus les autres — cas
+  Auxerre / PSG en Dribbles, L1, documente dans le code : **ne pas revenir a l'ecart-type**), puis **`noteDouce`** :
+  70 + 12 z jusqu'a 2 ecarts (46 / 94), saturation tanh vers 40 / 99 au-dela (pas de coupe nette ; Auxerre et Toulouse a
+  41 tous les deux en Discipline L1 : accepte). Un axe a moins de 8 equipes renseignees dans le championnat est masque.
+- **Lecture** : cinq axes portent du niveau (correlation note brute / Elo : Possession 0,75, Creation 0,67, Pressing 0,57,
+  Duels 0,40, Dribbles 0,37) ; Intensite, Discipline, Centres sont presque libres. Une equipe plus faible qui mene sur
+  Possession, Creation ou Pressing va contre la construction : signal fort.
+- **Attendu pour son niveau** (`att`) = `noteDouce(pente x (Elo − Elo moyen du championnat) / 100)`, avec une **pente par
+  championnat retrecie vers la pente globale** (`PENTES_CHAMP`, `pentePour`) : b* = w x b_championnat + (1 − w) x b_global,
+  w = tau2 / (tau2 + se2), tau2 = variance observee des pentes des 10 championnats − bruit moyen (0 si negatif). Pente globale
+  (`pente` de chaque axe) **mesuree sur la note affichee**, pas sur le z ni par conversion. **La pente depend de l'echelle** :
+  apres tout changement d'echelle ou d'axe, et a chaque instantane hebdomadaire, `node tools/recaler_pentes_style.js --code`
+  (pentes, tables, controle de la correlation residuelle championnat par championnat). Aujourd'hui tau2 = 0 pour Dribbles,
+  Possession, Pressing, Duels ; reel pour Centres (effets de niveau opposes : les grosses equipes centrent moins en Ligue 1
+  et en Liga, plus en Serie A, Super Lig, Eredivisie ; attendu de PSG et Barcelone 78 -> 65) et Discipline. **Le residu
+  local qui reste (Centres : −0,30 en L1) est voulu** — une pente retrecie ne l'annule pas. Le residu global nul est une
+  identite des moindres carres, pas une preuve ; la preuve est le controle par championnat (3 cases sur 80 hors seuil de
+  bruit pour ~4 attendues). Equipe sans Elo : pas d'attendu (ecart a 70 dans le texte).
+- **Dessin** : polygone reel seul (silhouette « attendu » retiree le 07/12 a la demande de l'utilisateur), 40 au centre,
+  pointilles = 70. Page du match : domicile vert, exterieur rouge, superposes.
 
-## Style de jeu v3 et Stats pentagone (2026-12-06, branche `polygone-jeu` fusionnee le meme soir)
+### 2. Texte de la carte (`profil`, `redaction`, `phrase`, `proseHTML`)
 
-Mesure prealable : `tools/mesure_dimensions_style.py` (rapport local `donnees/rapports/dimensions-style-2026-12-06.md` :
-4 dimensions de style stables sur 192 equipes ; les 6 anciens axes n'en couvraient que 2, Attaque / Defense / Forme =
-niveau et resultats, 51 % de la variance des axes « valeur » = une seule « taille »). Decisions de l'utilisateur :
-- **Style de jeu = « brut + attendu »** (`StyleJeu.polygone`) : HUIT axes depuis le 2026-12-07 (ordre de l'octogone : Creation,
-  Cotes, Percussion, Controle, Pressing, Intensite, Duels, Discipline ; **affiches depuis le 08/12 : Centres, Dribbles, Possession** a la place de Cotes, Percussion, Controle — titres seuls, cles internes `cotes` / `percussion` / `controle` gardees, calculs inchanges). **Cotes** = centres par match, corners compris
-  (VOLUME : le ratio centres / touches du dernier tiers de l'article d'A. Hakim suit la possession a +0,67) ; **Discipline** =
-  fautes par tacle reussi ou interception, signe inverse (71 % d'information hors des six autres axes, r Elo +0,06) ;
-  pentes +0,23 / +0,06. Les six axes de depart : **Creation** (tirs + passes menant
-  a un tir), **Controle** (possession, precision, part des passes dans le camp adverse), **Pressing** (passes adverses /
-  action defensive, signe inverse), **Duels** (taux au sol et aerien), **Percussion** (dribbles), **Intensite** (duels,
-  recuperations, tacles par match), depuis `stats_avancees` sauf Percussion. `val` = note BRUTE 70 + 12 z dans le
-  championnat (une grande equipe a un grand polygone) ; `att` = note attendue pour son niveau = 70 + 12 x pente x (Elo -
-  Elo moyen du championnat) / 100, pente mesuree sur 192 equipes (constante `pente` de chaque axe). Dessin : polygone
-  reel seul (la silhouette « attendu » en pointilles, `avecAttendu`, a ete retiree le 07/12 : elle brouillait le visuel,
-  demande de l'utilisateur) ; l'attendu reste dans le tableau « note (att. N) · valeur ». La version « nette du niveau »
-  (residualisee) a ete ecartee : PSG trop petit, moins parlant.
-- **Stats pentagone** dans le bandeau de la page d'un match (`StyleJeu.pentagone`, `pentagoneHTML`, `chargerMatch` charge
-  carte + pentagone en une fois) : **Attaque, Passes, Defense, Physique, Forme** (axe « Technique » renomme « Passes » le 07/12 : il mesure precision et ballons perdus par passe, pas la technique individuelle ; cle interne `technique`) ; Vitesse retiree (aucune donnee), Stamina
-  remplacee par Forme (ni minutes ni distance). Niveau du championnat compte pour Attaque / Defense / Forme -> comparable entre
-  deux ligues. **Performance seule depuis le 2026-12-07** (article d'A. Hakim : separer style et performance) : Technique =
-  precision des passes + resistance au pressing (− ballons perdus / passes), SANS la possession (l'ancienne Technique etait a
-  97 % la possession) ; Physique = taux de duels gagnes au sol et dans les airs (l'ancien, nombre de duels gagnes corrige de
-  la possession, avait r Elo +0,05 et −0,11 a buts egaux ; le taux +0,40 / +0,18). Attaque, Defense, Forme : formules du
-  polygone v1. Physique recoupe l'axe Duels du Style de jeu (meme stat, voulu).
-- Fiche equipe : style « brut + attendu » + bloc « Resultats et niveau » (Elo et rang, Attaque / Defense / Forme).
-**Prose et « Detail par axe » alignes sur les 8 axes du polygone (2026-12-07)** : `profil` part de `polygone` (val, att)
-pour toutes les equipes du championnat ; z = (val − att) rapporte a l'ecart-type de ces ecarts dans le championnat (|z| >= 1
-= trait marque) ; titres par paire (`TITRES_PAIRE`, 16) + un titre positif / negatif par axe ; phrases avec rang, valeur
-brute, note et attendu ; levier converti en buts / points seulement pour les tirs (reussite par tir du championnat x 0,63
-pt / but) ; « Pressing » jamais dans la prose (la ligne « Ce qui manque » cite la mesure). Avant, la prose utilisait 6 axes
-de commentaires (possession, dribbles, tirs cadres, tacles, nombre de duels, qualite des centres) et contredisait le dessin
-(Reims « pas de signature » avec Discipline 98 pour 71). **Carte sans doublons (07/12, UX)** : polygone -> texte (rang +
-valeur reelle, sans repeter la note) -> tableau unique (`tableauPoly` : note, badge d'ecart a son niveau vert >= +10 / rouge
-<= −10 / gris, valeur ; attendu exact en infobulle) -> « Comment lire ces notes » replie (`COMMENT_LIRE`, `commentLireHTML`,
-remplace NOTE et NOTE_POLY, gardes vides / alias). « Detail par axe » retire ; fiabilite dite une fois. Les sections « Style
-de jeu » ci-dessous decrivent la v2 (polygone de « valeur » a 6 axes, ancienne prose) : historique.
-Inchange : prose (mots interdits : pressing, bloc haut / bas, jeu direct ; l'axe peut s'appeler Pressing), ponderation
-√fiabilite reportee, fiabilite des 6 axes de style non mesuree. Tests : `node style-jeu.js`. Comparaison visuelle :
-artefact prive « Polygone Jeu, avant et apres » (claude.ai/artifact/2D9mfQ684pD8M837prurFw, 3e colonne = version retenue).
-**Echelle robuste + compression douce (2026-12-08, decision de l'utilisateur ; Style de jeu seulement)** : le z du polygone et de
-la prose se calcule avec la **mediane et 1,4826 x MAD** (`zLigueRobuste`, `echelleRobuste`) au lieu de la moyenne et de
-l'ecart-type : un club hors norme dilatait l'echelle de tout son championnat (Ligue 1, Dribbles : Auxerre tassait les autres,
-PSG 82 -> 94 ; sd > 1,3 x MAD dans 6 championnats sur 10 en Dribbles). **Ne pas revenir a l'ecart-type** (raison et cas dans le
-commentaire du code). Note = `noteDouce` : 70 + 12 z jusqu'a 2 ecarts (46 / 94), puis saturation tanh vers 40 / 99 (echelle
-3 x la marge restante) au lieu de la coupe nette : 11 notes aux bornes sur 8 axes x 192 equipes (30 avant, 78 avec MAD + coupe),
-ordre garde sauf ex-aequo d'arrondi (Discipline L1 : Lyon 42, Auxerre 41, Toulouse 41, accepte). Pentagone et « Resultats et
-niveau » inchanges (`zLigue`, verifie sur les 192 equipes). Mesure prealable (aucun axe « ne separe jamais ») et rapport :
-artefact prive « Echelle robuste du Style de jeu » (claude.ai/artifact/B977PBkW8SbzD4LhQmJnfh), `donnees/rapports/separation-
-axes-2026-12-08.md` (local). Suites dans `TODO.md` 1d : Possession un peu sur-corrigee ; seuils 0,5 / 1 du texte trop sensibles
-(70 titres sur 192 changent avec l'echelle), a revoir apres la mesure de fiabilite.
-**Pentes de l'attendu remesurees (2026-12-08)** : les 8 `pente` de `POLY_AXES` (attendu = noteDouce(pente x (Elo - Elo
-moyen du championnat) / 100)) sont remesurees **sur la note affichee** (regression poolee within, 192 equipes), pas sur le z
-brut (les z extremes de la MAD sur-corrigeaient : Duels -0,14) ni par conversion. **La pente depend de l'echelle** : a
-remesurer apres tout changement d'echelle ou d'axe avec `node tools/recaler_pentes_style.js`, qui donne aussi la correlation
-residuelle championnat par championnat. Le residu global decorrele de l'Elo est une identite des moindres carres, pas un
-resultat ; la verification est le controle par championnat : 3 cases sur 80 au-dela du seuil de bruit (~4 attendues).
-Effet : 23 titres sur 192 et 12 badges sur 1 536 changent. **Centres** : effets de niveau opposes selon le championnat (p 0,005),
-texte « centres » peu fiable en Ligue 1 et en Liga (note dans le code) ; correctif en tete de `TODO.md` (pente par championnat
-retrecie vers la pente globale). Le polygone reste brut (decision du 06/12). Artefact prive « Pentes du Style de jeu »
-(claude.ai/artifact/8khzScZrp26d8vohhpjNqY).
-**Centres : pente par championnat retrecie (2026-12-08)** : `pentesChamp` sur l'axe + `pentePour(ax, championnat)` (pente
-globale si le championnat est absent, ex. coupe). b* = w x b_championnat + (1 - w) x b_global, w = tau2 / (tau2 + se2), tau2 =
-variance observee des pentes - bruit moyen (0,083 ; poids 0,26 Ligue 2 a 0,80 Serie A). Residu Ligue 1 -0,57 -> -0,30, Liga
--0,56 -> -0,21 : le residu local restant est VOULU (une pente retrecie ne l'annule pas ; ne pas « corriger », voir le
-commentaire du code). Exemple : attendu Centres de PSG et Barcelone 78 -> 65. 9 titres et 11 badges changent. Reserve : pentes
-mesurees sur les memes equipes, verification sur les prochains instantanes. Artefact prive « Centres : pente par championnat »
-(claude.ai/artifact/MBsmiqPhVKsn6mcEWkTtWU).
-**Generalise aux 8 axes le meme jour** : table unique `PENTES_CHAMP` (axe -> championnat -> pente retrecie), generee par
-`node tools/recaler_pentes_style.js --code`, plus de chemin reserve a Centres. tau2 = 0 aujourd'hui pour Dribbles, Possession,
-Pressing, Duels (pente globale partout), quasi nul pour Creation (K 11) et Intensite (K 37), reel pour Discipline (K 2,4) et
-Centres (0,8). Effet hors Centres : 5 badges sur 1 344, 15 titres (surtout des equipes au seuil d'un trait marque, cf. TODO 1d).
-Un axe qui deviendrait heterogene (Duels, candidat le plus probable) recoit des pentes locales au prochain recalage, sans
-changer le code — a condition de relancer l'outil (tau2 tronque a 0 : seuil en dessous, continu au-dessus).
+- `profil` part du polygone de toutes les equipes du championnat : z = (note − attendu − mediane) / echelle robuste de ces
+  ecarts. |z| >= 1 = trait marque, <= −0,5 = levier.
+- **Le code choisit chaque formule, rien n'est genere librement** (lecon de l'agent v10). Titre = paire (axe le plus positif,
+  le plus negatif) parmi |z| >= 1 (`TITRES_PAIRE`, 16 ; repli `TITRES_POSITIF_SEUL` / `TITRES_NEGATIF_SEUL`, sinon « pas de
+  signature marquee »). Trait = rang dans le championnat + valeur reelle. « Ce qui manque » = axe au z le plus bas (<= −0,5),
+  converti en buts / points **seulement pour les tirs** (reussite par tir du championnat x 0,63 pt / but, `PTS_PAR_BUT`,
+  mesure sur 2 159 equipes-saisons football-data ; aucun lien mesure pour les autres axes). « Ce qui inquiete » = reussite
+  au-dessus du championnat de plus de 1,5 erreur-type binomiale, sinon tirs cadres crees / but encaisse dans le quart le plus
+  faible, sinon omis.
+- Regles : mots interdits dans les phrases « pressing », « bloc haut », « bloc bas », « jeu direct » (l'axe peut s'appeler
+  Pressing ; la ligne « Ce qui manque » cite la mesure) ; chaque phrase contient un chiffre ou un nom propre.
+- **Fragilite connue (TODO 1d)** : les seuils 0,5 / 1 pesent plus que la donnee (70 titres sur 192 ont bascule au passage a
+  la MAD, 15 a 23 a chaque recalage) — a revoir apres la mesure de fiabilite, pas avant.
+
+### 3. Carte (ordre d'affichage)
+
+Polygone -> texte par equipe -> tableau unique (`tableauPoly` : note, badge « ecart a son niveau » vert >= +10 / rouge
+<= −10 / gris, valeur reelle ; attendu exact en infobulle ; page du match : domicile | axe | exterieur) -> « Comment lire
+ces notes » replie (`COMMENT_LIRE`, `commentLireHTML` ; fiabilite dite une fois : non mesuree). Fiche equipe : + bloc
+« Resultats et niveau » (`resultats` : Elo et rang, Attaque / Defense / Forme).
+
+### 4. Stats pentagone (`PENTA_AXES`, `pentagone`, `pentagoneHTML`) — bandeau de la page d'un match
+
+**Performance seule** (le style est dans la carte), facon PES : Attaque (buts + tirs cadres / match), Passes (cle
+`technique` : precision des passes + ballons perdus par passe, signe inverse, **sans** la possession), Defense (buts
+encaisses / match), Physique (taux de duels gagnes au sol et dans les airs ; recoupe l'axe Duels, voulu), Forme (points sur
+les 5 derniers matchs). Note 70 + 12 z, **ecart-type classique** (`zLigue`, pas la MAD) bornee 40-99, + niveau du
+championnat pour Attaque / Defense / Forme : (Elo moyen du championnat − 1672) x 3,6 / 4,1 / 6 pts par 100 Elo -> comparable
+entre deux ligues. Vitesse et Stamina abandonnees (aucune donnee). Fiabilite : Attaque 57-65 %, Defense 38 %, Forme ~30 %
+(mesure du 05/12), Passes et Physique non mesurees.
+
+### 5. Donnees `stats_avancees` (2026-12-06)
+
+Colonne jsonb de `classements_foot` = `{ "<code footmercato>": {"total", "par_match", "rang"}, "_source": {...} }` : 35
+classements de stats d'equipe footmercato (tirs, passes cles, passes, centres reussis / manques, interceptions,
+recuperations, actions defensives, passes adverses, duels sol / aeriens, fautes, possession...). Codes en % : valeur dans
+`total`, `par_match` null. Remplie par `scraper_team_standings.py` (backend, fin de `/run/all`, ~11 min), 192/192 equipes.
+Detail et garde-fous : CLAUDE.md du backend ; liste des 81 codes disponibles : `TODO.md`, B11. Lecture dans le code : `sa(x,
+code)`. Ecartes apres mesure (02/12) : % de tirs cadres, % de victoires domicile / exterieur, age, part du meilleur buteur,
+penalties (hasard a 13 matchs).
+
+### 6. Outils et mesures
+
+`node style-jeu.js` (auto-tests : prose, polygone, MAD, noteDouce, pentes par championnat, pentagone) ;
+`tools/recaler_pentes_style.js` (pentes et controle par championnat, `--code`, `--detail`) ;
+`tools/mesure_dimensions_style.py` (ACP / Horn / stabilite, 06/12 : 4 dimensions de style stables). Rapports locaux :
+`donnees/rapports/dimensions-style-2026-12-06.md`, `separation-axes-2026-12-08.md` (aucun axe « ne separe jamais »).
+Artefacts prives de comparaison avant / apres (decisions) : « Polygone Jeu, avant et apres » (2D9mfQ684pD8M837prurFw),
+« Echelle robuste du Style de jeu » (B977PBkW8SbzD4LhQmJnfh), « Pentes du Style de jeu » (8khzScZrp26d8vohhpjNqY), « Centres :
+pente par championnat » (MBsmiqPhVKsn6mcEWkTtWU), tous sur claude.ai/artifact/.
+
+### 7. Decisions a ne pas defaire sans nouvelle mesure
+
+Polygone brut (06/12) ; silhouette « attendu » retiree (07/12) ; MAD + noteDouce (08/12) ; pentes mesurees sur la note (08/12) ;
+pente par championnat retrecie, ni brute ni nulle (08/12) ; ponderation `√fiabilite` reportee jusqu'a la mesure ; possession
+exclue de Passes ; prose ecrite par le code. Historique detaille (polygone v1 a 6 axes de « valeur » du 05/12, anciens
+commentaires a 6 axes, etapes du 06 au 08/12) : `git log -- style-jeu.js` et la chronologie ci-dessous.
 
 ## Branche experimentale `donnees-reelles` (2026-11-07)
 
@@ -704,25 +671,28 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   documentation (`TODO.md` precedent : `prompts-n8n/archive/TODO_2026-12-05_avant-menage.md`) ; **page unique
   « un match »** : le Calendrier et Meilleurs Paris ouvrent `confrontation.html` (vue match d'index retiree) ;
   fiabilite des axes du Style de jeu mesuree (branche) ; premier instantane de `classements_foot`.
-- **2026-12-07** : Style de jeu a 8 axes (+ Cotes, + Discipline), apres l'article d'A. Hakim (ratios plutot que volumes) ;
-  Stats pentagone en performance seule (Technique sans possession, Physique en taux de duels gagnes) ; prose du Style de jeu
-  alignee sur les 8 axes ; silhouette « attendu » retiree du dessin ; accents du tableau de comparaison ; carte Style de jeu
-  sans doublons (tableau unique avec badge d'ecart, « Comment lire » replie).
-- **2026-12-08** : noms d affichage : pentagone Technique -> Passes (07/12 au soir), Style de jeu Cotes / Percussion / Controle -> Centres / Dribbles / Possession. Mesure de separation des 8 axes ; Style de jeu en echelle robuste (MAD) + compression douce. Pentes de l'attendu remesurees (outil `tools/recaler_pentes_style.js`) ; pente par championnat retrecie (Centres, puis les 8 axes).
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
   Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du
   classement ; backend : 35 classements de stats d'equipe footmercato (`stats_avancees`) ; mesure des dimensions de style
   (4 stables sur 192 equipes) ; **Style de jeu v3 « brut + attendu » + Stats pentagone** dans le bandeau du match.
+- **2026-12-07** : Style de jeu a 8 axes (+ Cotes, + Discipline), apres l'article d'A. Hakim (ratios plutot que volumes) ;
+  Stats pentagone en performance seule (Technique sans possession, Physique en taux de duels gagnes) ; prose du Style de jeu
+  alignee sur les 8 axes ; silhouette « attendu » retiree du dessin ; accents du tableau de comparaison ; carte Style de jeu
+  sans doublons (tableau unique avec badge d'ecart, « Comment lire » replie).
+- **2026-12-08** : noms d'affichage (pentagone Technique -> Passes ; Style de jeu Cotes / Percussion / Controle -> Centres /
+  Dribbles / Possession) ; mesure de separation des 8 axes ; Style de jeu en echelle robuste (MAD) + compression douce ;
+  pentes de l'attendu remesurees sur la note (`tools/recaler_pentes_style.js`) puis retrecies par championnat (Centres, puis
+  les 8 axes) ; documentation du Style de jeu regroupee en une section.
 
 ## Historique git
 
 L'historique de ce repo a ete force-push/reecrit a un moment (plusieurs versions du frontend ont
 coexiste : un ancien widget `@n8n/chat` en chat libre, remplace par la version calendrier actuelle).
 Branches `ia-modele` et `v2-modele` fusionnees dans `main` puis supprimees (local + GitHub) le 2026-11-07.
-Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). `polygone-jeu` fusionnee dans
-`main` (avance rapide) puis supprimee le 2026-12-06 ; `style-8-axes`, `pentagone-perf`, `prose-8-axes` et `ux-style-jeu` idem le
-2026-12-07 ; `echelle-robuste`, `pentes-mad` et `centres-retreci`, `pentes-8-axes` idem le 2026-12-08.
+Branches actuelles : `main` (publiee) et `donnees-reelles` (experimentale, voir sa section). Methode habituelle pour le Style
+de jeu : une branche courte par changement, artefact avant / apres, validation de l'utilisateur, fusion en avance rapide puis
+suppression (11 branches ainsi du 06 au 08/12).
 
 ## Fichiers locaux de prompts / workflows (non versionnes)
 
