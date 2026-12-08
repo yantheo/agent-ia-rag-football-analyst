@@ -88,8 +88,9 @@ chaque modification de `model.js`, changer ce `?v=` dans les 3 pages.
 **Systeme visuel commun (2026-12-08, `systeme.css`)** : charge par les 9 pages du menu (apres les polices Archivo + Source Sans 3,
 avant le `<style>` de la page, puis `barre-nav.css`). Regles : vert / ambre / rouge = RESULTATS seulement (pastilles V/N/D,
 scores, gagne / perdu / cash-out et gains / pertes de Bankroll) ; tout le reste en trois gris (`--t1`, `--t2`, `--t3`, contraste
-AA) ; deux surfaces et des filets ; fond degrade vert du site garde (decision de l'utilisateur). Domicile / exterieur se lisent
-par la POSITION (et trait plein / pointilles sur les radars), jamais par la couleur. Composants (liste en tete du fichier) :
+AA) ; deux surfaces et des filets ; fond degrade vert du site garde (decision de l'utilisateur). Domicile / exterieur (page d'un
+match) : **BLEU / ROUGE** (`--dom` / `--ext` de `confrontation.html`, code couleur retabli a la demande de l'utilisateur le
+08/12), en plus de la position et du trait plein / pointilles sur les radars. Composants (liste en tete du fichier) :
 en-tete de page (`.tete`), verdict (`.verdict`), radar (`.radar`), barre d'ecart (`.ecart-l`), grille dense (`.dos`), page de
 liste (`.layout` + menu lateral + `.table-block`), ligne de match (`.match-card`), pastilles de resultat. Chaque page ne garde
 dans son `<style>` que ce qui lui est propre. **Toute nouvelle page part de `systeme.css`** ; a chaque modification de ce

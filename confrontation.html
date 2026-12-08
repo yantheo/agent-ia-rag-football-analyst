@@ -14,12 +14,25 @@
     <link rel="stylesheet" href="systeme.css?v=2026-12-08c">
     <style>
         /* Page d'un match / Confrontation — refonte « design-propagation » (08/12) sur systeme.css.
-           Domicile et extérieur se distinguent par la POSITION (gauche / droite) et, sur les radars, par le trait (plein /
-           pointillés) : pas de vert ni de rouge (réservés aux résultats). */
+           Code couleur domicile / extérieur rétabli à la demande de l'utilisateur (08/12) : DOMICILE en BLEU, EXTÉRIEUR en ROUGE
+           (noms, radars, tableaux, barre de probabilités, comparaison), en plus de la position (gauche / droite) et du trait
+           (plein / pointillés) sur les radars. Teintes claires pour le texte (contraste AA), plus soutenues pour les aplats. */
         :root {
-            /* Radars à deux équipes (polygoneSVG) : domicile clair et plein, extérieur gris moyen et en pointillés */
-            --green-primary: #e6ebe8; --red: #8f9994;
+            --dom: #60a5fa; --ext: #f87171; --dom-fond: #2563eb; --ext-fond: #dc2626;
+            /* Radars à deux équipes (polygoneSVG) : domicile bleu plein, extérieur rouge en pointillés */
+            --green-primary: var(--dom); --red: var(--ext);
         }
+        .tete .eq-nom > :first-child { color: var(--dom); }
+        .tete .eq-nom > :last-child { color: var(--ext); }
+        .picker-side.home label { color: var(--dom); } .picker-side.away label { color: var(--ext); }
+        .radar-tab th.cote.dom-c { color: var(--dom); } .radar-tab th.cote.ext-c { color: var(--ext); }
+        .radar-tab td.n.dom-c { color: var(--dom); }
+        .radar-leg span:first-child { color: var(--dom); } .radar-leg .ext { color: var(--ext); }
+        .prose-match .dom .sj-name, .prose-match .dom .sj-name a { color: var(--dom); }
+        .prose-match .ext .sj-name, .prose-match .ext .sj-name a { color: var(--ext); }
+        .comparison-table th.home, .comparison-table th.home a { color: var(--dom); }
+        .comparison-table th.away, .comparison-table th.away a { color: var(--ext); }
+        .prob-legend span:first-child { color: var(--dom); } .prob-legend span:last-child { color: var(--ext); }
         .page-title { padding-bottom: 24px; }
         .page-title h2 { font-family: var(--f-chiffres); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
         .page-title p { color: var(--t3); font-size: 0.9375rem; margin-top: 4px; }
@@ -56,9 +69,9 @@
         /* Verdict du modèle : composant .verdict + barre de probabilités en trois gris (1 / N / 2 lus par position) */
         .prob-bar { display: flex; height: 32px; border-radius: 6px; overflow: hidden; margin-top: 16px; font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; font-size: 0.875rem; font-weight: 700; max-width: 820px; }
         .prob-bar div { display: flex; align-items: center; justify-content: center; min-width: 0; white-space: nowrap; overflow: hidden; }
-        .prob-bar .h { background: #dfe5e1; color: #0c100f; }
+        .prob-bar .h { background: var(--dom-fond); color: #fff; }
         .prob-bar .n { background: #59635e; color: #f3f6f4; }
-        .prob-bar .a { background: #a7b0ab; color: #0c100f; }
+        .prob-bar .a { background: var(--ext-fond); color: #fff; }
         .prob-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.9375rem; color: var(--t2); flex-wrap: wrap; max-width: 820px; font-variant-numeric: tabular-nums; }
         .model-note { margin-top: 16px; font-size: 0.875rem; color: var(--t3); line-height: 1.5; max-width: 80ch; display: grid; gap: 4px; }
         .model-note .warn { color: var(--t1); font-weight: 600; }
@@ -77,7 +90,7 @@
         .radar-tab th { font-weight: 600; font-size: 0.8125rem; color: var(--t1); text-align: right; padding: 0 0 6px; border-bottom: 1px solid var(--filet-fort); }
         .radar-tab th:first-child { text-align: left; }
         .radar-tab th.cote { padding-left: 12px; }
-        .radar-tab td.n.ext { color: var(--t2); }
+        .radar-tab td.n.ext { color: var(--ext); }
         .radar-tab td.sep { padding-left: 16px; }
         .prose-match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 40px; margin: 8px 0 16px; }
         .prose-match .sj-name { font-family: var(--f-chiffres); font-weight: 700; margin-bottom: 4px; }
@@ -669,12 +682,12 @@
         }
         function radarsHTML(home, away, d) {
             const leg = `<div class="radar-leg"><span><i></i>${esc(home.equipe)}</span><span class="ext"><i></i>${esc(away.equipe)}</span></div>`;
-            const tete = `<thead><tr><th>Axe</th><th class="cote">${esc(home.equipe)}</th><th class="cote">${esc(away.equipe)}</th></tr></thead>`;
+            const tete = `<thead><tr><th>Axe</th><th class="cote dom-c">${esc(home.equipe)}</th><th class="cote ext-c">${esc(away.equipe)}</th></tr></thead>`;
             const blocs = [];
             if (d.pentaH || d.pentaA) {
                 const svg = StyleJeu.polygoneSVG([{ scores: d.pentaH, cls: 'home', nom: home.equipe }, { scores: d.pentaA, cls: 'away', nom: away.equipe }], StyleJeu.PENTA_AXES);
                 const v = (s, i) => s && s[i].val != null ? s[i].val : '—';
-                const lignes = StyleJeu.PENTA_AXES.map((ax, i) => `<tr><td class="ax">${esc(ax.titre)}</td><td class="n">${v(d.pentaH, i)}</td><td class="n ext">${v(d.pentaA, i)}</td></tr>`).join('');
+                const lignes = StyleJeu.PENTA_AXES.map((ax, i) => `<tr><td class="ax">${esc(ax.titre)}</td><td class="n dom-c">${v(d.pentaH, i)}</td><td class="n ext">${v(d.pentaA, i)}</td></tr>`).join('');
                 blocs.push(`<div class="radar"><h3>Performance<span>ce que valent les deux équipes</span></h3>
                     <div class="radar-corps"><div>${svg}${leg}</div><table class="radar-tab">${tete}<tbody>${lignes}</tbody></table></div>
                     <p class="radar-note">Note de 40 à 99, 70 = équipe moyenne de son championnat. Attaque (buts et tirs cadrés), Défense (buts encaissés)
@@ -685,8 +698,8 @@
                 const svg = StyleJeu.polygoneSVG([{ scores: d.polyH, cls: 'home', nom: home.equipe }, { scores: d.polyA, cls: 'away', nom: away.equipe }]);
                 const cell = (s, i, cls) => { const a = s && s[i]; if (!a || a.val == null) return `<td class="n ${cls}">—</td><td></td><td></td>`;
                     return `<td class="n ${cls}">${a.val}</td><td class="e">${ecartHTML(a)}</td><td class="vb" title="${esc(a.det || '')}">${esc(a.brut ?? '')}</td>`; };
-                const lignes = StyleJeu.POLY_AXES.map((ax, i) => `<tr><td class="ax">${esc(ax.titre)}<small>${esc(ax.unite || '')}</small></td>${cell(d.polyH, i, '')}${cell(d.polyA, i, 'ext sep')}</tr>`).join('');
-                const teteS = `<thead><tr><th>Axe</th><th class="cote" colspan="3">${esc(home.equipe)}<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small></th><th class="cote" colspan="3">${esc(away.equipe)}<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small></th></tr></thead>`;
+                const lignes = StyleJeu.POLY_AXES.map((ax, i) => `<tr><td class="ax">${esc(ax.titre)}<small>${esc(ax.unite || '')}</small></td>${cell(d.polyH, i, 'dom-c')}${cell(d.polyA, i, 'ext sep')}</tr>`).join('');
+                const teteS = `<thead><tr><th>Axe</th><th class="cote dom-c" colspan="3">${esc(home.equipe)}<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small></th><th class="cote ext-c" colspan="3">${esc(away.equipe)}<small style="display:block;font-weight:400;color:var(--t3)">note · écart à son niveau · valeur</small></th></tr></thead>`;
                 const prose = (t, prof, cls) => `<div class="${cls}"><div class="sj-name">${t.sansDonnees ? esc(t.equipe) : teamLink(t.team_id, t.equipe)}</div>${StyleJeu.proseHTML(prof, { plie: true })}</div>`;
                 blocs.push(`<div class="radar"><h3>Style<span>comment elles jouent</span></h3>
                     <div class="radar-corps"><div>${svg}${leg}</div><table class="radar-tab">${teteS}<tbody>${lignes}</tbody></table></div>
