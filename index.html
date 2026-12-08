@@ -6,223 +6,33 @@
     <title>Agent IA | Football Analyste</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="systeme.css?v=2026-12-08c">
     <style>
-        :root {
-            --bg-primary: #0a0f0d;
-            --bg-secondary: #111916;
-            --bg-card: #1a2420;
-            --green-primary: #22c55e;
-            --green-secondary: #16a34a;
-            --green-dark: #14532d;
-            --gold: #fbbf24;
-            --text-primary: #f0fdf4;
-            --text-secondary: #a7f3d0;
-            --text-muted: #6b7280;
-            --border: #2d3b35;
-            --red: #ef4444;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            line-height: 1.6;
-        }
-
-        .bg-pattern {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background-image:
-                radial-gradient(ellipse at 20% 20%, rgba(34, 197, 94, 0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 80%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
-            pointer-events: none; z-index: 0;
-        }
-
-        .container {
-            max-width: 1200px; margin: 0 auto; padding: 0 24px;
-            position: relative; z-index: 1;
-        }
-
-        /* Header */
-        header { padding: 24px 0; border-bottom: 1px solid var(--border); }
-        .header-content { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-        .logo { display: flex; align-items: center; gap: 12px; }
-        .logo-icon {
-            width: 48px; height: 48px;
-            background: linear-gradient(135deg, var(--green-primary), var(--green-secondary));
-            border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;
-        }
-        .logo-text h1 { font-size: 1.5rem; font-weight: 700; }
-        .logo-text span { font-size: 0.75rem; color: var(--green-primary); font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
-
-        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-        .nav-links a {
-            padding: 8px 16px; border-radius: 100px; font-size: 0.875rem;
-            color: var(--text-secondary); text-decoration: none;
-            border: 1px solid var(--border); transition: all 0.2s;
-        }
-        .nav-links a:hover, .nav-links a.active {
-            border-color: var(--green-primary); color: var(--green-primary); background: var(--green-dark);
-        }
-
-        /* Views */
+        /* Calendrier — refonte « design-propagation » (08/12) : système commun dans systeme.css (pages de liste, ligne de match). */
         .view { display: none; }
         .view.active { display: block; }
-
-        /* ---------- Layout : menu championnats a gauche (meme style que championnats.html) ---------- */
-        .layout { display: flex; gap: 28px; align-items: flex-start; }
-        .league-menu {
-            position: sticky; top: 16px; margin-top: 32px;
-            flex: 0 0 230px; width: 230px;
-            max-height: calc(100vh - 32px); overflow-y: auto;
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 14px 10px;
-        }
-        .league-menu h3 {
-            font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
-            color: var(--text-muted); font-weight: 600; padding: 0 10px 10px;
-        }
-        .league-menu ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
-        .league-menu li.sep { height: 1px; background: var(--border); margin: 6px 10px; }
-        .league-menu button {
-            width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            background: none; border: 1px solid transparent; border-radius: 10px;
-            color: var(--text-secondary); font: inherit; font-size: 0.88rem; text-align: left;
-            padding: 8px 10px; cursor: pointer; transition: all 0.15s;
-        }
-        .league-menu button:hover { background: var(--bg-secondary); }
-        .league-menu button.active {
-            border-color: var(--green-primary); color: var(--green-primary); background: var(--green-dark); font-weight: 600;
-        }
-        .league-menu .count { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-muted); }
+        .layout { padding-block: 0 48px; }
+        .league-menu { margin-top: 32px; }
+        .league-menu li.sep { height: 1px; background: var(--filet); margin: 6px 0; }
         .league-menu:empty, .league-menu.hidden { display: none; }
-        .league-content { flex: 1; min-width: 0; }
-
-        @media (max-width: 860px) {
-            .layout { flex-direction: column; align-items: stretch; gap: 0; }
-            .league-menu {
-                position: static; width: 100%; flex-basis: auto; max-height: none; margin-top: 20px;
-                overflow-x: auto; overflow-y: hidden; padding: 8px;
-            }
-            .league-menu h3, .league-menu .count, .league-menu li.sep { display: none; }
-            .league-menu ul { flex-direction: row; gap: 6px; }
-            .league-menu button { white-space: nowrap; }
-        }
-
-        /* Calendar Page */
-        .page-title {
-            padding: 32px 0 20px; text-align: left;
-        }
-        .page-title h2 {
-            font-size: 1.8rem; line-height: 1.2; font-weight: 700; margin-bottom: 8px;
-            background: linear-gradient(135deg, var(--text-primary), var(--green-primary));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-        }
-        .page-title p { color: var(--text-muted); font-size: 0.95rem; }
-        .page-title .date {
-            display: inline-block; margin-top: 12px; padding: 6px 16px;
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--green-primary);
-        }
-
-        /* League Group */
+        .page-title { padding: 32px 0 16px; margin-bottom: 0; }
+        .page-title .date { display: inline-block; margin-top: 8px; font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; font-size: 0.9375rem; color: var(--t2); }
         .league-group { margin-bottom: 32px; }
-        .league-header {
-            display: flex; align-items: center; gap: 12px;
-            padding: 12px 0; margin-bottom: 12px;
-            border-bottom: 1px solid var(--border);
-        }
-        .league-header .flag { font-size: 1.4rem; }
-        .league-header h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); }
-        .league-header .count {
-            margin-left: auto; font-size: 0.8rem; color: var(--text-muted);
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        /* Match Card */
-        .match-card {
-            display: flex; align-items: center; justify-content: space-between;
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-            padding: 16px 20px; margin-bottom: 8px;
-            cursor: pointer; transition: all 0.2s;
-        }
-        .match-card:hover { border-color: var(--green-primary); transform: translateX(4px); }
-        .match-teams { display: flex; align-items: center; gap: 12px; flex: 1; }
-        .match-team-name { font-size: 0.95rem; font-weight: 500; min-width: 120px; }
-        .match-team-name.home { text-align: right; }
-        .match-team-name.away { text-align: left; }
-
-        /* Player alert badge — ⚡ buteur / 🎯 passeur, seuils calibrés sur
-           les donnees reelles (voir computeAlert dans le script) */
-        .player-alert {
-            position: relative; display: inline-block; margin-left: 4px;
-            font-size: 0.78rem; cursor: help; vertical-align: middle;
-        }
-        .player-alert::after {
-            content: attr(data-tooltip);
-            position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px);
-            width: 220px; max-width: 70vw; white-space: normal;
-            background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px;
-            color: var(--text-secondary); font-size: 0.78rem; line-height: 1.4;
-            padding: 10px 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-            opacity: 0; visibility: hidden; transition: opacity 0.15s, transform 0.15s;
-            pointer-events: none; z-index: 20;
-        }
-        .player-alert:hover::after, .player-alert:focus-visible::after {
-            opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
-        }
-        .match-vs {
-            font-size: 0.75rem; color: var(--text-muted); font-weight: 700;
-            padding: 4px 10px; background: var(--bg-secondary); border-radius: 6px;
-        }
-        .match-info { display: flex; align-items: center; gap: 16px; margin-left: 20px; }
-        .match-time {
-            font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
-            color: var(--gold); font-weight: 500;
-        }
-        .match-channel {
-            font-size: 0.75rem; color: var(--text-muted);
-            max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .match-arrow { color: var(--green-primary); font-size: 1.2rem; margin-left: 8px; }
-
-        /* Match Detail Page */
-
-        /* Comparison Grid */
-        /* Style de jeu (style-jeu.js) */
-
-        /* Analyze Button */
-
-        /* Analysis Result */
-
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .spinner { display: inline-block; animation: spin 1s linear infinite; font-size: 1.5rem; }
-
-        /* Loading state */
-        .loading-matches { text-align: center; padding: 60px; color: var(--text-muted); }
-
-        /* Empty state */
-        .empty-state { text-align: center; padding: 60px; }
-        .empty-state .icon { font-size: 3rem; margin-bottom: 16px; }
-        .empty-state p { color: var(--text-muted); }
-
-        /* Footer */
-        footer { padding: 32px 0; border-top: 1px solid var(--border); text-align: center; }
-        footer p { font-size: 0.875rem; color: var(--text-muted); }
-
-        @media (max-width: 768px) {
-            .header-content { flex-direction: column; gap: 16px; }
-            .match-teams { flex-direction: column; gap: 4px; }
-            .match-team-name.home, .match-team-name.away { text-align: center; min-width: auto; }
-            .match-info { margin-left: 0; margin-top: 8px; }
-        }
-
-        /* ---------- Probabilités du modèle ---------- */
-
-</style>
+        .league-header { display: flex; align-items: center; gap: 12px; padding: 0 0 8px; border-bottom: 1px solid var(--filet-fort); }
+        .league-header .flag { font-size: 1.25rem; }
+        .league-header h3 { font-family: var(--f-chiffres); font-size: 1rem; font-weight: 700; color: var(--t1); }
+        .league-header .count { margin-left: auto; font-size: 0.8125rem; color: var(--t3); font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
+        /* Alerte buteur / passeur : icône avec infobulle */
+        .player-alert { position: relative; display: inline-block; margin-left: 4px; font-size: 0.8125rem; cursor: help; vertical-align: middle; }
+        .player-alert::after { content: attr(data-tooltip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+            width: 220px; max-width: 70vw; white-space: normal; background: var(--surface); border: 1px solid var(--filet-fort); border-radius: 8px;
+            color: var(--t2); font-size: 0.8125rem; line-height: 1.4; padding: 8px 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            opacity: 0; visibility: hidden; pointer-events: none; z-index: 20; font-weight: 400; text-align: left; }
+        .player-alert:hover::after, .player-alert:focus-visible::after { opacity: 1; visibility: visible; }
+        .loading-matches { text-align: center; padding: 56px 0; color: var(--t3); }
+        .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    </style>
     <link rel="stylesheet" href="barre-nav.css?v=2026-12-08">
 </head>
 <body>
