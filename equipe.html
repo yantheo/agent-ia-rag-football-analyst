@@ -83,13 +83,16 @@
         .radar-tab td.ax { color: var(--t2); padding-right: 8px; }
         .radar-tab td.ax small { display: block; color: var(--t3); font-size: 0.75rem; line-height: 1.35; }
         .radar-tab td.n { text-align: right; font-weight: 700; font-size: 1rem; color: var(--t1); width: 2.6em; }
-        .radar-tab td.e { width: 92px; padding-left: 12px; }
-        .radar-tab td.vb { text-align: right; color: var(--t3); font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; padding-left: 10px; white-space: nowrap; }
-        .ecart { display: grid; grid-template-columns: 1fr 1fr; align-items: center; height: 14px; position: relative; }
-        .ecart::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--filet-fort); }
-        .ecart i { display: block; height: 6px; background: var(--t2); border-radius: 1px; }
+        .radar-tab td.e { width: 84px; padding-left: 8px; }
+        .radar-tab td.vb { text-align: right; color: var(--t2); font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; padding-left: 8px; white-space: nowrap; }
+        .radar-tab td.vb small { display: block; color: var(--t3); font-family: var(--f-texte); font-size: 0.75rem; line-height: 1.3; }
+        /* Écart à son niveau : signe + barre depuis une ligne centrale, sans couleur (vert / rouge = résultats) */
+        .ecart-l { display: flex; align-items: center; gap: 6px; height: 1.5em; }
+        .ecart-val { font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; font-size: 0.8125rem; color: var(--t2); width: 2.4em; text-align: right; flex: none; }
+        .ecart { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; height: 12px; position: relative; }
+        .ecart::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--t3); }
+        .ecart i { display: block; height: 6px; background: var(--t2); }
         .ecart .g { justify-self: end; } .ecart .d { justify-self: start; }
-        .ecart-val { font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; font-size: 0.8125rem; color: var(--t2); display: block; text-align: center; line-height: 1.1; }
         .radar-note { color: var(--t3); font-size: 0.8125rem; margin-top: 12px; line-height: 1.45; }
         .sj-more { grid-column: 1 / -1; color: var(--t2); font-size: 0.875rem; margin: -24px 0 40px; }
         .sj-more > summary { cursor: pointer; color: var(--t3); padding: 4px 0; }
@@ -306,30 +309,38 @@
   // ---- Style de jeu : calcul dans style-jeu.js (partagé avec index et confrontation) ----
   const { profil: styleProfileId } = StyleJeu;
   const styleProfile = (t, league, elo) => styleProfileId(t.team_id, league, elo);
-  // Stats pentagone (2026-12-08) : même calcul que le bandeau de la page d'un match et que la page Championnats. Remplace le
-  // bloc « Résultats et niveau » de la carte Style de jeu (Attaque / Défense / Forme y avaient les mêmes notes : doublon) ;
-  // la ligne Niveau (Elo ClubElo et rang) y est reprise.
-  function pentaCard(t, penta, res) {
-    if (!penta || penta.every(a => a.val == null)) return '';
-    const svg = StyleJeu.polygoneSVG([{ scores: penta, cls: 'seul', nom: t.equipe }], StyleJeu.PENTA_AXES);
-    const niv = res && res.elo ? `<tr><td class="ax">Niveau<span class="u">Elo ClubElo</span></td><td><span class="n">${res.elo}</span></td>`
-      + `<td class="det">${res.rangElo}e Elo du championnat sur ${res.nElo}</td></tr>` : '';
-    const lignes = penta.map(a => `<tr><td class="ax">${esc(a.titre)}</td><td>${a.val == null ? '—' : `<span class="n home">${a.val}</span>`}</td>`
-      + `<td class="det">${esc(a.det || '')}${a.fiabilite ? ` · fiabilité ${esc(a.fiabilite)}` : ''}</td></tr>`).join('');
-    return `<div class="card wide"><div class="card-title">Stats pentagone</div>
-      <div class="penta-eq"><div>${svg}</div><table class="sj-tab"><tbody>${niv}${lignes}</tbody></table></div>
-      <div class="penta-note">Performance seule (le style est dans la carte suivante). Note de 40 à 99 façon PES, 70 = équipe moyenne de son
-        championnat. Attaque, Défense et Forme tiennent compte du niveau du championnat (comparables entre ligues) ; Passes et Physique
-        restent relatives au championnat.</div></div>`;
+  // ---- Performance et style (refonte 08/12) : les deux radars côte à côte, même grammaire (même dessin polygoneSVG, même
+  // échelle, mêmes libellés), chacun avec son tableau à droite. Les chiffres sont ceux de StyleJeu (aucun calcul ici,
+  // sauf l'écart note − attendu déjà affiché avant, en badge). L'écart ne prend pas de couleur : signe + barre depuis le centre.
+  function ecartHTML(a) {
+    if (a.val == null || a.att == null) return '<span class="ecart-val">—</span>';
+    const e = a.val - a.att, l = Math.min(Math.abs(e), 20) / 20 * 100; // barre pleine à ±20
+    return `<div class="ecart-l" title="Attendu pour son niveau : ${a.att}"><span class="ecart-val">${e > 0 ? '+' : e < 0 ? '−' : '±'}${Math.abs(e)}</span>`
+      + `<div class="ecart"><i class="g" style="width:${e < 0 ? l : 0}%"></i><i class="d" style="width:${e > 0 ? l : 0}%"></i></div></div>`;
   }
-  function styleCard(t, prof, poly, res) {
-    if (!prof) return `<div class="card wide"><div class="card-title">Style de jeu</div><div class="style-sum">Pas assez de données pour ce championnat.</div></div>`;
-    // Ordre (07/12) : polygone -> texte -> tableau unique (note, écart à son niveau, valeur) -> « Comment lire ». Résultats : carte Stats pentagone (08/12).
-    const serie = [{ scores: poly, cls: 'seul', nom: t.equipe }];
-    return `<div class="card wide"><div class="card-title">Style de jeu</div>
-      ${poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(serie)}</div>` : ''}
-      ${poly ? StyleJeu.tableauPoly(serie) : ''}
-      ${StyleJeu.commentLireHTML(prof.eloEstime ? 'Cette équipe n\'a pas d\'Elo ClubElo : comparée à la moyenne du championnat.' : '')}</div>`;
+  function radarsHTML(t, penta, res, poly, prof) {
+    const perf = penta && !penta.every(a => a.val == null) ? (() => {
+      const svg = StyleJeu.polygoneSVG([{ scores: penta, cls: 'seul', nom: t.equipe }], StyleJeu.PENTA_AXES);
+      const niv = res && res.elo ? `<tr><td class="ax">Niveau<small>Elo ClubElo · ${res.rangElo}e Elo du championnat sur ${res.nElo}</small></td><td class="n">${res.elo}</td></tr>` : '';
+      const lignes = penta.map(a => `<tr><td class="ax">${esc(a.titre)}<small>${esc(a.det || '')}${a.fiabilite ? ` · fiabilité ${esc(a.fiabilite)}` : ''}</small></td>`
+        + `<td class="n">${a.val == null ? '—' : a.val}</td></tr>`).join('');
+      return `<div class="radar"><h3>Performance<span>ce que vaut l'équipe</span></h3>
+        <div class="radar-corps"><div>${svg}</div><table class="radar-tab"><tbody>${niv}${lignes}</tbody></table></div>
+        <p class="radar-note">Note de 40 à 99, 70 = équipe moyenne de son championnat. Attaque, Défense et Forme tiennent compte du niveau du
+          championnat (comparables entre ligues) ; Passes et Physique restent relatives au championnat.</p></div>`; })() : '';
+    const style = poly && prof ? (() => {
+      const svg = StyleJeu.polygoneSVG([{ scores: poly, cls: 'seul', nom: t.equipe }]);
+      const lignes = poly.map(a => `<tr><td class="ax">${esc(a.titre)}<small>${esc(a.unite || '')}</small></td><td class="n">${a.val == null ? '—' : a.val}</td>`
+        + `<td class="e">${a.val == null ? '' : ecartHTML(a)}</td><td class="vb" title="${esc(a.det || '')}">${a.val == null ? '' : esc(a.brut ?? '')}</td></tr>`).join('');
+      return `<div class="radar"><h3>Style<span>comment elle joue</span></h3>
+        <div class="radar-corps"><div>${svg}</div><table class="radar-tab"><tbody>${lignes}</tbody></table></div>
+        <p class="radar-note">Écart à son niveau : note moins la note attendue pour une équipe de son Elo dans ce championnat (barre à droite =
+          au-dessus, à gauche = en dessous).</p></div>`; })()
+      : `<div class="radar"><h3>Style<span>comment elle joue</span></h3><p class="radar-note">Pas assez de données pour ce championnat.</p></div>`;
+    if (!perf && !style) return '';
+    return `<h2 class="section-titre">Performance et style</h2>
+      <div class="radars">${perf}${style}</div>
+      ${prof ? StyleJeu.commentLireHTML(prof.eloEstime ? 'Cette équipe n\'a pas d\'Elo ClubElo : comparée à la moyenne du championnat.' : '') : ''}`;
   }
 
   function render(t, league, todayMatch, elo, moyLigues) {
@@ -361,6 +372,10 @@
           ${etiquetteHTML('Forme', t.forme_championnat, true)}
         </div>
       </section>
+
+      ${radarsHTML(t, StyleJeu.pentagone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }),
+        StyleJeu.resultats(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }),
+        StyleJeu.polygone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }), prof)}
 
       <div class="grid">
         ${card('Classement', [
@@ -401,9 +416,6 @@
           row('Âge moyen de l\'effectif', num(t.age_moyen_effectif, 1), null),
         ])}
         ${card('Joueurs clés', [...playersRows('Buteurs', t.meilleurs_buteurs), ...playersRows('Passeurs', t.meilleurs_passeurs)])}
-        ${pentaCard(t, StyleJeu.pentagone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }),
-          StyleJeu.resultats(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }))}
-        ${styleCard(t, prof, StyleJeu.polygone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }))}
       </div>
       <p class="note">Niveau : rang dans le championnat selon les points par match ; nuances : défaites, nuls, points réels vs attendus d'après les buts.
         Forme : points pris sur les 5 derniers matchs de championnat ; nuances : séries et évolution récente.</p>
