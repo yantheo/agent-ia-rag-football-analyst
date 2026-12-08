@@ -6,194 +6,152 @@
     <title>Équipe | Football Analyste</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
     <style>
+        /* Fiche équipe — refonte « design-equipe » (2026-12-08). La page descend du jugement vers la preuve : verdict, puis
+           performance et style, puis le dossier complet.
+           Couleur : vert / ambre / rouge = RÉSULTATS seulement (pastilles V / N / D, scores récents). Tout le reste en gris,
+           trois niveaux (--t1 principal, --t2 secondaire, --t3 discret, contraste AA sur --fond et --surface).
+           Deux surfaces (page, surface surélevée), des filets plutôt que des bordures.
+           Typo : Archivo pour titres et chiffres (chiffres tabulaires), Source Sans 3 pour la prose. Grille de 8 px. */
         :root {
-            --bg-primary: #0a0f0d;
-            --bg-secondary: #111916;
-            --bg-card: #1a2420;
-            --green-primary: #22c55e;
-            --green-secondary: #16a34a;
-            --green-dark: #14532d;
-            --gold: #fbbf24;
-            --text-primary: #f0fdf4;
-            --text-secondary: #a7f3d0;
-            --text-muted: #6b7280;
-            --border: #2d3b35;
-            --red: #ef4444;
+            --fond: #0c100f;
+            --surface: #141a18;
+            --filet: rgba(255, 255, 255, 0.08);
+            --filet-fort: rgba(255, 255, 255, 0.14);
+            --t1: #eef2ef;
+            --t2: #b6bfba;
+            --t3: #8f9994;
+            --res-v: #166534; --res-n: #854d0e; --res-d: #991b1b;
+            --trait-radar: #d3dad6;
+            --f-chiffres: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+            --f-texte: 'Source Sans 3', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            /* Noms attendus par style-jeu.js (polygoneSVG) et barre-nav.css : rabattus sur le gris */
+            --green-primary: var(--trait-radar);
+            --text-primary: var(--t1); --text-secondary: var(--t2); --text-muted: var(--t3);
+            --border: var(--filet-fort); --red: var(--t2); --bg-secondary: var(--fond); --bg-card: var(--surface);
         }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--f-texte); background: var(--fond); color: var(--t1); min-height: 100vh; line-height: 1.5; font-size: 16px; }
+        a { color: inherit; }
+        a:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+        .num, .eq-meta, .dos td.v, .radar-tab td.n, .rank { font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
+        .container { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+        main { padding-block: 32px 64px; }
+        html header.barre .barre-in { max-width: 1100px; } /* même colonne que le contenu */
+        .state { color: var(--t3); padding: 40px 0; text-align: center; }
+        .state.err { color: var(--t1); }
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            line-height: 1.6;
-        }
+        /* ---------- 1. Verdict (héros) ---------- */
+        .tete { padding-bottom: 32px; border-bottom: 1px solid var(--filet); margin-bottom: 32px; }
+        .tete-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+        .eq-nom { font-family: var(--f-chiffres); font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-stretch: 90%; }
+        .eq-meta { color: var(--t3); font-size: 0.875rem; }
+        .eq-meta a { color: var(--t2); text-decoration: underline; text-decoration-color: var(--filet-fort); text-underline-offset: 3px; }
+        .eq-meta a:hover { color: var(--t1); }
+        .eq-meta .sep { margin: 0 6px; }
+        .eq-meta b { color: var(--t1); font-weight: 600; }
+        .verdict { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--filet); }
+        .verdict h2 { font-family: var(--f-chiffres); font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; max-width: 42ch; text-wrap: balance; }
+        .verdict .preuve { margin-top: 16px; display: grid; gap: 8px; max-width: 68ch; font-size: 1.125rem; color: var(--t2); line-height: 1.5; }
+        .verdict .preuve b { color: var(--t1); font-weight: 600; }
+        .verdict .sans { color: var(--t3); }
+        .etiquettes { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 40px; font-size: 0.9375rem; }
+        .etiquette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--t2); }
+        .etiquette .quoi { color: var(--t3); }
+        .etiquette .palier { color: var(--t1); font-weight: 600; }
+        .etiquette small { color: var(--t3); font-size: 0.875rem; }
+        .chip { font-size: 0.8125rem; padding: 1px 8px; border-radius: 100px; color: var(--t2); border: 1px solid var(--filet-fort); }
+        .today { margin-top: 16px; font-size: 0.9375rem; color: var(--t2); }
+        .today a { color: var(--t1); font-weight: 600; text-decoration: underline; text-decoration-color: var(--filet-fort); text-underline-offset: 3px; }
+        .today.alerte { color: var(--t1); }
 
-        .bg-pattern {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background-image:
-                radial-gradient(ellipse at 20% 20%, rgba(34, 197, 94, 0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 80%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
-            pointer-events: none; z-index: 0;
-        }
+        /* ---------- 2. Performance et style (deux radars, même grammaire) ---------- */
+        .section-titre { font-family: var(--f-chiffres); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
+        .section-sous { color: var(--t3); font-size: 0.875rem; margin-bottom: 16px; max-width: 80ch; }
+        .radars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 40px; }
+        .radar { background: var(--surface); border-radius: 12px; padding: 16px; min-width: 0; display: grid; grid-template-rows: auto 1fr auto; }
+        .radar h3 { font-family: var(--f-chiffres); font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+        .radar h3 span { color: var(--t3); font-weight: 400; font-family: var(--f-texte); font-size: 0.875rem; margin-left: 6px; }
+        .radar-corps { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 16px; align-items: start; }
+        .radar svg { width: 100%; height: auto; display: block; overflow: visible; }
+        .radar svg text { font-size: 22px !important; fill: var(--t2) !important; font-family: var(--f-texte); }
+        .radar svg text:nth-of-type(2n) { display: none; }
+        .radar-tab { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .radar-tab td { padding: 5px 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+        .radar-tab tr:last-child td { border-bottom: 0; }
+        .radar-tab td.ax { color: var(--t2); padding-right: 8px; }
+        .radar-tab td.ax small { display: block; color: var(--t3); font-size: 0.75rem; line-height: 1.35; }
+        .radar-tab td.n { text-align: right; font-weight: 700; font-size: 1rem; color: var(--t1); width: 2.6em; }
+        .radar-tab td.e { width: 92px; padding-left: 12px; }
+        .radar-tab td.vb { text-align: right; color: var(--t3); font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; padding-left: 10px; white-space: nowrap; }
+        .ecart { display: grid; grid-template-columns: 1fr 1fr; align-items: center; height: 14px; position: relative; }
+        .ecart::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--filet-fort); }
+        .ecart i { display: block; height: 6px; background: var(--t2); border-radius: 1px; }
+        .ecart .g { justify-self: end; } .ecart .d { justify-self: start; }
+        .ecart-val { font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; font-size: 0.8125rem; color: var(--t2); display: block; text-align: center; line-height: 1.1; }
+        .radar-note { color: var(--t3); font-size: 0.8125rem; margin-top: 12px; line-height: 1.45; }
+        .sj-more { grid-column: 1 / -1; color: var(--t2); font-size: 0.875rem; margin: -24px 0 40px; }
+        .sj-more > summary { cursor: pointer; color: var(--t3); padding: 4px 0; }
+        .sj-more > summary:hover { color: var(--t1); }
+        .sj-more p { margin: 8px 0; max-width: 80ch; line-height: 1.5; }
+        .sj-more b { color: var(--t1); }
 
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+        /* ---------- 3. Le dossier (grille dense) ---------- */
+        .dos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; }
+        .dos section { min-width: 0; }
+        .dos h3 { font-family: var(--f-chiffres); font-size: 1rem; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid var(--filet-fort); }
+        .dos table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+        .dos td { padding: 7px 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+        .dos td.k { color: var(--t2); padding-right: 12px; }
+        .dos td.v { text-align: right; color: var(--t1); }
+        .dos td.v.txt { font-family: var(--f-texte); }
+        .dos td.note-ligne { color: var(--t3); font-size: 0.8125rem; }
+        .rank { color: var(--t3); font-size: 0.8125rem; margin-left: 6px; }
+        .rank.top { color: var(--t1); font-weight: 600; }
+        .pill-res { display: inline-block; width: 22px; text-align: center; font-weight: 700; border-radius: 4px; margin-left: 2px; font-size: 0.8125rem; color: #fff; font-family: var(--f-chiffres); }
+        .pill-res.V { background: var(--res-v); } .pill-res.N { background: var(--res-n); } .pill-res.D { background: var(--res-d); }
+        .score-res { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 0.8125rem; margin: 1px; color: #fff; font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
+        .note { color: var(--t3); font-size: 0.8125rem; margin-top: 32px; max-width: 100ch; }
 
-        header { padding: 24px 0; border-bottom: 1px solid var(--border); }
-        .header-content { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
-        .logo-icon {
-            width: 48px; height: 48px;
-            background: linear-gradient(135deg, var(--green-primary), var(--green-secondary));
-            border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;
-        }
-        .logo-text h1 { font-size: 1.5rem; font-weight: 700; }
-        .logo-text span { font-size: 0.75rem; color: var(--green-primary); font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
-
-        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-        .nav-links a {
-            padding: 8px 16px; border-radius: 100px; font-size: 0.875rem;
-            color: var(--text-secondary); text-decoration: none;
-            border: 1px solid var(--border); transition: all 0.2s;
-        }
-        .nav-links a:hover, .nav-links a.active {
-            border-color: var(--green-primary); color: var(--green-primary); background: var(--green-dark);
-        }
-
-        main { padding: 32px 0 56px; }
-
-        /* ---------- Sélecteur d'équipe ---------- */
-        .picker { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
-        .picker label { color: var(--text-muted); font-size: 0.85rem; }
-        .picker select {
-            background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border);
-            border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 0.9rem; min-width: 260px; max-width: 100%;
-        }
-
-        /* ---------- En-tête équipe ---------- */
-        .hero {
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 24px; margin-bottom: 24px;
-        }
-        .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-        .hero h2 { font-size: 1.9rem; line-height: 1.2; }
-        .hero .sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
-        .hero .sub a { color: var(--text-secondary); }
-        .hero-kpis { display: flex; gap: 10px; flex-wrap: wrap; }
-        .kpi {
-            background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px;
-            padding: 8px 14px; text-align: center; min-width: 86px;
-        }
-        .kpi b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; color: var(--green-primary); }
-        .kpi span { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-        .today-link { color: var(--green-primary); font-weight: 600; text-decoration: none; }
-        .today-link:hover { text-decoration: underline; }
-        .today {
-            margin-top: 14px; display: inline-block; font-size: 0.85rem; color: var(--gold);
-            border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 100px; padding: 4px 12px;
-        }
-
-        .labels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
-        .label-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-        .label-box .lt { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-        .label-box .lv { font-size: 1.15rem; font-weight: 700; margin: 2px 0 8px; }
-        .label-box .lv small { font-weight: 500; color: var(--text-muted); font-size: 0.85rem; }
-        .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-        .chip {
-            font-size: 0.78rem; padding: 3px 10px; border-radius: 100px;
-            background: rgba(34, 197, 94, 0.12); color: var(--text-secondary); border: 1px solid var(--green-dark);
-        }
-        .chip.neg { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border-color: #7f1d1d; }
-        .chip.warn { background: rgba(251, 191, 36, 0.12); color: #fde68a; border-color: #78350f; }
-        .label-box .ll { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; }
-
-        /* ---------- Cartes de stats ---------- */
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-        .card-title {
-            padding: 12px 16px; font-weight: 600; font-size: 0.9rem; color: var(--green-primary);
-            border-bottom: 1px solid var(--border); background: var(--bg-secondary);
-        }
-        .card table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-        .card td { padding: 8px 16px; border-bottom: 1px solid rgba(45, 59, 53, 0.6); vertical-align: top; }
+        /* ---------- Anciennes cartes (retirées par l'étape « dossier ») ---------- */
+        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .card { background: var(--surface); border-radius: 12px; overflow: hidden; min-width: 0; }
+        .card-title { padding: 12px 16px; font-family: var(--f-chiffres); font-weight: 700; font-size: 1rem; border-bottom: 1px solid var(--filet); }
+        .card table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+        .card td { padding: 7px 16px; border-bottom: 1px solid var(--filet); vertical-align: top; }
         .card tr:last-child td { border-bottom: 0; }
-        .card td.k { color: var(--text-muted); }
-        .card td.v { text-align: right; font-family: 'JetBrains Mono', monospace; }
-        .card td.v.txt { font-family: inherit; }
-        .rank { color: var(--text-muted); font-size: 0.75rem; margin-left: 6px; font-family: 'JetBrains Mono', monospace; }
-        .rank.top { color: var(--green-primary); }
-        .rank.bottom { color: #fca5a5; }
+        .card td.k { color: var(--t2); }
+        .card td.v { text-align: right; font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; }
+        .card td.v.txt { font-family: var(--f-texte); }
         .card.wide { grid-column: 1 / -1; }
-        .style-sum { padding: 12px 16px; font-size: 0.9rem; color: var(--text-secondary); border-bottom: 1px solid rgba(45, 59, 53, 0.6); }
-        .card td.v .chip { margin-right: 8px; }
-        .sj-poly { display: flex; justify-content: center; padding: 10px 16px 0; border-bottom: 1px solid rgba(45, 59, 53, 0.6); }
-        .sj-poly-svg { width: 100%; max-width: 460px; height: auto; display: block; }
-        .sj-tab-wrap { padding: 4px 16px 8px; border-bottom: 1px solid rgba(45, 59, 53, 0.6); }
-        .sj-poly-leg { display: flex; gap: 18px; justify-content: center; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin: 0 0 6px; }
-        .sj-poly-leg .home { color: var(--green-primary); }
-        .sj-ecart { display: inline-block; margin: 0 5px; padding: 0 6px; border-radius: 100px; font: 600 0.68rem 'JetBrains Mono', monospace;
-            background: rgba(148, 163, 184, 0.14); color: #cbd5e1; vertical-align: 1px; }
-        .sj-ecart.up { background: rgba(34, 197, 94, 0.18); color: var(--green-primary); }
-        .sj-ecart.dn { background: rgba(239, 68, 68, 0.16); color: #f87171; }
-        .style-note p { margin: 0 0 6px; } .style-note p:last-child { margin-bottom: 0; } .style-note b { color: var(--text-secondary); font-weight: 600; }
-        .sj-res-titre { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin: 8px 0 2px; }
-        .sj-tab { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-        .sj-tab th, .sj-tab td { padding: 6px 6px; border-bottom: 1px solid rgba(45, 59, 53, 0.6); text-align: right; vertical-align: middle; }
-        .sj-tab tr:last-child td { border-bottom: 0; }
-        .sj-tab th { font-weight: 600; font-size: 0.74rem; color: var(--text-secondary); }
-        .sj-tab th:first-child, .sj-tab td.ax { text-align: left; padding-left: 0; }
-        .sj-tab td.ax { color: var(--text-secondary); }
-        .sj-tab .u { display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 400; }
-        .sj-tab td { white-space: nowrap; }
-        .sj-tab .n { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
-        .sj-tab .b { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-size: 0.74rem; }
-        .sj-tab .home { color: var(--green-primary); } .sj-tab .away { color: var(--red); }
-        .sj-tab .fi { color: var(--text-muted); font-size: 0.72rem; white-space: normal; width: 4.6em; line-height: 1.25; }
-        .sj-tab td.fi { white-space: nowrap; } .sj-tab td.fi.nm { font-style: italic; white-space: normal; }
-        .sj-titre { font-weight: 700; font-size: 1rem; color: var(--text-primary); margin-bottom: 6px; }
-        .style-sum p, .sj-deplier p { margin: 0 0 8px; line-height: 1.5; }
-        .style-sum p:last-child, .sj-deplier p:last-child { margin-bottom: 0; }
-        .style-sum b, .sj-deplier b { color: var(--text-primary); font-weight: 600; }
-        .sj-deplier > summary { cursor: pointer; font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; }
-        .sj-deplier[open] > summary { margin-bottom: 8px; }
-        .sj-more { border-top: 1px solid rgba(45, 59, 53, 0.6); }
-        /* Stats pentagone (2026-12-08) : dessin à gauche, notes à droite ; empilés sur petit écran */
-        .penta-eq { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 10px 18px 12px; }
-        @media (max-width: 720px) { .penta-eq { grid-template-columns: minmax(0, 1fr); } }
-        .penta-eq .sj-poly-svg { max-width: 380px; margin: 0 auto; }
-        .penta-eq .sj-tab td.det { text-align: left; white-space: normal; color: var(--text-muted); font-size: 0.74rem; }
-        .penta-note { font-size: 0.72rem; color: var(--text-muted); padding: 0 18px 14px; line-height: 1.5; }
-        .sj-more > summary { cursor: pointer; padding: 10px 18px; font-size: 0.78rem; color: var(--text-muted); }
-        .sj-more > summary:hover { color: var(--text-secondary); }
-        .style-note { padding: 10px 16px; font-size: 0.75rem; color: var(--text-muted); }
-        .pill-res { display: inline-block; width: 22px; text-align: center; font-weight: 700; border-radius: 6px; margin-left: 2px; font-size: 0.78rem; }
-        .pill-res.V { background: #166534; } .pill-res.N { background: #854d0e; } .pill-res.D { background: #991b1b; }
-        .score-res { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 0.75rem; margin: 1px; }
-        .note { color: var(--text-muted); font-size: 0.78rem; margin-top: 18px; max-width: 100ch; }
-        .state { color: var(--text-muted); padding: 40px 0; text-align: center; }
-        .leagues { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-        .league-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-        .league-list h3 { font-size: 0.9rem; color: var(--green-primary); padding: 10px 14px; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
-        .league-list a { display: flex; gap: 10px; padding: 5px 14px; color: var(--text-primary); text-decoration: none; font-size: 0.86rem; }
-        .league-list a:hover { background: var(--green-dark); color: var(--green-primary); }
-        .league-list a span { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; min-width: 22px; text-align: right; }
-        .state.err { color: var(--red); }
+        @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 
-        @media (max-width: 960px) { .grid { grid-template-columns: 1fr 1fr; } }
-        @media (max-width: 640px) {
-            .grid, .labels { grid-template-columns: 1fr; }
-            .hero h2 { font-size: 1.5rem; }
-            .picker select { min-width: 0; width: 100%; }
+        /* ---------- Liste des équipes (sans ?team=) ---------- */
+        .leagues { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px 32px; }
+        .league-list h3 { font-family: var(--f-chiffres); font-size: 1rem; padding-bottom: 8px; border-bottom: 1px solid var(--filet-fort); margin-bottom: 4px; }
+        .league-list a { display: flex; gap: 10px; padding: 4px 0; color: var(--t1); text-decoration: none; font-size: 0.9375rem; }
+        .league-list a:hover { color: var(--t1); text-decoration: underline; }
+        .league-list a span { color: var(--t3); font-family: var(--f-chiffres); font-variant-numeric: tabular-nums; min-width: 22px; text-align: right; }
+
+        @media (max-width: 960px) {
+            .radars { grid-template-columns: minmax(0, 1fr); }
+            .dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
+        @media (max-width: 640px) {
+            .eq-nom { font-size: 2rem; }
+            .verdict h2 { font-size: 1.375rem; }
+            .verdict .preuve { font-size: 1rem; }
+            .dos { grid-template-columns: minmax(0, 1fr); }
+            .radar-corps { grid-template-columns: minmax(0, 1fr); }
+            .radar svg { max-width: 260px; margin: 0 auto; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
     </style>
     <link rel="stylesheet" href="barre-nav.css?v=2026-12-08">
 </head>
 <body>
-    <div class="bg-pattern"></div>
 
     <header class="barre">
 
@@ -297,6 +255,25 @@
       <div class="ll">${legend}</div></div>`;
   }
 
+  // ---- Verdict (héros, refonte 08/12) : n'assemble que des chaînes existantes — palier de niveau (scraper) et rédaction
+  // du Style de jeu (StyleJeu.redaction : titre, trait, levier, risque). Aucun texte n'est généré ici.
+  function etiquetteHTML(quoi, raw, avecPalier) {
+    const { palier, nuances } = splitLabel(raw);
+    const m = palier && palier.match(/^(.*?)\s*(\(.*\))$/);
+    const main = !avecPalier ? '' : m ? `<span class="palier">${esc(m[1])}</span> <small>${esc(m[2])}</small>` : `<span class="palier">${esc(palier || '—')}</span>`;
+    if (!main && !nuances.length) return '';
+    return `<div class="etiquette"><span class="quoi">${quoi}</span>${main}${nuances.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>`;
+  }
+  function verdictHTML(t, prof) {
+    const niveau = splitLabel(t.etat_fiabilite).palier;
+    const r = prof ? StyleJeu.redaction(prof) : null;
+    const titre = [niveau, r && r.titre].filter(Boolean).map(esc).join(' — ');
+    const preuve = r ? [r.trait && `<p>${esc(r.trait)}</p>`, r.levier && `<p><b>Ce qui manque :</b> ${esc(r.levier)}</p>`,
+      r.risque && `<p><b>Ce qui inquiète :</b> ${esc(r.risque)}</p>`].filter(Boolean).join('')
+      || `<p>${esc(r.condense[0].toUpperCase() + r.condense.slice(1))}.</p>` : '<p class="sans">Pas assez de données de style pour ce championnat.</p>';
+    return `<div class="verdict">${titre ? `<h2>${titre}</h2>` : ''}<div class="preuve">${preuve}</div></div>`;
+  }
+
   function formePills(arr) {
     if (!Array.isArray(arr) || !arr.length) return '—';
     return arr.map(r => `<span class="pill-res ${esc(r)}">${esc(r)}</span>`).join('');
@@ -351,7 +328,6 @@
     const serie = [{ scores: poly, cls: 'seul', nom: t.equipe }];
     return `<div class="card wide"><div class="card-title">Style de jeu</div>
       ${poly ? `<div class="sj-poly">${StyleJeu.polygoneSVG(serie)}</div>` : ''}
-      <div class="style-sum">${StyleJeu.proseHTML(prof)}</div>
       ${poly ? StyleJeu.tableauPoly(serie) : ''}
       ${StyleJeu.commentLireHTML(prof.eloEstime ? 'Cette équipe n\'a pas d\'Elo ClubElo : comparée à la moyenne du championnat.' : '')}</div>`;
   }
@@ -366,30 +342,23 @@
 
     // Lien vers la page du match (confrontation.html en mode « Match du jour », retour vers cette fiche)
     const lienMatch = m => m.match_id ? `confrontation.html?${new URLSearchParams({ dom: m.team_id_domicile, ext: m.team_id_exterieur, match: m.match_id, src: 'equipe', team: t.team_id })}` : null;
+    const prof = styleProfile(t, league, elo);
     const todayHTML = todayMatch ? `<div class="today">&#9917; Joue aujourd'hui${todayMatch.heure ? ' à ' + esc(todayMatch.heure) : ''} :
       ${lienMatch(todayMatch) ? `<a class="today-link" href="${lienMatch(todayMatch)}">${esc(todayMatch.equipe_domicile)} – ${esc(todayMatch.equipe_exterieur)} &rarr;</a>` : `${esc(todayMatch.equipe_domicile)} – ${esc(todayMatch.equipe_exterieur)}`}</div>` : '';
-    const stale = fresh(t) ? '' : `<div class="today" style="color:var(--red);border-color:var(--red)">Données de plus de 3 jours (${esc((t.updated_at || '').slice(0, 10))})</div>`;
+    const stale = fresh(t) ? '' : `<div class="today alerte">&#9888; Données de plus de 3 jours (${esc((t.updated_at || '').slice(0, 10))})</div>`;
 
     document.title = `${t.equipe} | Football Analyste`;
     $('content').innerHTML = `
-      <section class="hero">
-        <div class="hero-top">
-          <div>
-            <h2>${esc(t.equipe)}</h2>
-            <div class="sub"><a href="championnats.html#${encodeURIComponent(t.championnat)}">${esc(t.championnat)}</a>
-              · mis à jour le ${esc((t.updated_at || '').slice(0, 10) || '—')}</div>
-          </div>
-          <div class="hero-kpis">
-            <div class="kpi"><b>${t.position ?? '—'}<sup>${t.position === 1 ? 'er' : 'e'}</sup></b><span>Position</span></div>
-            <div class="kpi"><b>${t.points ?? '—'}</b><span>Points</span></div>
-            <div class="kpi"><b>${j}</b><span>Matchs</span></div>
-            <div class="kpi"><b>${t.victoires ?? '—'}/${t.nuls ?? '—'}/${t.defaites ?? '—'}</b><span>V / N / D</span></div>
-          </div>
+      <section class="tete">
+        <div class="tete-ligne">
+          <h1 class="eq-nom">${esc(t.equipe)}</h1>
+          <div class="eq-meta"><a href="championnats.html#${encodeURIComponent(t.championnat)}">${esc(t.championnat)}</a><span class="sep">·</span><b>${t.position ?? '—'}<sup>${t.position === 1 ? 'er' : 'e'}</sup></b><span class="sep">·</span>${t.points ?? '—'} pts<span class="sep">·</span>${j} matchs<span class="sep">·</span>${t.victoires ?? '—'}/${t.nuls ?? '—'}/${t.defaites ?? '—'}<span class="sep">·</span>mis à jour le ${esc((t.updated_at || '').slice(0, 10) || '—')}</div>
         </div>
         ${todayHTML}${stale}
-        <div class="labels">
-          ${labelBox('Niveau', t.etat_fiabilite, 'Rang dans le championnat selon les points par match ; nuances : défaites, nuls, points réels vs attendus d\'après les buts.')}
-          ${labelBox('Forme', t.forme_championnat, 'Points pris sur les 5 derniers matchs de championnat ; nuances : séries et évolution récente.')}
+        ${verdictHTML(t, prof)}
+        <div class="etiquettes">
+          ${etiquetteHTML('Niveau', t.etat_fiabilite, false)}
+          ${etiquetteHTML('Forme', t.forme_championnat, true)}
         </div>
       </section>
 
@@ -434,8 +403,10 @@
         ${card('Joueurs clés', [...playersRows('Buteurs', t.meilleurs_buteurs), ...playersRows('Passeurs', t.meilleurs_passeurs)])}
         ${pentaCard(t, StyleJeu.pentagone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }),
           StyleJeu.resultats(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }))}
-        ${styleCard(t, styleProfile(t, league, elo), StyleJeu.polygone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }))}
+        ${styleCard(t, prof, StyleJeu.polygone(t.team_id, league, { equipes: elo, moyennes_championnats: moyLigues }))}
       </div>
+      <p class="note">Niveau : rang dans le championnat selon les points par match ; nuances : défaites, nuls, points réels vs attendus d'après les buts.
+        Forme : points pris sur les 5 derniers matchs de championnat ; nuances : séries et évolution récente.</p>
       <p class="note">Rang = place de l'équipe dans son championnat (${league.length} équipes) sur la stat, 1<sup>er</sup> = le meilleur
         (pour les buts encaissés et les cartons : le moins). Buteurs et passeurs : probablement toutes compétitions (page principale du club).</p>`;
   }
