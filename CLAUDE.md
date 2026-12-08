@@ -40,9 +40,7 @@ Pages actuelles :
   championnat). **Refonte du 2026-12-08** (« la page descend du jugement vers la preuve ») : (1) **verdict** en tete — nom
   (filet aux couleurs du club, `couleurs-clubs.json`, gris si absent), ligne d'infos (championnat, rang, points, matchs,
   V/N/D, mise a jour), titre = palier de niveau + titre du Style de jeu, puis trait / « Ce qui manque » / « Ce qui
-  inquiete » (chaines de `StyleJeu.redaction`, rien n'est genere dans la page), **points forts / points faibles** (08/12 :
-  stats classees du dossier ou l'equipe est dans les 3 premiers / 3 derniers de son championnat, 4 au plus chacun, memes
-  valeurs et rangs que le dossier, `pointsHTML`), nuances de niveau et forme ; (2)
+  inquiete » (chaines de `StyleJeu.redaction`, rien n'est genere dans la page), nuances de niveau et forme ; (2)
   **Performance et style** cote a cote, meme dessin (`polygoneSVG`), tableau a droite de chaque radar ; ecart a son niveau =
   signe + barre grise depuis le centre ; (3) **le dossier** : grille dense (classement, forme, attaque, defense, jeu, joueurs
   cles) avec le **rang dans le championnat** a cote de chaque valeur. **Systeme visuel** : vert / ambre / rouge reserves aux
