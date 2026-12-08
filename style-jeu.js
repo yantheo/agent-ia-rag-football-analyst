@@ -294,34 +294,42 @@
   };
   const FIAB_COURT = { creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', duels: 'non mesurée', percussion: 'non mesurée',
     intensite: 'non mesurée', cotes: 'non mesurée', discipline: 'non mesurée', attaque: '57-65 %', defense: '38 %', forme: '~30 %' };
-  // pente = z de l'axe par 100 Elo (Elo centré dans le championnat), 192 équipes, 2026-12-06
-  // (calcul : tools/mesure_dimensions_style.py, même construction). À re-mesurer avec les instantanés.
+  // pente = note de l'axe (en unités de 12 pts, soit un « écart ») par 100 Elo, Elo centré dans le championnat ; sert à
+  // l'attendu « pour son niveau » : att = noteDouce(pente × (Elo − Elo moyen du championnat) / 100).
+  // LA PENTE DÉPEND DE L'ÉCHELLE DE LA NOTE. Tout changement de l'échelle (zLigueRobuste, noteDouce, 70 + 12 z) ou d'un axe
+  // impose de la REMESURER (pas de la convertir) : `node tools/recaler_pentes_style.js`, qui donne aussi la corrélation
+  // résiduelle championnat par championnat. Historique : 06/12, z à l'écart-type (tools/mesure_dimensions_style.py) ;
+  // 08/12, remesurée sur la note affichée après le passage à la MAD + compression douce (192 équipes) — corrélation
+  // résiduelle globale de (note − attendu) avec l'Elo = 0 sur les 8 axes (Possession était à −0,09 avec l'ancienne pente).
+  // Mesurée sur le z brut, elle sur-corrigeait (les z extrêmes de la MAD pèsent dans la régression, la note les comprime).
+  // Limite connue : pente commune aux 10 championnats. Centres est hétérogène (Ligue 1 et Liga : les grosses équipes
+  // centrent moins, Serie A, Süper Lig, Eredivisie : plus ; résidu −0,57 / −0,56 en Ligue 1 / Liga) — voir TODO.md 1e.
   const POLY_AXES = [
-    { key: 'creation', titre: 'Création', pente: 0.7208, parts: [[tirsM, 1], [passesClesM, 1]],
+    { key: 'creation', titre: 'Création', pente: 0.7062, parts: [[tirsM, 1], [passesClesM, 1]],
       unite: 'tirs / match', brut: x => un(tirsM(x)),
       det: x => `${un(tirsM(x))} tirs et ${un(passesClesM(x))} passes menant à un tir par match` },
     // 2026-12-07 (variante 8 axes) : dimension C3 de l'ACP. VOLUME par match, pas le ratio de l'article (centres / touches du
     // dernier tiers : r possession +0,67, avoir le ballon gonfle le dénominateur) ; corners compris (aucun décompte séparé).
-    { key: 'cotes', titre: 'Centres', pente: 0.2327, parts: [[centresM, 1]],
+    { key: 'cotes', titre: 'Centres', pente: 0.2355, parts: [[centresM, 1]],
       unite: 'centres / match', brut: x => un(centresM(x)),
       det: x => `${un(centresM(x))} centres et corners par match (corners compris)` },
-    { key: 'percussion', titre: 'Dribbles', pente: 0.4003, parts: [[x => x.dribbles_reussis, 1]],
+    { key: 'percussion', titre: 'Dribbles', pente: 0.4257, parts: [[x => x.dribbles_reussis, 1]],
       unite: 'dribbles / match', brut: x => un(+x.dribbles_reussis), det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
-    { key: 'controle', titre: 'Possession', pente: 0.7983, parts: [[x => sa(x, 'possession percentage'), 1], [x => sa(x, 'passing accuracy'), 1], [partCampAdv, 1]],
+    { key: 'controle', titre: 'Possession', pente: 0.7265, parts: [[x => sa(x, 'possession percentage'), 1], [x => sa(x, 'passing accuracy'), 1], [partCampAdv, 1]],
       unite: 'possession', brut: x => Math.round(sa(x, 'possession percentage')) + ' %',
       det: x => `${Math.round(sa(x, 'possession percentage'))} % de possession, ${Math.round(sa(x, 'passing accuracy'))} % de passes réussies, ${pc0(partCampAdv(x))} des passes réussies dans le camp adverse` },
-    { key: 'pressing', titre: 'Pressing', pente: 0.5914, parts: [[indicePression, -1]],
+    { key: 'pressing', titre: 'Pressing', pente: 0.6352, parts: [[indicePression, -1]],
       unite: 'passes adv. / action déf.', brut: x => un(indicePression(x)),
       det: x => `${un(indicePression(x))} passes adverses par action défensive (plus bas = plus d'actions défensives par passe adverse)` },
-    { key: 'intensite', titre: 'Intensité', pente: -0.0657, parts: [[duelsM, 1], [pmSa('recoveries'), 1], [pmSa('tackles won'), 1]],
+    { key: 'intensite', titre: 'Intensité', pente: -0.0692, parts: [[duelsM, 1], [pmSa('recoveries'), 1], [pmSa('tackles won'), 1]],
       unite: 'duels / match', brut: x => un(duelsM(x)),
       det: x => `${un(duelsM(x))} duels, ${un(pmSa('recoveries')(x))} récupérations et ${un(pmSa('tackles won')(x))} tacles réussis par match` },
-    { key: 'duels', titre: 'Duels', pente: 0.4174, parts: [[tauxSol, 1], [tauxAerien, 1]],
+    { key: 'duels', titre: 'Duels', pente: 0.4430, parts: [[tauxSol, 1], [tauxAerien, 1]],
       unite: 'gagnés au sol / airs', brut: x => `${pc0(tauxSol(x))} / ${pc0(tauxAerien(x))}`,
       det: x => `${pc0(tauxSol(x))} des duels au sol et ${pc0(tauxAerien(x))} des duels aériens gagnés` },
     // 2026-12-07 (variante 8 axes) : dimension C4 de l'ACP. Ratio (A. Hakim) : fautes par tacle ou interception, signe inversé ;
     // 71 % d'information hors des 6 autres axes, r Elo +0,06, r possession +0,10 (le volume de fautes, lui, suit la possession).
-    { key: 'discipline', titre: 'Discipline', pente: 0.0642, parts: [[fautesParAction, -1]],
+    { key: 'discipline', titre: 'Discipline', pente: 0.0696, parts: [[fautesParAction, -1]],
       unite: 'fautes / tacle ou interception', brut: x => un(fautesParAction(x)),
       det: x => `${un(fautesParAction(x))} faute par tacle réussi ou interception (plus bas = note plus haute)` },
   ];
