@@ -597,7 +597,7 @@ Mesure prealable : `tools/mesure_dimensions_style.py` (rapport local `donnees/ra
 4 dimensions de style stables sur 192 equipes ; les 6 anciens axes n'en couvraient que 2, Attaque / Defense / Forme =
 niveau et resultats, 51 % de la variance des axes « valeur » = une seule « taille »). Decisions de l'utilisateur :
 - **Style de jeu = « brut + attendu »** (`StyleJeu.polygone`) : HUIT axes depuis le 2026-12-07 (ordre de l'octogone : Creation,
-  Cotes, Percussion, Controle, Pressing, Intensite, Duels, Discipline). **Cotes** = centres par match, corners compris
+  Cotes, Percussion, Controle, Pressing, Intensite, Duels, Discipline ; **affiches depuis le 08/12 : Centres, Dribbles, Possession** a la place de Cotes, Percussion, Controle — titres seuls, cles internes `cotes` / `percussion` / `controle` gardees, calculs inchanges). **Cotes** = centres par match, corners compris
   (VOLUME : le ratio centres / touches du dernier tiers de l'article d'A. Hakim suit la possession a +0,67) ; **Discipline** =
   fautes par tacle reussi ou interception, signe inverse (71 % d'information hors des six autres axes, r Elo +0,06) ;
   pentes +0,23 / +0,06. Les six axes de depart : **Creation** (tirs + passes menant
@@ -674,6 +674,7 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   Stats pentagone en performance seule (Technique sans possession, Physique en taux de duels gagnes) ; prose du Style de jeu
   alignee sur les 8 axes ; silhouette « attendu » retiree du dessin ; accents du tableau de comparaison ; carte Style de jeu
   sans doublons (tableau unique avec badge d'ecart, « Comment lire » replie).
+- **2026-12-08** : noms d affichage : pentagone Technique -> Passes (07/12 au soir), Style de jeu Cotes / Percussion / Controle -> Centres / Dribbles / Possession.
 - **2026-12-06** : Style de jeu v2 (trois blocs, fiabilite, prose redigee par le code) ; conseil « moins de 2,5 »
   retire ; **v3-DC** en prod (v3 inchangee + correction des nuls de Dixon-Coles) ; Meilleurs Paris : onglets +2,5 buts,
   Nuls, Buteurs / Passeurs (sans IA) ; Championnats : bloc Calendrier (matchs du jour + derniere journee) au-dessus du

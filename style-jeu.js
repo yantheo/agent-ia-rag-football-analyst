@@ -303,12 +303,12 @@
       det: x => `${un(tirsM(x))} tirs et ${un(passesClesM(x))} passes menant à un tir par match` },
     // 2026-12-07 (variante 8 axes) : dimension C3 de l'ACP. VOLUME par match, pas le ratio de l'article (centres / touches du
     // dernier tiers : r possession +0,67, avoir le ballon gonfle le dénominateur) ; corners compris (aucun décompte séparé).
-    { key: 'cotes', titre: 'Côtés', pente: 0.2327, parts: [[centresM, 1]],
+    { key: 'cotes', titre: 'Centres', pente: 0.2327, parts: [[centresM, 1]],
       unite: 'centres / match', brut: x => un(centresM(x)),
       det: x => `${un(centresM(x))} centres et corners par match (corners compris)` },
-    { key: 'percussion', titre: 'Percussion', pente: 0.4003, parts: [[x => x.dribbles_reussis, 1]],
+    { key: 'percussion', titre: 'Dribbles', pente: 0.4003, parts: [[x => x.dribbles_reussis, 1]],
       unite: 'dribbles / match', brut: x => un(+x.dribbles_reussis), det: x => `${un(+x.dribbles_reussis)} dribbles réussis par match` },
-    { key: 'controle', titre: 'Contrôle', pente: 0.7983, parts: [[x => sa(x, 'possession percentage'), 1], [x => sa(x, 'passing accuracy'), 1], [partCampAdv, 1]],
+    { key: 'controle', titre: 'Possession', pente: 0.7983, parts: [[x => sa(x, 'possession percentage'), 1], [x => sa(x, 'passing accuracy'), 1], [partCampAdv, 1]],
       unite: 'possession', brut: x => Math.round(sa(x, 'possession percentage')) + ' %',
       det: x => `${Math.round(sa(x, 'possession percentage'))} % de possession, ${Math.round(sa(x, 'passing accuracy'))} % de passes réussies, ${pc0(partCampAdv(x))} des passes réussies dans le camp adverse` },
     { key: 'pressing', titre: 'Pressing', pente: 0.5914, parts: [[indicePression, -1]],
@@ -537,8 +537,8 @@
   const COMMENT_LIRE = '<p><b>Note</b> de 40 à 99 : 70 = équipe moyenne de son championnat, +12 par écart-type. Une grande équipe a un grand polygone.</p>'
     + '<p><b>Écart à son niveau</b> : la note moins ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans ce championnat. En vert à partir de +10, '
     + 'en rouge à partir de −10 : c\'est là que se lit le style. Le texte cite les écarts les plus marqués du championnat, avec le rang.</p>'
-    + '<p><b>Les axes</b> : Création = tirs et passes menant à un tir · Côtés = centres et corners · Percussion = dribbles réussis · Contrôle = possession, '
-    + 'passes réussies, passes jouées dans le camp adverse · Pressing = passes adverses par action défensive (moins = note plus haute) · Intensité = duels, '
+    + '<p><b>Les axes</b> : Création = tirs et passes menant à un tir · Centres = centres par match, corners compris · Dribbles = dribbles réussis par match · Possession = possession, '
+    + 'précision des passes, part des passes jouées dans le camp adverse · Pressing = passes adverses par action défensive (moins = note plus haute) · Intensité = duels, '
     + 'récupérations et tacles par match · Duels = part des duels gagnés au sol et dans les airs · Discipline = fautes par tacle réussi ou interception '
     + '(moins = note plus haute).</p>'
     + '<p>Fiabilité pas encore mesurée (instantanés hebdomadaires à venir). Descriptif seulement : n\'entre pas dans les probabilités, et aucune intention '
@@ -642,18 +642,18 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   const eloL = { equipes: Object.fromEntries(ligue.map((t, i) => [t.team_id, { elo: 1600 + 10 * i }])), moyennes_championnats: { L: 1700 } };
   const P = S.polygone('t5', ligue, eloL);
   verif('style : 8 axes notés, entre 40 et 99, avec un attendu', P.length === 8 && P.every(a => a.val >= 40 && a.val <= 99 && a.att >= 40 && a.att <= 99), P.map(a => [a.val, a.att]));
-  verif('style : titres attendus', P.map(a => a.titre).join() === 'Création,Côtés,Percussion,Contrôle,Pressing,Intensité,Duels,Discipline');
+  verif('style : titres attendus', P.map(a => a.titre).join() === 'Création,Centres,Dribbles,Possession,Pressing,Intensité,Duels,Discipline');
   const decale = { ...eloL, equipes: Object.fromEntries(Object.entries(eloL.equipes).map(([k, v]) => [k, { elo: v.elo + 300 }])) };
   verif('style : un décalage d\'Elo de tout le championnat ne change ni la note ni l\'attendu',
     JSON.stringify(S.polygone('t5', ligue, decale).map(a => [a.val, a.att])) === JSON.stringify(P.map(a => [a.val, a.att])));
   const plate = Array.from({ length: 10 }, (_, i) => equipe(i));
   verif('style : stats égales -> note brute 70 partout, quel que soit l\'Elo', S.polygone('t0', plate, eloL).every(a => a.val === 70));
   const faible = S.polygone('t0', plate, eloL), forte = S.polygone('t9', plate, eloL);
-  verif('style : Elo plus élevé -> attendu plus haut (Création, Contrôle)', forte[0].att > faible[0].att && forte[3].att > faible[3].att, [faible[0].att, forte[0].att]);
+  verif('style : Elo plus élevé -> attendu plus haut (Création, Possession)', forte[0].att > faible[0].att && forte[3].att > faible[3].att, [faible[0].att, forte[0].att]);
   verif('style : équipe au niveau moyen -> attendu 70', S.polygone('t5', plate, { equipes: Object.fromEntries(plate.map(t => [t.team_id, { elo: 1700 }])) }).every(a => a.att === 70));
   verif('style : sans Elo -> pas d\'attendu inventé', S.polygone('t5', ligue, { moyennes_championnats: { L: 1700 } }).every(a => a.att == null));
   const sansSa = ligue.map(t => ({ ...t, stats_avancees: null }));
-  verif('style : sans stats_avancees -> pas de note inventée (sauf Percussion, colonne de l\'onglet Stats)',
+  verif('style : sans stats_avancees -> pas de note inventée (sauf Dribbles, colonne de l\'onglet Stats)',
     S.polygone('t5', sansSa, eloL).filter(a => a.val != null).map(a => a.key).join() === 'percussion');
   verif('style : aucun mot interdit dans les détails générés', !S.polygone('t5', ligue, eloL).some(a => /pressing|bloc haut|bloc bas|jeu direct/i.test(a.det || '')));
   verif('style : silhouette attendu ajoutée avant la série réelle', S.avecAttendu([{ scores: P, cls: 'seul', nom: 'X' }]).map(s => !!s.attendu).join() === 'true,false');
