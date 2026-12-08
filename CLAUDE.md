@@ -54,6 +54,12 @@ Pages actuelles :
   menu et lien retour vers la page d'origine (`ORIGINE` : `&src=paris` = Meilleurs Paris, `&src=equipe&team=<id>` =
   fiche equipe — lien « Joue aujourd'hui » d'`equipe.html` —, `&src=championnat&lg=<nom>` = Championnats, sinon Calendrier ; retour par l'historique si on en
   vient), payload IA avec `match_id`, vrai championnat et `date_match` du calendrier.
+  **Equipe hors des championnats suivis** (2026-12-08, ex. Villarreal – Sabah en C1, adversaire `-eu` absent de
+  `classements_foot`) : en mode match, la page s'affiche quand meme — nom sans lien et « Hors des championnats suivis » dans
+  l'en-tete, colonne vide dans la comparaison (`buildComparisonHTML(home|null, away|null, noms)`), **« Pronostic non
+  disponible »** si le modele ne peut rien calculer ; si l'equipe a un Elo (`elo-mapping.json`, ex. Club Bruges), probabilites
+  v2 (Elo seul) avec une mention. Ni Style de jeu, ni Stats pentagone, ni analyse IA (le workflow lit les deux equipes en
+  base). Hors mode match, une equipe inconnue reste « Statistiques non disponibles ».
   **Sans `match` (menu « Confrontation »)** : comparaison libre, reservee aux affiches hors scraping (coupes
   nationales / europeennes) : `match_id: null`, championnat = « A / B (confrontation hors championnat) » si ligues
   differentes. Analyses en cache
@@ -222,16 +228,15 @@ de championnat en dur. Meme filtre de fraicheur que les autres pages (`updated_a
 exclure les lignes orphelines d'une saison precedente). Le championnat choisi est dans le hash de l'URL
 (`championnats.html#Serie%20A`), partageable.
 
-- **Calendrier** (`renderCalendar`, 2026-12-06) : matchs ou joue une equipe du championnat (par `team_id`, donc aussi
-  ses matchs de Coupe d'Europe, competition indiquee) — ceux du jour et de la derniere journee (jours a moins de 3
-  jours du dernier jour joue), chacun lie a sa page (`&src=championnat&lg=<championnat>` -> « Retour au championnat »
-  dans `confrontation.html`). **Match passe** : `confrontation.html` titre « Match du <date> », date dans l'en-tete et
-  avertissement : stats et probabilites d'aujourd'hui, match compris (pas la prediction d'avant-match). **Pas de flash
-  du mode Confrontation** : un script du `<head>` pose `html.mode-match` d'apres l'URL (`&match=`) avant le premier
-  affichage, le CSS cache titre / selecteurs / contenu jusqu'a `.mode-pret` (pose par `majModeMatch`, qui retire
-  `mode-match` si le match est introuvable). Une seule requete `calendrier` sur 14 jours, qui sert aussi
-  au badge « joue aujourd'hui ». **Limite** : la table `calendrier` n'a ni journees a venir (le scraper ne lit que le
-  jour meme) ni scores — afficher les prochaines journees ou les resultats demande un ajout au scraper backend
+- **Calendrier** (`renderCalendar`, 2026-12-06 ; **matchs du jour seulement depuis le 2026-12-08**, comme `index.html`,
+  demande de l'utilisateur — la « derniere journee » a ete retiree) : matchs du jour ou joue une equipe du championnat (par
+  `team_id`, donc aussi ses matchs de Coupe d'Europe, competition indiquee), chacun lie a sa page
+  (`&src=championnat&lg=<championnat>` -> « Retour au championnat » dans `confrontation.html`). Une seule requete `calendrier`
+  (jour meme), qui sert aussi au badge « joue aujourd'hui ». **Pas de flash du mode Confrontation** : un script du `<head>` de
+  `confrontation.html` pose `html.mode-match` d'apres l'URL (`&match=`) avant le premier affichage, le CSS cache titre /
+  selecteurs / contenu jusqu'a `.mode-pret` (pose par `majModeMatch`, qui retire `mode-match` si le match est introuvable).
+  `confrontation.html` sait encore afficher un match passe (titre « Match du <date> », avertissement : stats d'aujourd'hui,
+  match compris), mais plus aucune page n'y renvoie. **Limite** : la table `calendrier` n'a ni journees a venir ni scores
   (scores : plan, source verifiee et durees dans `TODO.md`, B10).
 - **Classement : `position` et `points` repris tels quels de la source, PAS recalcules.** Verifie le
   2026-11-02 : un recalcul `3V + N` / tri points > diff > BP aurait ete faux dans deux cas reels —

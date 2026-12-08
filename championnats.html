@@ -299,8 +299,7 @@
 
   let byLeague = {};
   let todayMap = {};
-  let recentMatches = []; // calendrier des CAL_JOURS derniers jours (aujourd'hui inclus)
-  const CAL_JOURS = 14;
+  let recentMatches = []; // matchs du jour (table calendrier)
 
   async function supabaseGet(table, params = '') {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, {
@@ -328,16 +327,15 @@
     return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  // Calendrier : la table `calendrier` ne contient que les matchs du jour et des jours passés (le scraper ne lit
-  // pas les journées à venir) et aucun score. Une seule requête : les CAL_JOURS derniers jours, pour le bloc
-  // Calendrier (matchs du jour + dernière journée) et le badge « joue aujourd'hui ».
+  // Calendrier : matchs du JOUR seulement (comme index.html ; décision de l'utilisateur le 08/12 — la « dernière
+  // journée », sans score ni prédiction d'avant-match, a été retirée). Une seule requête, pour le bloc Calendrier et
+  // le badge « joue aujourd'hui ».
   const dayOf = m => new Date(m.date_match).toLocaleDateString('sv-SE');
   async function fetchTodayMatchMap() {
     const todayStr = new Date().toLocaleDateString('sv-SE');
-    const fromStr = new Date(Date.now() - CAL_JOURS * 86400000).toLocaleDateString('sv-SE');
     const tomorrowStr = new Date(Date.now() + 86400000).toLocaleDateString('sv-SE');
     recentMatches = await supabaseGet('calendrier',
-      `date_match=gte.${fromStr}&date_match=lt.${tomorrowStr}&order=date_match.asc&` +
+      `date_match=gte.${todayStr}&date_match=lt.${tomorrowStr}&order=date_match.asc&` +
       'select=match_id,championnat,date_match,heure,chaines,team_id_domicile,team_id_exterieur,equipe_domicile,equipe_exterieur');
     const matches = recentMatches.filter(m => dayOf(m) === todayStr);
     const map = {};
@@ -348,40 +346,28 @@
     return map;
   }
 
-  // Bloc Calendrier du championnat : matchs dont une équipe du championnat est à domicile ou à l'extérieur
-  // (par team_id, donc aussi ses matchs de Coupe d'Europe, compétition indiquée à droite). Chaque match (du jour ou
-  // passé) -> page du match (confrontation.html, qui signale un match déjà joué) ; dernière journée = jours à moins de 3 jours du dernier jour joué (une journée s'étale
-  // du vendredi au lundi), sans score (absent de la base).
+  // Bloc Calendrier du championnat : matchs du jour dont une équipe du championnat est à domicile ou à l'extérieur
+  // (par team_id, donc aussi ses matchs de Coupe d'Europe, compétition indiquée à droite). Chaque match -> sa page
+  // (confrontation.html ; un adversaire hors des championnats suivis y est affiché sans données).
   function renderCalendar(lg, teams) {
     const ids = new Set(teams.map(t => t.team_id));
-    const mine = recentMatches.filter(m => ids.has(m.team_id_domicile) || ids.has(m.team_id_exterieur));
     const todayStr = new Date().toLocaleDateString('sv-SE');
-    const today = mine.filter(m => dayOf(m) === todayStr);
-    const past = mine.filter(m => dayOf(m) < todayStr);
+    const today = recentMatches.filter(m => dayOf(m) === todayStr && (ids.has(m.team_id_domicile) || ids.has(m.team_id_exterieur)))
+      .sort((a, b) => (a.heure || '').localeCompare(b.heure || ''));
     const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    const row = (m, lien) => {
+    const row = m => {
       const match = m.match_id && m.team_id_domicile && m.team_id_exterieur
         ? `<a class="match-link" href="confrontation.html?dom=${encodeURIComponent(m.team_id_domicile)}&ext=${encodeURIComponent(m.team_id_exterieur)}&match=${encodeURIComponent(m.match_id)}&src=championnat&lg=${encodeURIComponent(lg)}">${esc(m.equipe_domicile)} – ${esc(m.equipe_exterieur)}</a>`
         : `${esc(m.equipe_domicile)} – ${esc(m.equipe_exterieur)}`;
       const infos = [m.championnat !== lg ? m.championnat : null,
-        lien && Array.isArray(m.chaines) && m.chaines.length ? m.chaines.join(', ') : null].filter(Boolean);
+        Array.isArray(m.chaines) && m.chaines.length ? m.chaines.join(', ') : null].filter(Boolean);
       return `<tr><td class="cal-heure">${esc(m.heure || '--:--')}</td><td class="cal-match">${match}</td>`
         + `<td class="cal-comp">${esc(infos.join(' · '))}</td></tr>`;
     };
-    const jour = (titre, list, lien) =>
-      `<div class="cal-day">${titre}</div><div class="tbl-scroll"><table><tbody>${list.map(m => row(m, lien)).join('')}</tbody></table></div>`;
-
-    let html = today.length
-      ? jour(`Aujourd'hui — ${fmtDay(todayStr)}`, today.sort((a, b) => (a.heure || '').localeCompare(b.heure || '')), true)
-      : `<div class="cal-day">Aujourd'hui</div><p class="cal-empty">Aucun match aujourd'hui.</p>`;
-    if (past.length) {
-      const last = dayOf(past[past.length - 1]);
-      const debut = new Date(new Date(last + 'T12:00:00').getTime() - 3 * 86400000).toLocaleDateString('sv-SE');
-      const days = [...new Set(past.map(dayOf).filter(d => d >= debut))].sort().reverse();
-      html += days.map(d => jour(`Dernière journée — ${fmtDay(d)}`, past.filter(m => dayOf(m) === d), false)).join('');
-    }
-    html += `<p class="footnote">Matchs du jour et derniers matchs joués (y compris Coupe d'Europe) : les journées à venir et les scores ne sont pas en base. Cliquer un match ouvre sa page (probabilités, comparaison, analyse IA) ; pour un match déjà joué, les stats incluent ce match.</p>`;
-    document.getElementById('cal-content').innerHTML = html;
+    document.getElementById('cal-content').innerHTML = today.length
+      ? `<div class="cal-day">Aujourd'hui — ${fmtDay(todayStr)}</div><div class="tbl-scroll"><table><tbody>${today.map(row).join('')}</tbody></table></div>`
+        + `<p class="footnote">Matchs du jour des équipes de ce championnat (y compris Coupe d'Europe). Cliquer un match ouvre sa page (probabilités, comparaison, analyse IA).</p>`
+      : `<div class="cal-day">Aujourd'hui — ${fmtDay(todayStr)}</div><p class="cal-empty">Aucun match aujourd'hui pour ce championnat.</p>`;
   }
 
   function playingTodayBadge(teamId) {

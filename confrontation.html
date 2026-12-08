@@ -613,9 +613,10 @@
 
 
         // --- COMPARAISON (copie de index.html) ---
-        function buildComparisonHTML(home, away) {
-            const homeName = home ? home.equipe : '?';
-            const awayName = away ? away.equipe : '?';
+        // home / away null = équipe sans données (adversaire hors des championnats suivis) : colonne vide, nom dans `noms`.
+        function buildComparisonHTML(home, away, noms) {
+            const homeName = home ? home.equipe : esc((noms && noms[0]) || '?');
+            const awayName = away ? away.equipe : esc((noms && noms[1]) || '?');
 
             function makeRows(stats) {
                 return stats.map(s => {
@@ -877,12 +878,18 @@
         function pct(v) { return v == null ? '—' : `${Math.round(v * 100)} %`; }
 
         function modelHTML(p, home, away) {
+            const inconnues = [home, away].filter(t => t.sansDonnees).map(t => esc(t.equipe));
+            if (!p && inconnues.length) return `<div class="model-box"><div class="title">Pronostic non disponible</div>
+                <div class="model-note">Aucune donnée pour ${inconnues.join(' et ')} : l'équipe ne joue dans aucun des championnats suivis
+                (ni stats de la saison, ni Elo). Le modèle ne peut pas calculer de probabilités, et l'analyse IA n'est pas proposée.
+                Les statistiques ci-dessous ne concernent que ${esc((home.sansDonnees ? away : home).equipe)}.</div></div>`;
             if (!p) return `<div class="model-box"><div class="title">Modèle v3</div>
                 <div class="model-note">Probabilités indisponibles pour cette affiche.</div></div>`;
             const w = v => `${(v * 100).toFixed(1)}%`;
             const notes = [];
             notes.push(p.v3Repli ? 'Modèle v2 seule (Elo + Poisson) : la v1 est incalculable pour une des deux équipes.'
                                  : 'Modèle v3 : moyenne de la v1 (buts de la saison) et de la v2 (Elo des clubs), nuls corrigés (Dixon-Coles, depuis le 06/12).');
+            if (inconnues.length) notes.push(`<span class="warn">Pas de stats de saison pour ${inconnues.join(' et ')}</span> (hors des championnats suivis) : probabilités tirées de l'Elo des clubs seulement ; comparaison limitée à une équipe, pas d'analyse IA.`);
             if (p.crossLeague) notes.push('<span class="warn">Équipes de championnats différents</span> : moins fiable qu\'un match de championnat (écart de niveau entre ligues estimé par l\'Elo des clubs).');
             if (p.eloDegrade) notes.push(`<span class="warn">Elo approximatif</span> (Elo moyen du championnat) : ${esc((p.eloDegradeDetail || []).join(' ; '))}.`);
             const mf = p.meforme;
@@ -908,8 +915,12 @@
         const matchPasse = m => !!m && !!jourMatch(m) && jourMatch(m) < todayISO();
         const dateLongue = m => new Date(m.date_match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
+        // Équipe sans données (2026-12-08) : objet { team_id, equipe, sansDonnees: true } -> nom sans lien, mention à la place du rang.
+        const nomEquipe = t => t.sansDonnees ? esc(t.equipe) : teamLink(t.team_id, t.equipe);
+        const infoEquipe = (t, same) => t.sansDonnees ? 'Hors des championnats suivis'
+            : esc(same ? '' : t.championnat + ' · ') + (t.position ? esc(t.position) + 'e' : '');
         function headerHTML(home, away) {
-            const same = home.championnat === away.championnat;
+            const same = !home.sansDonnees && !away.sansDonnees && home.championnat === away.championnat;
             const m = matchCtx;
             const titre = m ? `${FLAG_MAP[m.country] || ''} ${m.championnat}`.trim() : (same ? home.championnat : 'Hors championnat');
             const meta = m ? (matchPasse(m) ? `<span>&#128197; ${esc(dateLongue(m))}</span>` : '')
@@ -921,20 +932,23 @@
             return `<div class="match-header-detail">
                 <div class="league-name">${esc(titre)}</div>
                 <div class="teams-display">
-                    <div class="team-big"><div class="name">${teamLink(home.team_id, home.equipe)}</div>
-                        <div class="id">${esc(same ? '' : home.championnat + ' · ')}${home.position ? esc(home.position) + 'e' : ''}</div></div>
+                    <div class="team-big"><div class="name">${nomEquipe(home)}</div>
+                        <div class="id">${infoEquipe(home, same)}</div></div>
                     <div class="vs-big">VS</div>
-                    <div class="team-big"><div class="name">${teamLink(away.team_id, away.equipe)}</div>
-                        <div class="id">${esc(same ? '' : away.championnat + ' · ')}${away.position ? esc(away.position) + 'e' : ''}</div></div>
+                    <div class="team-big"><div class="name">${nomEquipe(away)}</div>
+                        <div class="id">${infoEquipe(away, same)}</div></div>
                 </div>
                 <div class="match-meta">${meta}</div>${passe}
                 <div id="stats-pentagone"></div>
             </div>`;
         }
 
+        // Affiche courante : celle du match du calendrier (ses équipes peuvent être absentes des listes de choix si elles
+        // ne sont pas suivies, ex. un adversaire de Coupe d'Europe), sinon le choix de l'utilisateur.
+        const afficheCourante = () => matchCtx ? [matchCtx.team_id_domicile, matchCtx.team_id_exterieur]
+            : [document.getElementById('sel-home').value, document.getElementById('sel-away').value];
         async function render() {
-            const dom = document.getElementById('sel-home').value;
-            const ext = document.getElementById('sel-away').value;
+            const [dom, ext] = afficheCourante();
             writeParams(dom, ext);
             const content = document.getElementById('versus-content');
             const zone = document.getElementById('analyze-zone');
@@ -960,16 +974,33 @@
                     loadModelContext().catch(err => { console.warn('Modèle indisponible', err); return null; }),
                 ]);
                 // La sélection a pu changer pendant le chargement.
-                if (document.getElementById('sel-home').value !== dom || document.getElementById('sel-away').value !== ext) return;
-                const home = rows.find(r => r.team_id === dom), away = rows.find(r => r.team_id === ext);
-                if (!home || !away) { content.innerHTML = '<div class="empty-state"><p>Statistiques non disponibles pour ces équipes</p></div>'; return; }
+                const [d2, e2] = afficheCourante();
+                if (d2 !== dom || e2 !== ext) return;
+                const homeRow = rows.find(r => r.team_id === dom), awayRow = rows.find(r => r.team_id === ext);
+                // Match du calendrier avec UNE équipe hors des championnats suivis (ex. Villarreal – Sabah en C1) : page affichée
+                // avec les données de l'autre équipe, « Pronostic non disponible » si le modèle ne peut rien calculer, pas d'IA.
+                const sansDonnees = (id, nom) => ({ team_id: id, equipe: nom || id, sansDonnees: true });
+                if ((!homeRow && !awayRow) || (!matchCtx && (!homeRow || !awayRow))) {
+                    zone.style.display = 'none';
+                    content.innerHTML = '<div class="empty-state"><p>Statistiques non disponibles pour ces équipes</p></div>'; return;
+                }
+                const home = homeRow || sansDonnees(dom, matchCtx.equipe_domicile), away = awayRow || sansDonnees(ext, matchCtx.equipe_exterieur);
+                const incomplet = home.sansDonnees || away.sansDonnees;
 
                 let probs = null;
                 if (ctx) { probs = Modele.v3dc.matchProbabilities(ctx, dom, ext); Modele.v3dc.eloCoverage(ctx, [dom, ext]);
                     if (probs) probs.meforme = Modele.alerteMeforme(probs, home.forme_recente_championnat, away.forme_recente_championnat); }
                 current = { home, away, probs };
 
-                content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away) + buildComparisonHTML(home, away);
+                content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away)
+                    + buildComparisonHTML(homeRow || null, awayRow || null, [home.equipe, away.equipe]);
+                if (incomplet) {
+                    // Pas de Style de jeu ni de Stats pentagone (comparaison à deux), pas d'analyse IA (le workflow lit les deux équipes en base).
+                    const el = document.getElementById('style-jeu-box');
+                    if (el) el.innerHTML = `<p class="footnote" style="text-align:center;color:var(--text-muted)">Style de jeu et analyse IA indisponibles : pas de données pour ${esc((home.sansDonnees ? home : away).equipe)}.</p>`;
+                    zone.style.display = 'none';
+                    return;
+                }
                 // Style de jeu (carte) + Stats pentagone (bandeau) : un seul chargement (deux championnats + Elo).
                 StyleJeu.chargerMatch(home, away, { supabaseGet, teamLink }).then(({ carte, pentagone }) => {
                     if (!current || current.home !== home) return;
