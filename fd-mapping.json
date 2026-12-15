@@ -1,0 +1,7526 @@
+{
+ "_doc": "Correspondance team_id -> nom football-data.co.uk, construite par tools/build_fd_mapping.py (empreinte chiffree dom/ext + affiches du calendrier, PAS les noms). statut : auto / a_verifier / valide_main (pose a la main, jamais ecrase). Saison 2627.",
+ "genere_le": "2026-12-15",
+ "ligues": {
+  "E0": "Premier League",
+  "E1": "Championship",
+  "SP1": "Liga",
+  "I1": "Serie A",
+  "D1": "Bundesliga",
+  "F1": "Ligue 1 McDonald's",
+  "F2": "Ligue 2",
+  "N1": "Eredivisie",
+  "P1": "Liga Portugal Betclic",
+  "T1": "Süper Lig"
+ },
+ "equipes": {
+  "academico-pt": {
+   "fd": "Academico Viseu",
+   "ligue": "P1",
+   "equipe": "Académico",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      8,
+      10
+     ],
+     "ext": [
+      7,
+      10,
+      9
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      8,
+      10
+     ],
+     "ext": [
+      7,
+      10,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "ado-nl": {
+   "fd": "Den Haag",
+   "ligue": "N1",
+   "equipe": "ADO",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      14,
+      17
+     ],
+     "ext": [
+      8,
+      5,
+      15
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      14,
+      17
+     ],
+     "ext": [
+      8,
+      5,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "ajax-nl": {
+   "fd": "Ajax",
+   "ligue": "N1",
+   "equipe": "Ajax",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      9,
+      21,
+      10
+     ],
+     "ext": [
+      7,
+      21,
+      7
+     ]
+    },
+    "affiches": "11/12",
+    "affiches_absentes": [
+     "09/08/2026 Zwolle - Ajax"
+    ],
+    "supabase_dom_ext": {
+     "dom": [
+      9,
+      21,
+      10
+     ],
+     "ext": [
+      7,
+      21,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "alanya-tr": {
+   "fd": "Alanyaspor",
+   "ligue": "T1",
+   "equipe": "Alanya",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      10
+     ],
+     "ext": [
+      8,
+      7,
+      15
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      10
+     ],
+     "ext": [
+      8,
+      7,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "alaves-esp": {
+   "fd": "Alaves",
+   "ligue": "SP1",
+   "equipe": "Alavés",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      16,
+      9
+     ],
+     "ext": [
+      8,
+      9,
+      15
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      16,
+      9
+     ],
+     "ext": [
+      8,
+      9,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "alverca-pt": {
+   "fd": "Alverca",
+   "ligue": "P1",
+   "equipe": "Alverca",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      10,
+      9
+     ],
+     "ext": [
+      7,
+      11,
+      11
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      10,
+      9
+     ],
+     "ext": [
+      7,
+      11,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "amed-tr": {
+   "fd": "Amedspor",
+   "ligue": "T1",
+   "equipe": "Amed",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      20,
+      7
+     ],
+     "ext": [
+      7,
+      15,
+      12
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      20,
+      7
+     ],
+     "ext": [
+      7,
+      15,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "angers-fr": {
+   "fd": "Angers",
+   "ligue": "F1",
+   "equipe": "Angers",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      8,
+      16
+     ],
+     "ext": [
+      6,
+      5,
+      14
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      8,
+      16
+     ],
+     "ext": [
+      6,
+      5,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "annecy-fr": {
+   "fd": "Annecy",
+   "ligue": "F2",
+   "equipe": "Annecy",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      12,
+      13
+     ],
+     "ext": [
+      8,
+      11,
+      12
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      12,
+      13
+     ],
+     "ext": [
+      8,
+      11,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "arouca-pt": {
+   "fd": "Arouca",
+   "ligue": "P1",
+   "equipe": "Arouca",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      9,
+      3
+     ],
+     "ext": [
+      8,
+      7,
+      9
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      9,
+      3
+     ],
+     "ext": [
+      8,
+      7,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "arsenal-eng": {
+   "fd": "Arsenal",
+   "ligue": "E0",
+   "equipe": "Arsenal",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      16,
+      5
+     ],
+     "ext": [
+      8,
+      9,
+      7
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      16,
+      5
+     ],
+     "ext": [
+      8,
+      9,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "asse-fr": {
+   "fd": "St Etienne",
+   "ligue": "F2",
+   "equipe": "ASSE",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      15,
+      2
+     ],
+     "ext": [
+      8,
+      14,
+      12
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      15,
+      2
+     ],
+     "ext": [
+      8,
+      14,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "aston-villa-eng": {
+   "fd": "Aston Villa",
+   "ligue": "E0",
+   "equipe": "Aston Villa",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      11,
+      11
+     ],
+     "ext": [
+      7,
+      16,
+      12
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      11,
+      11
+     ],
+     "ext": [
+      7,
+      16,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "atalanta-it": {
+   "fd": "Atalanta",
+   "ligue": "I1",
+   "equipe": "Atalanta",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      18,
+      15
+     ],
+     "ext": [
+      7,
+      10,
+      12
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      18,
+      15
+     ],
+     "ext": [
+      7,
+      10,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "atletico-esp": {
+   "fd": "Ath Madrid",
+   "ligue": "SP1",
+   "equipe": "Atlético",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      19,
+      13
+     ],
+     "ext": [
+      9,
+      18,
+      9
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      19,
+      13
+     ],
+     "ext": [
+      9,
+      18,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "augsbourg-de": {
+   "fd": "Augsburg",
+   "ligue": "D1",
+   "equipe": "Augsbourg",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      14,
+      8
+     ],
+     "ext": [
+      6,
+      17,
+      17
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      14,
+      8
+     ],
+     "ext": [
+      6,
+      17,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "auxerre-fr": {
+   "fd": "Auxerre",
+   "ligue": "F1",
+   "equipe": "Auxerre",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      9
+     ],
+     "ext": [
+      7,
+      10,
+      20
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      9
+     ],
+     "ext": [
+      7,
+      10,
+      20
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "az-nl": {
+   "fd": "AZ Alkmaar",
+   "ligue": "N1",
+   "equipe": "AZ",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      14,
+      11
+     ],
+     "ext": [
+      8,
+      17,
+      10
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      14,
+      11
+     ],
+     "ext": [
+      8,
+      17,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "barcelone-esp": {
+   "fd": "Barcelona",
+   "ligue": "SP1",
+   "equipe": "Barcelone",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      9,
+      33,
+      11
+     ],
+     "ext": [
+      8,
+      35,
+      7
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      9,
+      33,
+      11
+     ],
+     "ext": [
+      8,
+      35,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "basaksehir-tr": {
+   "fd": "Buyuksehyr",
+   "ligue": "T1",
+   "equipe": "Basaksehir",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      22,
+      11
+     ],
+     "ext": [
+      7,
+      8,
+      13
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      22,
+      11
+     ],
+     "ext": [
+      7,
+      8,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "bayern-munich-de": {
+   "fd": "Bayern Munich",
+   "ligue": "D1",
+   "equipe": "Bayern Munich",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      22,
+      5
+     ],
+     "ext": [
+      7,
+      10,
+      8
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      22,
+      5
+     ],
+     "ext": [
+      7,
+      10,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "benfica-pt": {
+   "fd": "Benfica",
+   "ligue": "P1",
+   "equipe": "Benfica",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      17,
+      6
+     ],
+     "ext": [
+      7,
+      24,
+      6
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      17,
+      6
+     ],
+     "ext": [
+      7,
+      24,
+      6
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "besiktas-tr": {
+   "fd": "Besiktas",
+   "ligue": "T1",
+   "equipe": "Besiktas",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      24,
+      6
+     ],
+     "ext": [
+      7,
+      13,
+      12
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      24,
+      6
+     ],
+     "ext": [
+      7,
+      13,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "betis-esp": {
+   "fd": "Betis",
+   "ligue": "SP1",
+   "equipe": "Betis",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      13,
+      10
+     ],
+     "ext": [
+      8,
+      15,
+      13
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      13,
+      10
+     ],
+     "ext": [
+      8,
+      15,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "bilbao-esp": {
+   "fd": "Ath Bilbao",
+   "ligue": "SP1",
+   "equipe": "Bilbao",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      12,
+      7
+     ],
+     "ext": [
+      8,
+      14,
+      10
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      12,
+      7
+     ],
+     "ext": [
+      8,
+      14,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "birmingham-eng": {
+   "fd": "Birmingham",
+   "ligue": "E1",
+   "equipe": "Birmingham",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      24,
+      15
+     ],
+     "ext": [
+      11,
+      13,
+      9
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      24,
+      15
+     ],
+     "ext": [
+      11,
+      13,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "blackburn-eng": {
+   "fd": "Blackburn",
+   "ligue": "E1",
+   "equipe": "Blackburn",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      17,
+      13
+     ],
+     "ext": [
+      10,
+      12,
+      18
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      17,
+      13
+     ],
+     "ext": [
+      10,
+      12,
+      18
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "bologne-it": {
+   "fd": "Bologna",
+   "ligue": "I1",
+   "equipe": "Bologne",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      8,
+      9
+     ],
+     "ext": [
+      8,
+      11,
+      8
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      8,
+      9
+     ],
+     "ext": [
+      8,
+      11,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "bolton-eng": {
+   "fd": "Bolton",
+   "ligue": "E1",
+   "equipe": "Bolton",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      15,
+      20
+     ],
+     "ext": [
+      10,
+      17,
+      17
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      15,
+      20
+     ],
+     "ext": [
+      10,
+      17,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "boulogne-fr": {
+   "fd": "Boulogne",
+   "ligue": "F2",
+   "equipe": "Boulogne",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      14,
+      10
+     ],
+     "ext": [
+      7,
+      4,
+      5
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      14,
+      10
+     ],
+     "ext": [
+      7,
+      4,
+      5
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "bournemouth-eng": {
+   "fd": "Bournemouth",
+   "ligue": "E0",
+   "equipe": "Bournemouth",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      9,
+      6
+     ],
+     "ext": [
+      7,
+      12,
+      15
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      9,
+      6
+     ],
+     "ext": [
+      7,
+      12,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "braga-pt": {
+   "fd": "Sp Braga",
+   "ligue": "P1",
+   "equipe": "Braga",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      10,
+      7
+     ],
+     "ext": [
+      8,
+      9,
+      10
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      10,
+      7
+     ],
+     "ext": [
+      8,
+      9,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "breme-de": {
+   "fd": "Werder Bremen",
+   "ligue": "D1",
+   "equipe": "Brême",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      17,
+      11
+     ],
+     "ext": [
+      6,
+      8,
+      12
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      17,
+      11
+     ],
+     "ext": [
+      6,
+      8,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "brentford-eng": {
+   "fd": "Brentford",
+   "ligue": "E0",
+   "equipe": "Brentford",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      16,
+      5
+     ],
+     "ext": [
+      7,
+      12,
+      8
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      16,
+      5
+     ],
+     "ext": [
+      7,
+      12,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "brest-fr": {
+   "fd": "Brest",
+   "ligue": "F1",
+   "equipe": "Brest",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      11,
+      7
+     ],
+     "ext": [
+      7,
+      12,
+      10
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      11,
+      7
+     ],
+     "ext": [
+      7,
+      12,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "brighton-eng": {
+   "fd": "Brighton",
+   "ligue": "E0",
+   "equipe": "Brighton",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      17,
+      3
+     ],
+     "ext": [
+      8,
+      11,
+      8
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      17,
+      3
+     ],
+     "ext": [
+      8,
+      11,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "bristol-city-eng": {
+   "fd": "Bristol City",
+   "ligue": "E1",
+   "equipe": "Bristol City",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      7,
+      18
+     ],
+     "ext": [
+      11,
+      12,
+      19
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      7,
+      18
+     ],
+     "ext": [
+      11,
+      12,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "burnley-eng": {
+   "fd": "Burnley",
+   "ligue": "E1",
+   "equipe": "Burnley",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      11,
+      15
+     ],
+     "ext": [
+      11,
+      16,
+      25
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      11,
+      15
+     ],
+     "ext": [
+      11,
+      16,
+      25
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "cagliari-it": {
+   "fd": "Cagliari",
+   "ligue": "I1",
+   "equipe": "Cagliari",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      3,
+      5
+     ],
+     "ext": [
+      8,
+      8,
+      16
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      3,
+      5
+     ],
+     "ext": [
+      8,
+      8,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "cambuur-nl": {
+   "fd": "Cambuur",
+   "ligue": "N1",
+   "equipe": "Cambuur",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      16,
+      22
+     ],
+     "ext": [
+      8,
+      16,
+      13
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      16,
+      22
+     ],
+     "ext": [
+      8,
+      16,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "cardiff-eng": {
+   "fd": "Cardiff",
+   "ligue": "E1",
+   "equipe": "Cardiff",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      28,
+      20
+     ],
+     "ext": [
+      10,
+      8,
+      20
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      28,
+      20
+     ],
+     "ext": [
+      10,
+      8,
+      20
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "casa-pia-pt": {
+   "fd": "Casa Pia",
+   "ligue": "P1",
+   "equipe": "Casa Pia",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      2,
+      17
+     ],
+     "ext": [
+      7,
+      7,
+      7
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      2,
+      17
+     ],
+     "ext": [
+      7,
+      7,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "celta-vigo-esp": {
+   "fd": "Celta",
+   "ligue": "SP1",
+   "equipe": "Celta Vigo",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      10,
+      8
+     ],
+     "ext": [
+      8,
+      4,
+      11
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      10,
+      8
+     ],
+     "ext": [
+      8,
+      4,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "charlton-eng": {
+   "fd": "Charlton",
+   "ligue": "E1",
+   "equipe": "Charlton",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      14,
+      9
+     ],
+     "ext": [
+      10,
+      7,
+      21
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      14,
+      9
+     ],
+     "ext": [
+      10,
+      7,
+      21
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "chelsea-eng": {
+   "fd": "Chelsea",
+   "ligue": "E0",
+   "equipe": "Chelsea",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      19,
+      13
+     ],
+     "ext": [
+      7,
+      11,
+      14
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      19,
+      13
+     ],
+     "ext": [
+      7,
+      11,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "clermont-fr": {
+   "fd": "Clermont",
+   "ligue": "F2",
+   "equipe": "Clermont",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      4,
+      9
+     ],
+     "ext": [
+      7,
+      10,
+      14
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      4,
+      9
+     ],
+     "ext": [
+      7,
+      10,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "cologne-de": {
+   "fd": "FC Koln",
+   "ligue": "D1",
+   "equipe": "Cologne",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      16,
+      7
+     ],
+     "ext": [
+      6,
+      4,
+      11
+     ]
+    },
+    "affiches": "8/8",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      16,
+      7
+     ],
+     "ext": [
+      6,
+      4,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "come-it": {
+   "fd": "Como",
+   "ligue": "I1",
+   "equipe": "Côme",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      12,
+      2
+     ],
+     "ext": [
+      8,
+      13,
+      11
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      12,
+      2
+     ],
+     "ext": [
+      8,
+      13,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "corum-tr": {
+   "fd": "Corum",
+   "ligue": "T1",
+   "equipe": "Çorum",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      14
+     ],
+     "ext": [
+      8,
+      17,
+      19
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      14
+     ],
+     "ext": [
+      8,
+      17,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "coventry-eng": {
+   "fd": "Coventry",
+   "ligue": "E0",
+   "equipe": "Coventry",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      12,
+      17
+     ],
+     "ext": [
+      7,
+      4,
+      16
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      12,
+      17
+     ],
+     "ext": [
+      7,
+      4,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "crystal-palace-eng": {
+   "fd": "Crystal Palace",
+   "ligue": "E0",
+   "equipe": "Crystal Palace",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      11,
+      17
+     ],
+     "ext": [
+      8,
+      9,
+      19
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      11,
+      17
+     ],
+     "ext": [
+      8,
+      9,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "deportivo-esp": {
+   "fd": "La Coruna",
+   "ligue": "SP1",
+   "equipe": "Deportivo",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      10,
+      12
+     ],
+     "ext": [
+      8,
+      10,
+      12
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      10,
+      12
+     ],
+     "ext": [
+      8,
+      10,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "derby-eng": {
+   "fd": "Derby",
+   "ligue": "E1",
+   "equipe": "Derby",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      10,
+      15
+     ],
+     "ext": [
+      11,
+      9,
+      21
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      10,
+      15
+     ],
+     "ext": [
+      11,
+      9,
+      21
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "dijon-fr": {
+   "fd": "Dijon",
+   "ligue": "F2",
+   "equipe": "Dijon",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      11,
+      10
+     ],
+     "ext": [
+      8,
+      11,
+      10
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      11,
+      10
+     ],
+     "ext": [
+      8,
+      11,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "dortmund-de": {
+   "fd": "Dortmund",
+   "ligue": "D1",
+   "equipe": "Dortmund",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      15,
+      7
+     ],
+     "ext": [
+      6,
+      8,
+      4
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      15,
+      7
+     ],
+     "ext": [
+      6,
+      8,
+      4
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "dunkerque-fr": {
+   "fd": "Dunkerque",
+   "ligue": "F2",
+   "equipe": "Dunkerque",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      14,
+      9
+     ],
+     "ext": [
+      7,
+      13,
+      14
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      14,
+      9
+     ],
+     "ext": [
+      7,
+      13,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "elche-esp": {
+   "fd": "Elche",
+   "ligue": "SP1",
+   "equipe": "Elche",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      6,
+      17
+     ],
+     "ext": [
+      8,
+      11,
+      9
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      6,
+      17
+     ],
+     "ext": [
+      8,
+      11,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "elversberg-de": {
+   "fd": "Elversberg",
+   "ligue": "D1",
+   "equipe": "Elversberg",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      17,
+      11
+     ],
+     "ext": [
+      7,
+      9,
+      16
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      17,
+      11
+     ],
+     "ext": [
+      7,
+      9,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "erzurumspor-tr": {
+   "fd": "Erzurumspor",
+   "ligue": "T1",
+   "equipe": "Erzurumspor",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      7,
+      11
+     ],
+     "ext": [
+      7,
+      5,
+      13
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      7,
+      11
+     ],
+     "ext": [
+      7,
+      5,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "espanyol-esp": {
+   "fd": "Espanol",
+   "ligue": "SP1",
+   "equipe": "Espanyol",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      7,
+      8
+     ],
+     "ext": [
+      8,
+      10,
+      9
+     ]
+    },
+    "affiches": "13/13",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      7,
+      8
+     ],
+     "ext": [
+      8,
+      10,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "estoril-pt": {
+   "fd": "Estoril",
+   "ligue": "P1",
+   "equipe": "Estoril",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      5,
+      8
+     ],
+     "ext": [
+      6,
+      3,
+      15
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      5,
+      8
+     ],
+     "ext": [
+      6,
+      3,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "estrela-pt": {
+   "fd": "Estrela",
+   "ligue": "P1",
+   "equipe": "Estrela",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      9,
+      12
+     ],
+     "ext": [
+      7,
+      12,
+      14
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      9,
+      12
+     ],
+     "ext": [
+      7,
+      12,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "everton-eng": {
+   "fd": "Everton",
+   "ligue": "E0",
+   "equipe": "Everton",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      11,
+      8
+     ],
+     "ext": [
+      8,
+      6,
+      13
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      11,
+      8
+     ],
+     "ext": [
+      8,
+      6,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "excelsior-nl": {
+   "fd": "Excelsior",
+   "ligue": "N1",
+   "equipe": "Excelsior",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      20
+     ],
+     "ext": [
+      8,
+      16,
+      11
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      20
+     ],
+     "ext": [
+      8,
+      16,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "eyup-tr": {
+   "fd": "Eyupspor",
+   "ligue": "T1",
+   "equipe": "Eyüp",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      3,
+      20
+     ],
+     "ext": [
+      7,
+      1,
+      20
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      3,
+      20
+     ],
+     "ext": [
+      7,
+      1,
+      20
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "famalicao-pt": {
+   "fd": "Famalicao",
+   "ligue": "P1",
+   "equipe": "Famalicão",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      7,
+      8
+     ],
+     "ext": [
+      8,
+      13,
+      13
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      7,
+      8
+     ],
+     "ext": [
+      8,
+      13,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "fenerbahce-tr": {
+   "fd": "Fenerbahce",
+   "ligue": "T1",
+   "equipe": "Fenerbahce",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      23,
+      7
+     ],
+     "ext": [
+      8,
+      16,
+      8
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      23,
+      7
+     ],
+     "ext": [
+      8,
+      16,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "feyenoord-nl": {
+   "fd": "Feyenoord",
+   "ligue": "N1",
+   "equipe": "Feyenoord",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      15,
+      9
+     ],
+     "ext": [
+      9,
+      29,
+      19
+     ]
+    },
+    "affiches": "11/12",
+    "affiches_absentes": [
+     "16/08/2026 Feyenoord - Go Ahead Eagles"
+    ],
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      15,
+      9
+     ],
+     "ext": [
+      9,
+      29,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "fiorentina-it": {
+   "fd": "Fiorentina",
+   "ligue": "I1",
+   "equipe": "Fiorentina",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      10,
+      14
+     ],
+     "ext": [
+      8,
+      10,
+      17
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      10,
+      14
+     ],
+     "ext": [
+      8,
+      10,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "fortuna-nl": {
+   "fd": "For Sittard",
+   "ligue": "N1",
+   "equipe": "Fortuna",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      9,
+      13
+     ],
+     "ext": [
+      8,
+      13,
+      10
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      9,
+      13
+     ],
+     "ext": [
+      8,
+      13,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "francfort-de": {
+   "fd": "Ein Frankfurt",
+   "ligue": "D1",
+   "equipe": "Francfort",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      10,
+      8
+     ],
+     "ext": [
+      7,
+      12,
+      17
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      10,
+      8
+     ],
+     "ext": [
+      7,
+      12,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "fribourg-de": {
+   "fd": "Freiburg",
+   "ligue": "D1",
+   "equipe": "Fribourg",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      17,
+      8
+     ],
+     "ext": [
+      6,
+      11,
+      6
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      17,
+      8
+     ],
+     "ext": [
+      6,
+      11,
+      6
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "frosinone-it": {
+   "fd": "Frosinone",
+   "ligue": "I1",
+   "equipe": "Frosinone",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      23,
+      10
+     ],
+     "ext": [
+      7,
+      12,
+      16
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      23,
+      10
+     ],
+     "ext": [
+      7,
+      12,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "fulham-eng": {
+   "fd": "Fulham",
+   "ligue": "E0",
+   "equipe": "Fulham",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      8,
+      12
+     ],
+     "ext": [
+      8,
+      7,
+      8
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      8,
+      12
+     ],
+     "ext": [
+      8,
+      7,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "gae-nl": {
+   "fd": "Go Ahead Eagles",
+   "ligue": "N1",
+   "equipe": "GAE",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      17,
+      11
+     ],
+     "ext": [
+      9,
+      10,
+      26
+     ]
+    },
+    "affiches": "8/10",
+    "affiches_absentes": [
+     "08/08/2026 Go Ahead Eagles - Willem II",
+     "16/08/2026 Feyenoord - Go Ahead Eagles"
+    ],
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      17,
+      11
+     ],
+     "ext": [
+      9,
+      10,
+      26
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "galatasaray-tr": {
+   "fd": "Galatasaray",
+   "ligue": "T1",
+   "equipe": "Galatasaray",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      20,
+      12
+     ],
+     "ext": [
+      7,
+      17,
+      7
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      20,
+      12
+     ],
+     "ext": [
+      7,
+      17,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "gaziantep-fk-tr": {
+   "fd": "Gaziantep",
+   "ligue": "T1",
+   "equipe": "Gaziantep FK",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      5,
+      16
+     ],
+     "ext": [
+      7,
+      6,
+      11
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      5,
+      16
+     ],
+     "ext": [
+      7,
+      6,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "genclerbirligi-tr": {
+   "fd": "Genclerbirligi",
+   "ligue": "T1",
+   "equipe": "Gençlerbirliği",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      12,
+      7
+     ],
+     "ext": [
+      7,
+      3,
+      19
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      12,
+      7
+     ],
+     "ext": [
+      7,
+      3,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "genoa-it": {
+   "fd": "Genoa",
+   "ligue": "I1",
+   "equipe": "Genoa",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      10,
+      12
+     ],
+     "ext": [
+      7,
+      5,
+      13
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      10,
+      12
+     ],
+     "ext": [
+      7,
+      5,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "getafe-esp": {
+   "fd": "Getafe",
+   "ligue": "SP1",
+   "equipe": "Getafe",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      8,
+      10
+     ],
+     "ext": [
+      8,
+      0,
+      16
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      8,
+      10
+     ],
+     "ext": [
+      8,
+      0,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "gil-vicente-pt": {
+   "fd": "Gil Vicente",
+   "ligue": "P1",
+   "equipe": "Gil Vicente",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      8,
+      8
+     ],
+     "ext": [
+      6,
+      6,
+      6
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      8,
+      8
+     ],
+     "ext": [
+      6,
+      6,
+      6
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "goztepe-tr": {
+   "fd": "Goztep",
+   "ligue": "T1",
+   "equipe": "Goztepe",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      10,
+      11
+     ],
+     "ext": [
+      8,
+      17,
+      11
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      10,
+      11
+     ],
+     "ext": [
+      8,
+      17,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "grenoble-fr": {
+   "fd": "Grenoble",
+   "ligue": "F2",
+   "equipe": "Grenoble",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      7,
+      12
+     ],
+     "ext": [
+      8,
+      7,
+      14
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      7,
+      12
+     ],
+     "ext": [
+      8,
+      7,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "groningen-nl": {
+   "fd": "Groningen",
+   "ligue": "N1",
+   "equipe": "Groningen",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      9,
+      21,
+      23
+     ],
+     "ext": [
+      7,
+      17,
+      15
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      9,
+      21,
+      23
+     ],
+     "ext": [
+      7,
+      17,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "guingamp-fr": {
+   "fd": "Guingamp",
+   "ligue": "F2",
+   "equipe": "Guingamp",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      12,
+      13
+     ],
+     "ext": [
+      7,
+      7,
+      10
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      12,
+      13
+     ],
+     "ext": [
+      7,
+      7,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "hambourg-de": {
+   "fd": "Hamburg",
+   "ligue": "D1",
+   "equipe": "Hambourg",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      7,
+      10
+     ],
+     "ext": [
+      7,
+      6,
+      18
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      7,
+      10
+     ],
+     "ext": [
+      7,
+      6,
+      18
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "heerenveen-nl": {
+   "fd": "Heerenveen",
+   "ligue": "N1",
+   "equipe": "Heerenveen",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      9,
+      18,
+      9
+     ],
+     "ext": [
+      7,
+      16,
+      10
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      9,
+      18,
+      9
+     ],
+     "ext": [
+      7,
+      16,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "hoffenheim-de": {
+   "fd": "Hoffenheim",
+   "ligue": "D1",
+   "equipe": "Hoffenheim",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      14,
+      13
+     ],
+     "ext": [
+      6,
+      6,
+      11
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      14,
+      13
+     ],
+     "ext": [
+      6,
+      6,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "hull-eng": {
+   "fd": "Hull",
+   "ligue": "E0",
+   "equipe": "Hull",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      12,
+      6
+     ],
+     "ext": [
+      7,
+      9,
+      8
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      12,
+      6
+     ],
+     "ext": [
+      7,
+      9,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "inter-milan-it": {
+   "fd": "Inter",
+   "ligue": "I1",
+   "equipe": "Inter Milan",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      26,
+      10
+     ],
+     "ext": [
+      7,
+      17,
+      14
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      26,
+      10
+     ],
+     "ext": [
+      7,
+      17,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "ipswich-eng": {
+   "fd": "Ipswich",
+   "ligue": "E0",
+   "equipe": "Ipswich",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      8,
+      12
+     ],
+     "ext": [
+      8,
+      10,
+      19
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      8,
+      12
+     ],
+     "ext": [
+      8,
+      10,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "juventus-it": {
+   "fd": "Juventus",
+   "ligue": "I1",
+   "equipe": "Juventus",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      16,
+      6
+     ],
+     "ext": [
+      7,
+      8,
+      11
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      16,
+      6
+     ],
+     "ext": [
+      7,
+      8,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "kasmpasa-tr": {
+   "fd": "Kasimpasa",
+   "ligue": "T1",
+   "equipe": "Kasımpaşa",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      12,
+      8
+     ],
+     "ext": [
+      8,
+      11,
+      8
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      12,
+      8
+     ],
+     "ext": [
+      8,
+      11,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "kocaelispor-tr": {
+   "fd": "Kocaelispor",
+   "ligue": "T1",
+   "equipe": "Kocaelispor",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      10,
+      5
+     ],
+     "ext": [
+      8,
+      10,
+      9
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      10,
+      5
+     ],
+     "ext": [
+      8,
+      10,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "konyaspor-tr": {
+   "fd": "Konyaspor",
+   "ligue": "T1",
+   "equipe": "Konyaspor",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      8,
+      11
+     ],
+     "ext": [
+      7,
+      5,
+      11
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      8,
+      11
+     ],
+     "ext": [
+      7,
+      5,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "laval-fr": {
+   "fd": "Laval",
+   "ligue": "F2",
+   "equipe": "Laval",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      11,
+      14
+     ],
+     "ext": [
+      7,
+      9,
+      16
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      11,
+      14
+     ],
+     "ext": [
+      7,
+      9,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "lazio-it": {
+   "fd": "Lazio",
+   "ligue": "I1",
+   "equipe": "Lazio",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      17,
+      8
+     ],
+     "ext": [
+      7,
+      17,
+      5
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      17,
+      8
+     ],
+     "ext": [
+      7,
+      17,
+      5
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "le-havre-fr": {
+   "fd": "Le Havre",
+   "ligue": "F1",
+   "equipe": "Le Havre",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      6,
+      16
+     ],
+     "ext": [
+      6,
+      8,
+      12
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      6,
+      16
+     ],
+     "ext": [
+      6,
+      8,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "le-mans-fr": {
+   "fd": "Le Mans",
+   "ligue": "F1",
+   "equipe": "Le Mans",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      9,
+      10
+     ],
+     "ext": [
+      8,
+      8,
+      14
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      9,
+      10
+     ],
+     "ext": [
+      8,
+      8,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "lecce-it": {
+   "fd": "Lecce",
+   "ligue": "I1",
+   "equipe": "Lecce",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      15
+     ],
+     "ext": [
+      8,
+      8,
+      13
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      15
+     ],
+     "ext": [
+      8,
+      8,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "leeds-eng": {
+   "fd": "Leeds",
+   "ligue": "E0",
+   "equipe": "Leeds",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      12,
+      4
+     ],
+     "ext": [
+      8,
+      7,
+      8
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      12,
+      4
+     ],
+     "ext": [
+      8,
+      7,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "leipzig-de": {
+   "fd": "RB Leipzig",
+   "ligue": "D1",
+   "equipe": "Leipzig",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      24,
+      5
+     ],
+     "ext": [
+      7,
+      12,
+      18
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      24,
+      5
+     ],
+     "ext": [
+      7,
+      12,
+      18
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "lens-fr": {
+   "fd": "Lens",
+   "ligue": "F1",
+   "equipe": "Lens",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      11,
+      9
+     ],
+     "ext": [
+      7,
+      14,
+      11
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      11,
+      9
+     ],
+     "ext": [
+      7,
+      14,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "levante-esp": {
+   "fd": "Levante",
+   "ligue": "SP1",
+   "equipe": "Levante",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      18,
+      19
+     ],
+     "ext": [
+      8,
+      4,
+      11
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      18,
+      19
+     ],
+     "ext": [
+      8,
+      4,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "leverkusen-de": {
+   "fd": "Leverkusen",
+   "ligue": "D1",
+   "equipe": "Leverkusen",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      17,
+      6
+     ],
+     "ext": [
+      7,
+      15,
+      13
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      17,
+      6
+     ],
+     "ext": [
+      7,
+      15,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "lille-fr": {
+   "fd": "Lille",
+   "ligue": "F1",
+   "equipe": "Lille",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      8,
+      5
+     ],
+     "ext": [
+      7,
+      8,
+      8
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      8,
+      5
+     ],
+     "ext": [
+      7,
+      8,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "lincoln-eng": {
+   "fd": "Lincoln",
+   "ligue": "E1",
+   "equipe": "Lincoln",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      12,
+      19
+     ],
+     "ext": [
+      10,
+      9,
+      17
+     ]
+    },
+    "affiches": "3/3",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      12,
+      19
+     ],
+     "ext": [
+      10,
+      9,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "liverpool-eng": {
+   "fd": "Liverpool",
+   "ligue": "E0",
+   "equipe": "Liverpool",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      10,
+      7
+     ],
+     "ext": [
+      7,
+      11,
+      8
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      10,
+      7
+     ],
+     "ext": [
+      7,
+      11,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "lorient-fr": {
+   "fd": "Lorient",
+   "ligue": "F1",
+   "equipe": "Lorient",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      8,
+      7
+     ],
+     "ext": [
+      7,
+      6,
+      4
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      8,
+      7
+     ],
+     "ext": [
+      7,
+      6,
+      4
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "lyon-fr": {
+   "fd": "Lyon",
+   "ligue": "F1",
+   "equipe": "Lyon",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      14,
+      8
+     ],
+     "ext": [
+      7,
+      6,
+      7
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      14,
+      8
+     ],
+     "ext": [
+      7,
+      6,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "malaga-esp": {
+   "fd": "Malaga",
+   "ligue": "SP1",
+   "equipe": "Malaga",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      9,
+      22
+     ],
+     "ext": [
+      8,
+      4,
+      18
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      9,
+      22
+     ],
+     "ext": [
+      8,
+      4,
+      18
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "man-city-eng": {
+   "fd": "Man City",
+   "ligue": "E0",
+   "equipe": "Man City",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      17,
+      11
+     ],
+     "ext": [
+      7,
+      13,
+      9
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      17,
+      11
+     ],
+     "ext": [
+      7,
+      13,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "man-united-eng": {
+   "fd": "Man United",
+   "ligue": "E0",
+   "equipe": "Man United",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      13,
+      16
+     ],
+     "ext": [
+      8,
+      6,
+      16
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      13,
+      16
+     ],
+     "ext": [
+      8,
+      6,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "maritimo-pt": {
+   "fd": "Maritimo",
+   "ligue": "P1",
+   "equipe": "Marítimo",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      13
+     ],
+     "ext": [
+      6,
+      7,
+      15
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      13
+     ],
+     "ext": [
+      6,
+      7,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "marseille-fr": {
+   "fd": "Marseille",
+   "ligue": "F1",
+   "equipe": "Marseille",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      16,
+      11
+     ],
+     "ext": [
+      7,
+      13,
+      7
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      16,
+      11
+     ],
+     "ext": [
+      7,
+      13,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "mayence-de": {
+   "fd": "Mainz",
+   "ligue": "D1",
+   "equipe": "Mayence",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      10,
+      17
+     ],
+     "ext": [
+      6,
+      15,
+      11
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      10,
+      17
+     ],
+     "ext": [
+      6,
+      15,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "metz-fr": {
+   "fd": "Metz",
+   "ligue": "F2",
+   "equipe": "Metz",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      16,
+      13
+     ],
+     "ext": [
+      7,
+      10,
+      9
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      16,
+      13
+     ],
+     "ext": [
+      7,
+      10,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "mgladbach-de": {
+   "fd": "M'gladbach",
+   "ligue": "D1",
+   "equipe": "M'gladbach",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      9,
+      13
+     ],
+     "ext": [
+      7,
+      9,
+      21
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      9,
+      13
+     ],
+     "ext": [
+      7,
+      9,
+      21
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "middlesbrough-eng": {
+   "fd": "Middlesbrough",
+   "ligue": "E1",
+   "equipe": "Middlesbrough",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      22,
+      11
+     ],
+     "ext": [
+      11,
+      18,
+      13
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      22,
+      11
+     ],
+     "ext": [
+      11,
+      18,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "milan-it": {
+   "fd": "Milan",
+   "ligue": "I1",
+   "equipe": "Milan",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      19,
+      8
+     ],
+     "ext": [
+      8,
+      12,
+      7
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      19,
+      8
+     ],
+     "ext": [
+      8,
+      12,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "millwall-eng": {
+   "fd": "Millwall",
+   "ligue": "E1",
+   "equipe": "Millwall",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      17,
+      13
+     ],
+     "ext": [
+      11,
+      12,
+      22
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      17,
+      13
+     ],
+     "ext": [
+      11,
+      12,
+      22
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "monaco-fr": {
+   "fd": "Monaco",
+   "ligue": "F1",
+   "equipe": "Monaco",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      10,
+      6
+     ],
+     "ext": [
+      8,
+      11,
+      12
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      10,
+      6
+     ],
+     "ext": [
+      8,
+      11,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "montpellier-fr": {
+   "fd": "Montpellier",
+   "ligue": "F2",
+   "equipe": "Montpellier",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      9,
+      6
+     ],
+     "ext": [
+      8,
+      10,
+      5
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      9,
+      6
+     ],
+     "ext": [
+      8,
+      10,
+      5
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "monza-it": {
+   "fd": "Monza",
+   "ligue": "I1",
+   "equipe": "Monza",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      14,
+      9
+     ],
+     "ext": [
+      8,
+      10,
+      21
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      14,
+      9
+     ],
+     "ext": [
+      8,
+      10,
+      21
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "moreirense-pt": {
+   "fd": "Moreirense",
+   "ligue": "P1",
+   "equipe": "Moreirense",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      9,
+      13
+     ],
+     "ext": [
+      7,
+      8,
+      13
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      9,
+      13
+     ],
+     "ext": [
+      7,
+      8,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "nacional-pt": {
+   "fd": "Nacional",
+   "ligue": "P1",
+   "equipe": "Nacional",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      7,
+      14
+     ],
+     "ext": [
+      7,
+      7,
+      10
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      7,
+      14
+     ],
+     "ext": [
+      7,
+      7,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "nancy-fr": {
+   "fd": "Nancy",
+   "ligue": "F2",
+   "equipe": "Nancy",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      8,
+      4
+     ],
+     "ext": [
+      7,
+      11,
+      6
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      8,
+      4
+     ],
+     "ext": [
+      7,
+      11,
+      6
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "nantes-fr": {
+   "fd": "Nantes",
+   "ligue": "F2",
+   "equipe": "Nantes",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      9,
+      12
+     ],
+     "ext": [
+      7,
+      9,
+      9
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      9,
+      12
+     ],
+     "ext": [
+      7,
+      9,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "naples-it": {
+   "fd": "Napoli",
+   "ligue": "I1",
+   "equipe": "Naples",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      11,
+      8
+     ],
+     "ext": [
+      7,
+      9,
+      8
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      11,
+      8
+     ],
+     "ext": [
+      7,
+      9,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "nec-nl": {
+   "fd": "Nijmegen",
+   "ligue": "N1",
+   "equipe": "NEC",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      10,
+      17
+     ],
+     "ext": [
+      8,
+      15,
+      9
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      10,
+      17
+     ],
+     "ext": [
+      8,
+      15,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "newcastle-eng": {
+   "fd": "Newcastle",
+   "ligue": "E0",
+   "equipe": "Newcastle",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      10,
+      11
+     ],
+     "ext": [
+      7,
+      11,
+      9
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      10,
+      11
+     ],
+     "ext": [
+      7,
+      11,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "nice-fr": {
+   "fd": "Nice",
+   "ligue": "F1",
+   "equipe": "Nice",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      17,
+      11
+     ],
+     "ext": [
+      6,
+      5,
+      8
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      17,
+      11
+     ],
+     "ext": [
+      6,
+      5,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "norwich-eng": {
+   "fd": "Norwich",
+   "ligue": "E1",
+   "equipe": "Norwich",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      17,
+      15
+     ],
+     "ext": [
+      11,
+      24,
+      17
+     ]
+    },
+    "affiches": "3/3",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      17,
+      15
+     ],
+     "ext": [
+      11,
+      24,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "nottingham-eng": {
+   "fd": "Nott'm Forest",
+   "ligue": "E0",
+   "equipe": "Nottingham",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      6
+     ],
+     "ext": [
+      8,
+      9,
+      14
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      6
+     ],
+     "ext": [
+      8,
+      9,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "osasuna-esp": {
+   "fd": "Osasuna",
+   "ligue": "SP1",
+   "equipe": "Osasuna",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      8,
+      4
+     ],
+     "ext": [
+      8,
+      8,
+      25
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      8,
+      4
+     ],
+     "ext": [
+      8,
+      8,
+      25
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "paderborn-de": {
+   "fd": "Paderborn",
+   "ligue": "D1",
+   "equipe": "Paderborn",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      15,
+      11
+     ],
+     "ext": [
+      6,
+      2,
+      10
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      15,
+      11
+     ],
+     "ext": [
+      6,
+      2,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "paris-fc-fr": {
+   "fd": "Paris FC",
+   "ligue": "F1",
+   "equipe": "Paris FC",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      16,
+      5
+     ],
+     "ext": [
+      7,
+      5,
+      8
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      16,
+      5
+     ],
+     "ext": [
+      7,
+      5,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "parme-it": {
+   "fd": "Parma",
+   "ligue": "I1",
+   "equipe": "Parme",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      6,
+      13
+     ],
+     "ext": [
+      7,
+      5,
+      13
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      6,
+      13
+     ],
+     "ext": [
+      7,
+      5,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "pau-fr": {
+   "fd": "Pau FC",
+   "ligue": "F2",
+   "equipe": "Pau",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      11,
+      11
+     ],
+     "ext": [
+      7,
+      12,
+      11
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      11,
+      11
+     ],
+     "ext": [
+      7,
+      12,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "pec-nl": {
+   "fd": "Zwolle",
+   "ligue": "N1",
+   "equipe": "PEC",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      7,
+      17
+     ],
+     "ext": [
+      8,
+      10,
+      11
+     ]
+    },
+    "affiches": "10/12",
+    "affiches_absentes": [
+     "09/08/2026 Zwolle - Ajax",
+     "16/08/2026 Twente - Zwolle"
+    ],
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      7,
+      17
+     ],
+     "ext": [
+      8,
+      10,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "porto-pt": {
+   "fd": "Porto",
+   "ligue": "P1",
+   "equipe": "Porto",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      18,
+      4
+     ],
+     "ext": [
+      7,
+      16,
+      5
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      18,
+      4
+     ],
+     "ext": [
+      7,
+      16,
+      5
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "portsmouth-eng": {
+   "fd": "Portsmouth",
+   "ligue": "E1",
+   "equipe": "Portsmouth",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      15,
+      16
+     ],
+     "ext": [
+      10,
+      8,
+      7
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      15,
+      16
+     ],
+     "ext": [
+      10,
+      8,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "preston-eng": {
+   "fd": "Preston",
+   "ligue": "E1",
+   "equipe": "Preston",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      10,
+      18
+     ],
+     "ext": [
+      10,
+      11,
+      19
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      10,
+      18
+     ],
+     "ext": [
+      10,
+      11,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "psg-fr": {
+   "fd": "Paris SG",
+   "ligue": "F1",
+   "equipe": "PSG",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      11,
+      3
+     ],
+     "ext": [
+      8,
+      20,
+      9
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      11,
+      3
+     ],
+     "ext": [
+      8,
+      20,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "psv-nl": {
+   "fd": "PSV Eindhoven",
+   "ligue": "N1",
+   "equipe": "PSV",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      29,
+      6
+     ],
+     "ext": [
+      8,
+      25,
+      12
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      29,
+      6
+     ],
+     "ext": [
+      8,
+      25,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "qpr-eng": {
+   "fd": "QPR",
+   "ligue": "E1",
+   "equipe": "QPR",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      20,
+      11
+     ],
+     "ext": [
+      10,
+      10,
+      13
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      20,
+      11
+     ],
+     "ext": [
+      10,
+      10,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "real-madrid-esp": {
+   "fd": "Real Madrid",
+   "ligue": "SP1",
+   "equipe": "Real Madrid",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      25,
+      6
+     ],
+     "ext": [
+      9,
+      19,
+      8
+     ]
+    },
+    "affiches": "13/13",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      25,
+      6
+     ],
+     "ext": [
+      9,
+      19,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "real-sociedad-esp": {
+   "fd": "Sociedad",
+   "ligue": "SP1",
+   "equipe": "Real Sociedad",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      9,
+      12,
+      15
+     ],
+     "ext": [
+      8,
+      16,
+      19
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      9,
+      12,
+      15
+     ],
+     "ext": [
+      8,
+      16,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "red-star-fr": {
+   "fd": "Red Star",
+   "ligue": "F2",
+   "equipe": "Red Star",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      10
+     ],
+     "ext": [
+      8,
+      13,
+      11
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      10
+     ],
+     "ext": [
+      8,
+      13,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "reims-fr": {
+   "fd": "Reims",
+   "ligue": "F2",
+   "equipe": "Reims",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      15,
+      10
+     ],
+     "ext": [
+      8,
+      12,
+      7
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      15,
+      10
+     ],
+     "ext": [
+      8,
+      12,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "rennes-fr": {
+   "fd": "Rennes",
+   "ligue": "F1",
+   "equipe": "Rennes",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      22,
+      12
+     ],
+     "ext": [
+      6,
+      10,
+      18
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      22,
+      12
+     ],
+     "ext": [
+      6,
+      10,
+      18
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "rio-ave-pt": {
+   "fd": "Rio Ave",
+   "ligue": "P1",
+   "equipe": "Rio Ave",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      8,
+      18
+     ],
+     "ext": [
+      7,
+      5,
+      9
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      8,
+      18
+     ],
+     "ext": [
+      7,
+      5,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "rize-tr": {
+   "fd": "Rizespor",
+   "ligue": "T1",
+   "equipe": "Rize",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      10,
+      13
+     ],
+     "ext": [
+      8,
+      12,
+      8
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      10,
+      13
+     ],
+     "ext": [
+      8,
+      12,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "rodez-fr": {
+   "fd": "Rodez",
+   "ligue": "F2",
+   "equipe": "Rodez",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      9,
+      12
+     ],
+     "ext": [
+      8,
+      13,
+      16
+     ]
+    },
+    "affiches": "1/1",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      9,
+      12
+     ],
+     "ext": [
+      8,
+      13,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "rome-it": {
+   "fd": "Roma",
+   "ligue": "I1",
+   "equipe": "Rome",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      21,
+      5
+     ],
+     "ext": [
+      8,
+      20,
+      9
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      21,
+      5
+     ],
+     "ext": [
+      8,
+      20,
+      9
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "samsunspor-tr": {
+   "fd": "Samsunspor",
+   "ligue": "T1",
+   "equipe": "Samsunspor",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      9,
+      16
+     ],
+     "ext": [
+      8,
+      10,
+      20
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      9,
+      16
+     ],
+     "ext": [
+      8,
+      10,
+      20
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "santa-clara-pt": {
+   "fd": "Santa Clara",
+   "ligue": "P1",
+   "equipe": "Santa Clara",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      11,
+      8
+     ],
+     "ext": [
+      7,
+      9,
+      4
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      11,
+      8
+     ],
+     "ext": [
+      7,
+      9,
+      4
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "santander-esp": {
+   "fd": "Santander",
+   "ligue": "SP1",
+   "equipe": "Santander",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      15,
+      15
+     ],
+     "ext": [
+      8,
+      10,
+      21
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      15,
+      15
+     ],
+     "ext": [
+      8,
+      10,
+      21
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "sassuolo-it": {
+   "fd": "Sassuolo",
+   "ligue": "I1",
+   "equipe": "Sassuolo",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      10,
+      16
+     ],
+     "ext": [
+      8,
+      8,
+      17
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      10,
+      16
+     ],
+     "ext": [
+      8,
+      8,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "schalke-04-de": {
+   "fd": "Schalke 04",
+   "ligue": "D1",
+   "equipe": "Schalke 04",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      0,
+      4
+     ],
+     "ext": [
+      7,
+      9,
+      17
+     ]
+    },
+    "affiches": "8/8",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      0,
+      4
+     ],
+     "ext": [
+      7,
+      9,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "seville-esp": {
+   "fd": "Sevilla",
+   "ligue": "SP1",
+   "equipe": "Séville",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      14,
+      9
+     ],
+     "ext": [
+      8,
+      14,
+      14
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      14,
+      9
+     ],
+     "ext": [
+      8,
+      14,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "sheff-utd-eng": {
+   "fd": "Sheffield United",
+   "ligue": "E1",
+   "equipe": "Sheff Utd",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      18,
+      9
+     ],
+     "ext": [
+      10,
+      15,
+      15
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      18,
+      9
+     ],
+     "ext": [
+      10,
+      15,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "sochaux-fr": {
+   "fd": "Sochaux",
+   "ligue": "F2",
+   "equipe": "Sochaux",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      6,
+      10
+     ],
+     "ext": [
+      8,
+      4,
+      8
+     ]
+    },
+    "affiches": "3/3",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      6,
+      10
+     ],
+     "ext": [
+      8,
+      4,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "southampton-eng": {
+   "fd": "Southampton",
+   "ligue": "E1",
+   "equipe": "Southampton",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      25,
+      6
+     ],
+     "ext": [
+      11,
+      12,
+      19
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      25,
+      6
+     ],
+     "ext": [
+      11,
+      12,
+      19
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "sparta-nl": {
+   "fd": "Sparta Rotterdam",
+   "ligue": "N1",
+   "equipe": "Sparta",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      10,
+      22
+     ],
+     "ext": [
+      7,
+      14,
+      17
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      10,
+      22
+     ],
+     "ext": [
+      7,
+      14,
+      17
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "sporting-pt": {
+   "fd": "Sp Lisbon",
+   "ligue": "P1",
+   "equipe": "Sporting",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      15,
+      9
+     ],
+     "ext": [
+      7,
+      16,
+      6
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      15,
+      9
+     ],
+     "ext": [
+      7,
+      16,
+      6
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "stoke-eng": {
+   "fd": "Stoke",
+   "ligue": "E1",
+   "equipe": "Stoke",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      17,
+      7
+     ],
+     "ext": [
+      10,
+      12,
+      15
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      17,
+      7
+     ],
+     "ext": [
+      10,
+      12,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "strasbourg-fr": {
+   "fd": "Strasbourg",
+   "ligue": "F1",
+   "equipe": "Strasbourg",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      9,
+      9
+     ],
+     "ext": [
+      8,
+      12,
+      18
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      9,
+      9
+     ],
+     "ext": [
+      8,
+      12,
+      18
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "stuttgart-de": {
+   "fd": "Stuttgart",
+   "ligue": "D1",
+   "equipe": "Stuttgart",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      6,
+      11,
+      8
+     ],
+     "ext": [
+      7,
+      10,
+      15
+     ]
+    },
+    "affiches": "9/9",
+    "supabase_dom_ext": {
+     "dom": [
+      6,
+      11,
+      8
+     ],
+     "ext": [
+      7,
+      10,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "sunderland-eng": {
+   "fd": "Sunderland",
+   "ligue": "E0",
+   "equipe": "Sunderland",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      4,
+      8
+     ],
+     "ext": [
+      8,
+      8,
+      15
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      4,
+      8
+     ],
+     "ext": [
+      8,
+      8,
+      15
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "swansea-eng": {
+   "fd": "Swansea",
+   "ligue": "E1",
+   "equipe": "Swansea",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      17,
+      7
+     ],
+     "ext": [
+      11,
+      17,
+      20
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      17,
+      7
+     ],
+     "ext": [
+      11,
+      17,
+      20
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "telstar-nl": {
+   "fd": "Telstar",
+   "ligue": "N1",
+   "equipe": "Telstar",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      14,
+      21
+     ],
+     "ext": [
+      8,
+      7,
+      13
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      14,
+      21
+     ],
+     "ext": [
+      8,
+      7,
+      13
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "torino-it": {
+   "fd": "Torino",
+   "ligue": "I1",
+   "equipe": "Torino",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      9,
+      13
+     ],
+     "ext": [
+      8,
+      12,
+      12
+     ]
+    },
+    "affiches": "12/12",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      9,
+      13
+     ],
+     "ext": [
+      8,
+      12,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "tottenham-eng": {
+   "fd": "Tottenham",
+   "ligue": "E0",
+   "equipe": "Tottenham",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      11,
+      8
+     ],
+     "ext": [
+      7,
+      5,
+      7
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      11,
+      8
+     ],
+     "ext": [
+      7,
+      5,
+      7
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "toulouse-fr": {
+   "fd": "Toulouse",
+   "ligue": "F1",
+   "equipe": "Toulouse",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      9,
+      10
+     ],
+     "ext": [
+      7,
+      11,
+      10
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      9,
+      10
+     ],
+     "ext": [
+      7,
+      11,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "trabzon-tr": {
+   "fd": "Trabzonspor",
+   "ligue": "T1",
+   "equipe": "Trabzon",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      19,
+      1
+     ],
+     "ext": [
+      8,
+      13,
+      10
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      19,
+      1
+     ],
+     "ext": [
+      8,
+      13,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "troyes-fr": {
+   "fd": "Troyes",
+   "ligue": "F1",
+   "equipe": "Troyes",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      9,
+      14
+     ],
+     "ext": [
+      7,
+      4,
+      10
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      9,
+      14
+     ],
+     "ext": [
+      7,
+      4,
+      10
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "twente-nl": {
+   "fd": "Twente",
+   "ligue": "N1",
+   "equipe": "Twente",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      14,
+      8
+     ],
+     "ext": [
+      8,
+      21,
+      8
+     ]
+    },
+    "affiches": "10/11",
+    "affiches_absentes": [
+     "16/08/2026 Twente - Zwolle"
+    ],
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      14,
+      8
+     ],
+     "ext": [
+      8,
+      21,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "udinese-it": {
+   "fd": "Udinese",
+   "ligue": "I1",
+   "equipe": "Udinese",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      7,
+      17
+     ],
+     "ext": [
+      7,
+      9,
+      16
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      7,
+      17
+     ],
+     "ext": [
+      7,
+      9,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "union-berlin-de": {
+   "fd": "Union Berlin",
+   "ligue": "D1",
+   "equipe": "Union Berlin",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      7,
+      8,
+      14
+     ],
+     "ext": [
+      6,
+      3,
+      18
+     ]
+    },
+    "affiches": "8/8",
+    "supabase_dom_ext": {
+     "dom": [
+      7,
+      8,
+      14
+     ],
+     "ext": [
+      6,
+      3,
+      18
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "utrecht-nl": {
+   "fd": "Utrecht",
+   "ligue": "N1",
+   "equipe": "Utrecht",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      14,
+      21
+     ],
+     "ext": [
+      8,
+      14,
+      23
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      14,
+      21
+     ],
+     "ext": [
+      8,
+      14,
+      23
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "valence-esp": {
+   "fd": "Valencia",
+   "ligue": "SP1",
+   "equipe": "Valence",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      4,
+      15
+     ],
+     "ext": [
+      8,
+      11,
+      8
+     ]
+    },
+    "affiches": "13/13",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      4,
+      15
+     ],
+     "ext": [
+      8,
+      11,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "vallecano-esp": {
+   "fd": "Vallecano",
+   "ligue": "SP1",
+   "equipe": "Vallecano",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      11,
+      14
+     ],
+     "ext": [
+      8,
+      7,
+      16
+     ]
+    },
+    "affiches": "10/10",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      11,
+      14
+     ],
+     "ext": [
+      8,
+      7,
+      16
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "venezia-it": {
+   "fd": "Venezia",
+   "ligue": "I1",
+   "equipe": "Venezia",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      7,
+      12
+     ],
+     "ext": [
+      7,
+      3,
+      14
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      7,
+      12
+     ],
+     "ext": [
+      7,
+      3,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "villarreal-esp": {
+   "fd": "Villarreal",
+   "ligue": "SP1",
+   "equipe": "Villarreal",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      13,
+      8
+     ],
+     "ext": [
+      8,
+      13,
+      12
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      13,
+      8
+     ],
+     "ext": [
+      8,
+      13,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "vitoria-sc-pt": {
+   "fd": "Guimaraes",
+   "ligue": "P1",
+   "equipe": "Vitória SC",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      11,
+      6
+     ],
+     "ext": [
+      6,
+      3,
+      8
+     ]
+    },
+    "affiches": "11/11",
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      11,
+      6
+     ],
+     "ext": [
+      6,
+      3,
+      8
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "watford-eng": {
+   "fd": "Watford",
+   "ligue": "E1",
+   "equipe": "Watford",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      10,
+      12
+     ],
+     "ext": [
+      11,
+      9,
+      24
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      10,
+      12
+     ],
+     "ext": [
+      11,
+      9,
+      24
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "west-bromwich-eng": {
+   "fd": "West Brom",
+   "ligue": "E1",
+   "equipe": "West Bromwich",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      15,
+      8
+     ],
+     "ext": [
+      11,
+      17,
+      12
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      15,
+      8
+     ],
+     "ext": [
+      11,
+      17,
+      12
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "west-ham-eng": {
+   "fd": "West Ham",
+   "ligue": "E1",
+   "equipe": "West Ham",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      22,
+      14
+     ],
+     "ext": [
+      10,
+      20,
+      14
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      22,
+      14
+     ],
+     "ext": [
+      10,
+      20,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "willem-ii-nl": {
+   "fd": "Willem II",
+   "ligue": "N1",
+   "equipe": "Willem II",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      8,
+      6,
+      17
+     ],
+     "ext": [
+      8,
+      8,
+      26
+     ]
+    },
+    "affiches": "12/13",
+    "affiches_absentes": [
+     "08/08/2026 Go Ahead Eagles - Willem II"
+    ],
+    "supabase_dom_ext": {
+     "dom": [
+      8,
+      6,
+      17
+     ],
+     "ext": [
+      8,
+      8,
+      26
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "wolverhampton-eng": {
+   "fd": "Wolves",
+   "ligue": "E1",
+   "equipe": "Wolverhampton",
+   "meme_nom": false,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      11,
+      23,
+      10
+     ],
+     "ext": [
+      10,
+      14,
+      11
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      11,
+      23,
+      10
+     ],
+     "ext": [
+      10,
+      14,
+      11
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  },
+  "wrexham-eng": {
+   "fd": "Wrexham",
+   "ligue": "E1",
+   "equipe": "Wrexham",
+   "meme_nom": true,
+   "statut": "auto",
+   "preuve": {
+    "fd_dom_ext": {
+     "dom": [
+      10,
+      16,
+      9
+     ],
+     "ext": [
+      11,
+      8,
+      14
+     ]
+    },
+    "affiches": "2/2",
+    "supabase_dom_ext": {
+     "dom": [
+      10,
+      16,
+      9
+     ],
+     "ext": [
+      11,
+      8,
+      14
+     ]
+    },
+    "matchs_depuis_maj_fd": {
+     "dom": 0,
+     "ext": 0
+    },
+    "empreinte": "identiques"
+   }
+  }
+ }
+}
