@@ -205,7 +205,7 @@ jour envoyer a l'agent :
   (badge « v2 seule ») ; « Elo approximatif » = equipe sans Elo ClubElo ; « Champions League » / « Coupe
   d'Europe » pour les matchs inter-ligues. Historique : v1 (Poisson, 02/11) -> v2 (Elo, 03/11) -> v3 (05/11) -> v3-DC (06/12).
 - Matchs tries par probabilite du favori (`max(pHome, pDraw, pAway)`) decroissante ; seuls les `maxMatches`
-  premiers sont envoyes a l'IA. Seuils des badges 60 % / 45 % (a revoir avec les donnees).
+  premiers sont envoyes a l'IA. Seuils des badges 70 % / 45 % (favori net a 70 % depuis le 2026-12-15, voir « Conseil »).
 - **Badge** : nom du favori devant le pourcentage (« Rome 49% »), les 3 issues au survol ; badge « Favori en
   méforme » (voir cette section).
 - **Badge « Contexte : FAVORABLE / MITIGÉ / DÉFAVORABLE »** lu dans le rapport de l'IA (etiquette calculee par
@@ -488,7 +488,10 @@ sortir les decisions du LLM (comme la forme decodee en SQL).
   (`Modele.payloadModele`, v3-DC depuis le 06/12) dont `lignes` = lignes du verdict deja redigees (`lignesVerdict` : pronostic,
   nul, buts, conseil par etiquette, `conseil_probas`, equipe jugee). Libelles (niveau, equipe devant, nul,
   buts) calcules sur le pourcentage AFFICHE.
-- **Conseil** : par les seules probabilites (favori net >= 60 % -> victoire ; leger favori >= 45 % ->
+- **Conseil** : par les seules probabilites (favori net >= 70 % -> victoire — **60 % jusqu'au 2026-12-15**, seuil fixe le 03/11
+  pour la lisibilite des badges ; passe a 70 % a la demande de l'utilisateur. Retro-test (branche, 12 saisons, 10 championnats,
+  mise 1 a la cloture) : 60 % -> 72 % gagnes, cote 1,41, -0,3 % ; 70 % -> 79 %, 1,26, -1,3 % ; 75 % -> 84 %, 1,20, -0,1 % :
+  le seuil regle la frequence de reussite, pas le rendement ; 60-69 % devient « leger favori » ; leger favori >= 45 % ->
   rembourse si nul, double chance si nul > 28 % ; match ouvert avec une equipe >= 40 % -> double chance ;
   sinon pas de pari ; + plus de 2,5 buts si P(Over) >= 60 % ; **« moins de 2,5 » retire le 2026-12-06** : 56 % gagnes pour
   65 % annonces, -6,2 % a la cloture, retro-test de la branche ; `marcheButs` le garde pour la mesure dans comparaison). **Couplage asymetrique** : un
@@ -524,7 +527,8 @@ sortir les decisions du LLM (comme la forme decodee en SQL).
 
 ## Avertissement « Favori en méforme » (2026-11-28)
 
-`Modele.alerteMeforme(p, formeDom, formeExt)` : favori net (>= 60 % affiché) avec <= 5 pts sur ses 5 derniers
+`Modele.alerteMeforme(p, formeDom, formeExt)` : favori a >= 60 % affiché (`SEUIL_MEFORME_FAVORI`, garde a 60 % quand le
+favori net est passe a 70 % le 15/12) avec <= 5 pts sur ses 5 derniers
 matchs de championnat (`forme_recente_championnat`, ajoutee au select du contexte modele). Affiche une note
 dans le bloc « Probabilités du modèle » (confrontation) et un badge sur Meilleurs Paris. **Affichage
 seul** : conseil, `lignesVerdict` et payload n8n inchanges. Origine : Groningen – Willem II (73 %, 2 pts sur
@@ -732,7 +736,7 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   instantane du 07/12 (premier avec `stats_avancees`) ; refonte visuelle de la fiche equipe (verdict en tete, radars cote a cote, dossier, filet aux
   couleurs du club) et barre de navigation sur une ligne sur toutes les pages (branche `design-equipe`) ; systeme visuel extrait dans `systeme.css` et
   applique aux 9 pages (branche `design-propagation`).
-- **2026-12-15** : instantane hebdomadaire du 14/12 (pentes du 08/12 validees hors echantillon) ; Style de jeu a 7 axes
+- **2026-12-15** : favori net a 70 % (au lieu de 60 %) ; etude « fiabilite des favoris » (branche) ; instantane hebdomadaire du 14/12 (pentes du 08/12 validees hors echantillon) ; Style de jeu a 7 axes
   (Duels retire, doublon de Physique ; Intensite -> Engagement), radars dessines de 0 a 100, barres face a face sur la page
   d'un match (artefact « Radar Style de jeu, variantes », c4f2ff77-1042-4506-8370-8857905f3532).
 

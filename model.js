@@ -379,7 +379,12 @@
   // faible » et Grenoble – Reims « 22 %, risque normal », valeurs brutes 0,218 / 0,221 ;
   // Venezia affiché « 40 % » mais pas « devant », valeur brute 0,398). Bornes inchangées.
   const pctAffiche = x => Math.round(x * 100);
-  const SEUIL_FAVORI_NET = 60, SEUIL_LEGER_FAVORI = 45;   // favori net >= 60 %, léger >= 45 %
+  // Favori net >= 70 % depuis le 2026-12-15 (décision de l'utilisateur : « un favori net, c'est plutôt 70-75 % »), avant 60 %
+  // (fixé le 03/11 pour la lisibilité des badges, pas sur des résultats). Rétro-test (branche donnees-reelles, 12 saisons,
+  // 10 championnats, v3-DC reconstituée, mise 1 à la clôture) : seuil 60 % -> 72 % gagnés, cote moy. 1,41, -0,3 % ;
+  // 70 % -> 79 %, 1,26, -1,3 % ; 75 % -> 84 %, 1,20, -0,1 % : le seuil règle la fréquence de réussite, pas le rendement.
+  // Conséquence : 60-69 % = « léger favori » -> conseil fragile (remboursé si nul / double chance).
+  const SEUIL_FAVORI_NET = 70, SEUIL_LEGER_FAVORI = 45;   // favori net >= 70 %, léger >= 45 %
   const SEUIL_NUL_FAIBLE = 22, SEUIL_NUL_ELEVE = 28;      // faible < 22 %, élevé > 28 %
   function niveauFavori(pMax) {
     const v = pctAffiche(pMax);
@@ -396,10 +401,12 @@
   // (~1,5-2 sigma, seuil choisi après coup) : AFFICHAGE SEUL, le conseil et le payload n8n sont inchangés.
   // `formeDom` / `formeExt` = forme_recente_championnat (['V','N','D',...]) ; null si moins de 5 matchs.
   const SEUIL_MEFORME = 5;
+  // Seuil propre à l'alerte (60 %, celui du rétro-test qui l'a fondée), indépendant du « favori net » passé à 70 % le 15/12.
+  const SEUIL_MEFORME_FAVORI = 60;
   function alerteMeforme(p, formeDom, formeExt) {
     if (!p) return null;
     const cote = p.pHome >= p.pAway ? 'home' : 'away', pFav = cote === 'home' ? p.pHome : p.pAway;
-    if (pFav < p.pDraw || pctAffiche(pFav) < SEUIL_FAVORI_NET) return null;
+    if (pFav < p.pDraw || pctAffiche(pFav) < SEUIL_MEFORME_FAVORI) return null;
     const f = cote === 'home' ? formeDom : formeExt;
     if (!Array.isArray(f) || f.length < 5) return null;
     const pts = f.slice(0, 5).reduce((s, r) => s + (r === 'V' ? 3 : r === 'N' ? 1 : 0), 0);

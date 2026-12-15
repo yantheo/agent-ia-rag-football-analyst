@@ -131,7 +131,7 @@
         && pl.championnats_differents === false,
       pl ? `BTTS ${pl.p_les_deux_marquent}, ${pl.niveau_favori}, nul ${pl.risque_nul}` : 'null');
     check('Seuils niveau / nul',
-      M.niveauFavori(0.60) === 'favori net' && M.niveauFavori(0.595) === 'favori net' && M.niveauFavori(0.594) === 'léger favori'
+      M.niveauFavori(0.70) === 'favori net' && M.niveauFavori(0.695) === 'favori net' && M.niveauFavori(0.694) === 'léger favori' && M.niveauFavori(0.65) === 'léger favori'
         && M.niveauFavori(0.445) === 'léger favori' && M.niveauFavori(0.444) === 'match ouvert'
         && M.risqueNul(0.214) === 'faible' && M.risqueNul(0.216) === 'normal' && M.risqueNul(0.284) === 'normal' && M.risqueNul(0.286) === 'élevé');
     // Le libellé découle du pourcentage affiché : pour chaque entier n, p = n/100 et n/100 ± 0,004

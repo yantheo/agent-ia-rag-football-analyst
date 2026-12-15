@@ -175,8 +175,8 @@
 
         <div class="legend" id="legend" style="display:none">
             <span><b>Badge</b> = favori selon notre modèle statistique v3 (moyenne buts de la saison / Elo des clubs) :</span>
-            <span class="confidence-badge net">≥ 60 %</span><span>favori net</span>
-            <span class="confidence-badge leger">45–60 %</span><span>léger favori</span>
+            <span class="confidence-badge net">≥ 70 %</span><span>favori net</span>
+            <span class="confidence-badge leger">45–70 %</span><span>léger favori</span>
             <span class="confidence-badge ouvert">&lt; 45 %</span><span>match ouvert</span>
             <span class="sep"></span>
             <span><b>Contexte : FAVORABLE / MITIGÉ / DÉFAVORABLE</b> = lecture du contexte du point de vue du favori (non calibrée). La couleur décrit l'équilibre du match, pas la qualité du pari.</span>
@@ -222,7 +222,7 @@
         </div>
     </footer>
 
-<script src="model.js?v=2026-12-06b"></script>
+<script src="model.js?v=2026-12-15-seuil70"></script>
 <script>
 (function () {
   'use strict';
@@ -348,7 +348,7 @@
   // la plupart des matchs entre 35 et 60 %), conservés tels quels en v3 (à
   // revoir avec les données : la moyenne resserre un peu les probabilités).
   // Décrit le match, pas la qualité du pari.
-  const SEUIL_FAVORI_NET = 0.60;
+  const SEUIL_FAVORI_NET = 0.70;   // 70 % depuis le 2026-12-15 (60 % avant), comme model.js
   const SEUIL_LEGER_FAVORI = 0.45;
   // Niveau en toutes lettres dans le badge (mêmes seuils que la couleur) :
   // "Galatasaray 49%" seul laissait croire à un favori net.
@@ -356,7 +356,7 @@
 
   function probabilityClass(p) {
     if (p == null) return 'ouvert';
-    // Comparé au pourcentage affiché (arrondi), comme model.js : le badge « 60 % » est toujours « favori net ».
+    // Comparé au pourcentage affiché (arrondi), comme model.js : le badge « 70 % » est toujours « favori net ».
     const v = Math.round(p * 100);
     if (v >= SEUIL_FAVORI_NET * 100) return 'net';
     if (v >= SEUIL_LEGER_FAVORI * 100) return 'leger';
