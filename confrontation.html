@@ -258,7 +258,7 @@
     </footer>
 
 <script src="model.js?v=2026-12-15-seuil70"></script>
-<script src="donnees-live.js?v=2026-12-15"></script>
+<script src="donnees-live.js?v=2026-12-15-abs"></script>
 <script src="style-jeu.js?v=2026-12-15-live"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
@@ -653,7 +653,37 @@
             }
             return s;
         }
-        function modelHTML(p, home, away, alertes, mk) {
+        // Absences (15/12, table absences_matchs) : dernier relevé de chaque équipe (7 jours), joueurs clés en premier avec leur part
+        // des buts / passes, puis la variante « avec absences » (DonneesLive.varianteAbsences). AFFICHAGE SEUL, variante non validée :
+        // conseil, lignes du verdict et payload n8n inchangés.
+        function absencesHTML(ab, home, away) {
+            if (!ab || (!ab.dom && !ab.ext)) return '';
+            const pc = x => `${Math.round(100 * (x || 0))} %`;
+            const det = a => [a.suspension ? 'suspendu' : null, a.gravite === 'small' ? 'blessure légère' : null].filter(Boolean).join(', ');
+            const ligne = (t, x) => {
+                if (!x) return `<p>Absents — ${esc(t.equipe)} : pas de relevé récent.</p>`;
+                const quand = `relevé du ${DonneesLive.releve(x)}`;
+                if (!x.absents.length) return `<p>Absents — ${esc(t.equipe)} : aucun signalé (${quand}).</p>`;
+                const cles = x.absents.filter(a => a.cle).map(a => {
+                    const c = a.cle, st = [c.buts ? `${c.buts} but${c.buts > 1 ? 's' : ''}, ${pc(c.part_buts)} de l'équipe` : null,
+                        c.passes ? `${c.passes} passe${c.passes > 1 ? 's' : ''} déc.` : null].filter(Boolean).join(', ');
+                    const d = det(a);
+                    return `<b>${esc(a.joueur)}</b> (${st}${d ? ' ; ' + d : ''})`;
+                });
+                const autres = x.absents.filter(a => !a.cle).map(a => esc(a.joueur) + (det(a) ? ` (${det(a)})` : ''));
+                return `<p>Absents — ${esc(t.equipe)} (${quand}) : ${cles.length ? cles.join(', ') : 'aucun joueur clé'}`
+                    + (autres.length ? `. ${cles.length ? 'Aussi absents' : 'Absents'} : ${autres.join(', ')}` : '') + '.</p>';
+            };
+            let s = ligne(home, ab.dom) + ligne(away, ab.ext);
+            const v = ab.variante;
+            if (v && (ab.bDom || ab.bExt)) {
+                const qui = [ab.bDom ? `${esc(home.equipe)} −${Math.round(100 * ab.bDom)} %` : null, ab.bExt ? `${esc(away.equipe)} −${Math.round(100 * ab.bExt)} %` : null].filter(Boolean).join(', ');
+                s += `<p><span class="warn">Avec ces absences</span> (buts attendus ${qui}) : ${esc(home.equipe)} ${pct(v.pHome)} · nul ${pct(v.pDraw)} · ${esc(away.equipe)} ${pct(v.pAway)}.`
+                    + ` Estimation non validée (la moitié des buts du joueur absent supposée perdue, baisse plafonnée à 30 %) : conseil non modifié.</p>`;
+            }
+            return s;
+        }
+        function modelHTML(p, home, away, alertes, mk, ab) {
             const al = alertes ? `<div class="player-alert-block alertes-match">${alertes}</div>` : '';
             const inconnues = [home, away].filter(t => t.sansDonnees).map(t => esc(t.equipe));
             if (!p && inconnues.length) return `<section class="verdict"><h2>Pronostic non disponible</h2>
@@ -672,7 +702,7 @@
             if (p.eloDegrade) notes.push(`<span class="warn">Elo approximatif</span> (Elo moyen du championnat) : ${esc((p.eloDegradeDetail || []).join(' ; '))}.`);
             const mf = p.meforme;
             if (mf) notes.push(`<span class="warn">Favori en méforme</span> : ${esc(mf.cote === 'home' ? home.equipe : away.equipe)} n'a pris que ${mf.pts} point${mf.pts > 1 ? 's' : ''} sur ses 5 derniers matchs de championnat. Sur l'historique, ces favoris gagnent 3 à 5 points de moins qu'annoncé : prudence (conseil non modifié).`);
-            const lm = marcheHTML(mk, home, away);
+            const lm = marcheHTML(mk, home, away) + absencesHTML(ab, home, away);
             notes.push(`Buts attendus : ${p.lambdaHome.toFixed(2)} – ${p.lambdaAway.toFixed(2)} · avantage du terrain donné à ${esc(home.equipe)}.`);
             return `<section class="verdict">
                 ${titre ? `<h2>${esc(titre)}</h2>` : ''}
@@ -817,11 +847,12 @@
 
             content.innerHTML = '<div class="loading-matches"><span class="spinner">&#9917;</span><p>Chargement des statistiques...</p></div>';
             try {
-                const [rows, ctx, coteRow] = await Promise.all([
+                const [rows, ctx, coteRow, [absDom, absExt]] = await Promise.all([
                     supabaseGet('classements_foot', `team_id=in.(${[dom, ext].map(encodeURIComponent).join(',')})&select=*`),
                     loadModelContext().catch(err => { console.warn('Modèle indisponible', err); return null; }),
                     DonneesLive.cotesMatch(supabaseGet, dom, ext, matchCtx && matchCtx.date_match ? DonneesLive.jourParis(matchCtx.date_match) : null)
                         .catch(err => { console.warn('Cotes du marché indisponibles', err); return null; }),
+                    Promise.all([dom, ext].map(id => DonneesLive.absences(supabaseGet, id).catch(err => { console.warn('Absences indisponibles', err); return null; }))),
                 ]);
                 // La sélection a pu changer pendant le chargement.
                 const [d2, e2] = afficheCourante();
@@ -844,7 +875,9 @@
 
                 const alertes = alertChipsHTML(teamAlerts(homeRow || null), home.equipe) + alertChipsHTML(teamAlerts(awayRow || null), away.equipe);
                 const mk = probs ? DonneesLive.marche(coteRow, probs, Modele) : null;
-                content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away, alertes, mk) + '<div id="carac-box"></div><div id="radars-box"></div>'
+                const ab = { dom: absDom, ext: absExt, bDom: DonneesLive.baisse(absDom), bExt: DonneesLive.baisse(absExt) };
+                if (probs && ctx && (ab.bDom || ab.bExt)) ab.variante = DonneesLive.varianteAbsences(ctx, dom, ext, ab.bDom, ab.bExt, Modele);
+                content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away, alertes, mk, ab) + '<div id="carac-box"></div><div id="radars-box"></div>'
                     + '<h2 class="section-titre">Le dossier</h2>'
                     + buildComparisonHTML(homeRow || null, awayRow || null, [home.equipe, away.equipe]);
                 if (incomplet) {

@@ -64,5 +64,48 @@
       + `${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).replace(':', 'h')}`;
   };
 
-  root.DonneesLive = { jourParis, elo, cotesMatch, cotesJour, marche, cote, releve, SEUIL_ECART };
+  // --- Absences (15/12, table absences_matchs, scraper_absences.py : blessures et suspensions relevées sur la fiche
+  // footmercato des matchs du jour, calendrier + coupes, à 00h30 et 15h). Les blessures sont l'état de l'équipe : on prend son
+  // DERNIER relevé des 7 derniers jours, quel que soit le match (les suspensions, elles, valent pour ce match-là).
+  async function absences(get, teamId) {
+    const depuis = jourParis(Date.now() - 7 * 86400000), t = encodeURIComponent(teamId);
+    const r = await get('absences_matchs', `or=(team_id_domicile.eq.${t},team_id_exterieur.eq.${t})&jour=gte.${depuis}`
+      + '&order=jour.desc,releve_le.desc&limit=1&select=*');
+    const x = r && r[0];
+    if (!x) return null;
+    const cote = x.team_id_domicile === teamId ? 'domicile' : 'exterieur';
+    return { jour: x.jour, releve_le: x.releve_le, match_id: x.match_id, absents: x[cote] || [] };
+  }
+
+  // Variante « avec absences » (v3dc-abs-r50-p30), AFFICHAGE SEUL, NON VALIDÉE : buts attendus de l'équipe × (1 − baisse),
+  // baisse = min(30 %, R × Σ joueurs clés absents (part des buts + ½ part des passes)). R = 0,5 = part des buts du joueur que
+  // ses remplaçants ne marquent pas : HYPOTHÈSE (aucune donnée historique d'absences pour la mesurer). Même calcul que la
+  // v3-DC (v1 et v2, Dixon-Coles, moyenne 50/50) avec ces buts attendus : sans absence, redonne la v3-DC.
+  const ABS = { VERSION: 'v3dc-abs-r50-p30', R: 0.5, PLAFOND: 0.30, POIDS_PASSE: 0.5 };
+  function baisse(abs) {
+    if (!abs) return 0;
+    const s = (abs.absents || []).filter(a => a.cle).reduce((t, a) => t + (a.cle.part_buts || 0) + ABS.POIDS_PASSE * (a.cle.part_passes || 0), 0);
+    return Math.min(ABS.PLAFOND, ABS.R * s);
+  }
+  // Troncature identique à chaque moitié du modèle (v1 : 8 buts, v2 : 10) : sans absence, résultat identique à la v3-DC.
+  function poisson(lh, la, max) {
+    const f = (l, n) => { let p = Math.exp(-l); for (let i = 1; i <= n; i++) p *= l / i; return p; };
+    const a = [0, 0, 0];
+    for (let i = 0; i <= max; i++) for (let j = 0; j <= max; j++) a[i > j ? 0 : i === j ? 1 : 2] += f(lh, i) * f(la, j);
+    const s = a[0] + a[1] + a[2];
+    return { pHome: a[0] / s, pDraw: a[1] / s, pAway: a[2] / s, lambdaHome: lh, lambdaAway: la };
+  }
+  function varianteAbsences(ctx, dom, ext, bDom, bExt, Modele) {
+    const p2 = Modele.v2.matchProbabilities(ctx.v2, dom, ext);
+    if (!p2) return null;
+    const p1 = ctx.v1[dom] && ctx.v1[ext] ? Modele.v1.matchProbabilities(ctx.v1[dom], ctx.v1[ext]) : null;
+    const q = (p, max) => { const z = poisson(p.lambdaHome * (1 - bDom), p.lambdaAway * (1 - bExt), max); return Object.assign(z, Modele.dixonColes.corriger(z)); };
+    // Repli (v1 incalculable) : v2 seule SANS Dixon-Coles, comme la v3-DC.
+    const r = p1 ? Modele.moyenneV1V2.combiner(q(p1, Modele.v1.MAX_GOALS), q(p2, Modele.v2.MAX_GOALS))
+                 : poisson(p2.lambdaHome * (1 - bDom), p2.lambdaAway * (1 - bExt), Modele.v2.MAX_GOALS);
+    return { pHome: r.pHome, pDraw: r.pDraw, pAway: r.pAway, version: ABS.VERSION,
+             lambdaHome: p2.lambdaHome * (1 - bDom), lambdaAway: p2.lambdaAway * (1 - bExt) };
+  }
+
+  root.DonneesLive = { jourParis, elo, cotesMatch, cotesJour, marche, cote, releve, SEUIL_ECART, absences, baisse, varianteAbsences, ABS };
 })(typeof window !== 'undefined' ? window : globalThis);

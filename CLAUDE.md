@@ -89,6 +89,14 @@ alerte **« Ecart au marche »** si le modele s'ecarte de 10 pts ou plus sur une
 badge « Ecart au marche ±N pts ». **Affichage seul** (conseil, `lignesVerdict`, payload n8n inchanges) : decision apres 2-3
 semaines d'observation. Pas de coupes d'Europe chez football-data (pas de ligne marche sur ces matchs). A chaque modification,
 changer son `?v=` dans les 4 pages.
+(3) **Absences** (15/12) : table `absences_matchs` (scraper_absences.py : bloc « Blessures & suspensions » de la fiche
+footmercato des matchs du jour, calendrier + coupes et Ligue Europa via la page /live/, 00h30 et 15h). `absences(get, team_id)` =
+DERNIER releve de l'equipe sur 7 jours, quel que soit le match (blessures = etat de l'equipe ; suspensions = pour ce match-la).
+Page d'un match : ligne « Absents » par equipe (joueurs cles = top 3 buteurs / passeurs, min. 3 buts / 2 passes, en gras avec
+leur part) et **variante « Avec ces absences »** (`varianteAbsences`, `v3dc-abs-r50-p30`) : buts attendus × (1 − baisse), baisse =
+min(30 %, 0,5 × Σ (part des buts + ½ part des passes) des joueurs cles absents), meme calcul que la v3-DC (identique a 1e-16
+pres sans absence, verifie sur 501 affiches). **R = 0,5 est une hypothese** : aucun historique d'absences (les fiches passees
+footmercato montrent les blessures du jour), a juger sur les releves des semaines a venir. Affichage seul.
 **Revenir en arriere** (si l'affichage du marche ne convient pas) : la version d'avant est le commit `123dc02` ;
 `git revert <commit « Cotes du marche et Elo du jour lus dans Supabase »>` retire l'affichage ET la lecture de l'Elo en base (les
 pages relisent `elo-clubs.json`), sans toucher au backend. Pour garder l'Elo du jour mais retirer seulement le marche : enlever
