@@ -96,7 +96,6 @@
     controle: ['garde le ballon plus que son niveau ne le laisse attendre', 'laisse le ballon plus que son niveau ne le laisse attendre'],
     pressing: ['laisse peu de passes à l\'adversaire avant d\'intervenir', 'laisse beaucoup de passes à l\'adversaire avant d\'intervenir'],
     intensite: ['se bat sur chaque ballon', 'dispute peu de duels'],
-    duels: ['gagne ses duels', 'perd beaucoup de duels'],
     discipline: ['défend proprement', 'commet beaucoup de fautes'],
   };
   function resume(nom, prof) {
@@ -118,7 +117,6 @@
     'controle|percussion': 'le ballon sans le déséquilibre',
     'percussion|controle': 'tout par les individualités',
     'intensite|controle': 'le combat avant le jeu',
-    'creation|duels': 'dangereux mais tendre',
     'cotes|controle': 'tout par les ailes',
     'controle|cotes': 'le jeu par l\'axe',
     'intensite|discipline': 'engagé jusqu\'à la faute',
@@ -127,18 +125,16 @@
     'controle|pressing': 'le ballon plutôt que la reconquête',
     'cotes|creation': 'beaucoup de centres, peu de tirs',
     'creation|cotes': 'dangereux sans passer par les ailes',
-    'discipline|duels': 'propre mais tendre',
-    'duels|discipline': 'gagne ses duels, quitte à faire faute',
   };
   const TITRES_POSITIF_SEUL = {
     creation: 'attaque productive', cotes: 'ça centre beaucoup', percussion: 'beaucoup de déséquilibres',
     controle: 'maîtrise au-dessus de son rang', pressing: 'ça intervient vite', intensite: 'ça se bat sur chaque ballon',
-    duels: 'ça gagne ses duels', discipline: 'ça défend proprement',
+    discipline: 'ça défend proprement',
   };
   const TITRES_NEGATIF_SEUL = {
     creation: 'peine à se créer des occasions', cotes: 'peu de centres', percussion: 'peu de dribbles',
     controle: 'joue sans le ballon', pressing: 'laisse jouer l\'adversaire', intensite: 'peu de duels disputés',
-    duels: 'tendre dans les duels', discipline: 'beaucoup de fautes',
+    discipline: 'beaucoup de fautes',
   };
   const SANS_SIGNATURE = 'pas de signature marquée';
   // Points gagnés par but de différence sur une saison : 0,63 (±0,007), régression points ~ différence de buts sur
@@ -154,18 +150,18 @@
   const pct = v => Math.round(100 * v) + ' %';
   // Par axe : ce que mesure le rang (« 3e de Ligue 1 aux centres ») et la valeur brute avec son unité.
   const RANG_LIB = { creation: 'au volume de tirs', cotes: 'aux centres', percussion: 'aux dribbles réussis', controle: 'au contrôle du ballon',
-    pressing: 'aux interventions sur les passes adverses', intensite: 'aux duels disputés', duels: 'à la part de duels gagnés', discipline: 'à la propreté défensive' };
+    pressing: 'aux interventions sur les passes adverses', intensite: 'aux duels disputés', discipline: 'à la propreté défensive' };
   const VALEUR = {
     creation: a => `${a.brut} tirs par match`, cotes: a => `${a.brut} centres et corners par match`,
     percussion: a => `${a.brut} dribbles réussis par match`, controle: a => `${a.brut} de possession`,
     pressing: a => `${a.brut} passes adverses par action défensive`, intensite: a => `${a.brut} duels par match`,
-    duels: a => `${a.brut.replace(' / ', ' au sol, ')} dans les airs`, discipline: a => `${a.brut} faute par tacle réussi ou interception`,
+    discipline: a => `${a.brut} faute par tacle réussi ou interception`,
   };
   const OUVERTURE = {
     creation: n => `${n} se crée beaucoup d'occasions`, cotes: n => `${n} attaque par les côtés`,
     percussion: n => `${n} fait des différences balle au pied`, controle: n => `Le ballon, ${n} l'a`,
     pressing: n => `${n} intervient vite sur les passes adverses`, intensite: n => `${n} se bat sur chaque ballon`,
-    duels: n => `${n} ne lâche rien au contact`, discipline: n => `${n} défend proprement`,
+    discipline: n => `${n} défend proprement`,
   };
 
   // Choix du titre : paire (axe le plus positif, axe le plus négatif) parmi les axes à |z| >= 1.
@@ -304,11 +300,11 @@
   const fautesParAction = x => div(sa(x, 'total fouls conceded'), (sa(x, 'tackles won') ?? 0) + (sa(x, 'interceptions') ?? 0));
   const duelsM = x => { const dg = sa(x, 'duels won'), dp = sa(x, 'duels lost'); return dg != null && dp != null ? div(dg + dp, mjSa(x)) : null; };
   const FIABILITE = {
-    creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', duels: 'non mesurée', percussion: 'non mesurée', intensite: 'non mesurée',
+    creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', percussion: 'non mesurée', intensite: 'non mesurée',
     cotes: 'non mesurée', discipline: 'non mesurée',
     attaque: 'buts marqués 57 %, tirs cadrés 65 % (mesurée)', defense: '38 % (mesurée)', forme: '~30 % (mesurée)',
   };
-  const FIAB_COURT = { creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', duels: 'non mesurée', percussion: 'non mesurée',
+  const FIAB_COURT = { creation: 'non mesurée', controle: 'non mesurée', pressing: 'non mesurée', percussion: 'non mesurée',
     intensite: 'non mesurée', cotes: 'non mesurée', discipline: 'non mesurée', attaque: '57-65 %', defense: '38 %', forme: '~30 %' };
   // pente = note de l'axe (en unités de 12 pts, soit un « écart ») par 100 Elo, Elo centré dans le championnat ; sert à
   // l'attendu « pour son niveau » : att = noteDouce(pente × (Elo − Elo moyen du championnat) / 100).
@@ -326,7 +322,7 @@
   // pentes des 10 championnats − bruit moyen (0 si négatif). Le rétrécissement fait en continu le travail d'un test de
   // significativité : un axe homogène retombe sur la pente globale (τ² = 0 aujourd'hui pour Dribbles, Possession,
   // Pressing, Duels : tables identiques à la pente globale ; Création K = bruit / τ² 11, Intensité 37 : quasi globales ;
-  // Discipline K 2,4 ; Centres 0,8). Un axe qui deviendrait hétérogène (Duels est le candidat le plus probable) recevra des
+  // Discipline K 2,4 ; Centres 0,8). Un axe qui deviendrait hétérogène (Discipline est le candidat le plus probable ; Duels, retiré le 15/12, l'était aussi) recevra des
   // pentes locales au prochain recalage, sans changer le code. Tables générées par `node tools/recaler_pentes_style.js --code`
   // (192 équipes, 08/12) ; à régénérer avec les pentes globales (même règle : l'échelle a changé -> on remesure).
   // Le résidu local qui reste après rétrécissement est VOULU (voir l'axe Centres). Championnat absent : pente globale.
@@ -337,7 +333,6 @@
     controle: { "Liga Portugal Betclic": 0.7265, "Championship": 0.7265, "Ligue 1 McDonald's": 0.7265, "Ligue 2": 0.7265, "Süper Lig": 0.7265, "Liga": 0.7265, "Serie A": 0.7265, "Eredivisie": 0.7265, "Bundesliga": 0.7265, "Premier League": 0.7265 },
     pressing: { "Liga Portugal Betclic": 0.6352, "Championship": 0.6352, "Ligue 1 McDonald's": 0.6352, "Ligue 2": 0.6352, "Süper Lig": 0.6352, "Liga": 0.6352, "Serie A": 0.6352, "Eredivisie": 0.6352, "Bundesliga": 0.6352, "Premier League": 0.6352 },
     intensite: { "Liga Portugal Betclic": -0.0613, "Championship": -0.0702, "Ligue 1 McDonald's": -0.0776, "Ligue 2": -0.0635, "Süper Lig": -0.0627, "Liga": -0.0648, "Serie A": -0.0773, "Eredivisie": -0.0617, "Bundesliga": -0.0793, "Premier League": -0.0759 },
-    duels: { "Liga Portugal Betclic": 0.4430, "Championship": 0.4430, "Ligue 1 McDonald's": 0.4430, "Ligue 2": 0.4430, "Süper Lig": 0.4430, "Liga": 0.4430, "Serie A": 0.4430, "Eredivisie": 0.4430, "Bundesliga": 0.4430, "Premier League": 0.4430 },
     discipline: { "Liga Portugal Betclic": 0.0192, "Championship": 0.0229, "Ligue 1 McDonald's": 0.1510, "Ligue 2": 0.1640, "Süper Lig": 0.0021, "Liga": 0.2504, "Serie A": 0.0936, "Eredivisie": 0.0903, "Bundesliga": -0.0081, "Premier League": -0.1252 },
   };
   const POLY_AXES = [
@@ -371,12 +366,12 @@
     { key: 'pressing', titre: 'Pressing', pente: 0.6352, parts: [[indicePression, -1]],
       unite: 'passes adv. / action déf.', brut: x => un(indicePression(x)),
       det: x => `${un(indicePression(x))} passes adverses par action défensive (plus bas = plus d'actions défensives par passe adverse)` },
-    { key: 'intensite', titre: 'Intensité', pente: -0.0692, parts: [[duelsM, 1], [pmSa('recoveries'), 1], [pmSa('tackles won'), 1]],
-      unite: 'duels / match', brut: x => un(duelsM(x)),
+    // 2026-12-15 : affiché « Engagement » (était « Intensité » ; clé interne inchangée). L'axe Duels (part des duels gagnés)
+    // a été retiré le même jour : corrélation 0,95 avec Physique du pentagone (même mesure) ; Intensité, elle, ne double
+    // aucun axe de la Performance (−0,30 à 0,07). Le mot « duels » ne désigne plus qu'une chose : le volume disputé.
+    { key: 'intensite', titre: 'Engagement', pente: -0.0692, parts: [[duelsM, 1], [pmSa('recoveries'), 1], [pmSa('tackles won'), 1]],
+      unite: 'duels disputés / match', brut: x => un(duelsM(x)),
       det: x => `${un(duelsM(x))} duels, ${un(pmSa('recoveries')(x))} récupérations et ${un(pmSa('tackles won')(x))} tacles réussis par match` },
-    { key: 'duels', titre: 'Duels', pente: 0.4430, parts: [[tauxSol, 1], [tauxAerien, 1]],
-      unite: 'gagnés au sol / airs', brut: x => `${pc0(tauxSol(x))} / ${pc0(tauxAerien(x))}`,
-      det: x => `${pc0(tauxSol(x))} des duels au sol et ${pc0(tauxAerien(x))} des duels aériens gagnés` },
     // 2026-12-07 (variante 8 axes) : dimension C4 de l'ACP. Ratio (A. Hakim) : fautes par tacle ou interception, signe inversé ;
     // 71 % d'information hors des 6 autres axes, r Elo +0,06, r possession +0,10 (le volume de fautes, lui, suit la possession).
     { key: 'discipline', titre: 'Discipline', pente: 0.0696, parts: [[fautesParAction, -1]],
@@ -576,9 +571,11 @@
     const poly = r => AX.map((_, i) => pt(i, r).map(v => v.toFixed(1)).join(',')).join(' ');
     const COUL = { home: 'var(--green-primary)', away: 'var(--red)', seul: 'var(--green-primary)' };
     const coul = s => s.attendu && s.cls === 'seul' ? 'var(--text-muted)' : COUL[s.cls];
-    let svg = `<svg viewBox="0 0 ${W} ${H}" class="sj-poly-svg" role="img" aria-label="Polygone : note de 40 à 99 sur ${n} axes">`;
-    const rayon = v => R * Math.max((v - NOTE_MIN) / (100 - NOTE_MIN), 0.05);
-    for (const r of [55, 70, 85, 100]) svg += `<polygon points="${poly(rayon(r))}" style="fill:none;stroke:var(--border);stroke-width:${r === 70 ? 1.6 : 1}${r === 70 ? ';stroke-dasharray:4 3' : ''}"/>`;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="sj-poly-svg" role="img" aria-label="Polygone : note de 40 à 99 sur ${n} axes, dessinée de 0 à 100">`;
+    // Dessin de 0 (centre) à 100 depuis le 2026-12-15 (demande de l'utilisateur : une note de 44 n'est pas « zéro ») ; la note,
+    // elle, reste de 40 à 99. Avant : centre à 40, ce qui écrasait les dernières équipes au centre.
+    const rayon = v => R * Math.max(v / 100, 0.03);
+    for (const r of [25, 50, 70, 100]) svg += `<polygon points="${poly(rayon(r))}" style="fill:none;stroke:var(--border);stroke-width:${r === 70 ? 1.6 : 1}${r === 70 ? ';stroke-dasharray:4 3' : ''}"/>`;
     AX.forEach((_, i) => { const [x, y] = pt(i, R); svg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" style="stroke:var(--border);stroke-width:1"/>`; });
     for (const s of series) {
       if (!s.scores) continue;
@@ -632,12 +629,12 @@
     return `<div class="sj-tab-wrap"><table class="sj-tab"><thead><tr><th>Axe</th><th>Note</th><th>Écart à son niveau</th><th>Valeur</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
   }
   // « Comment lire » unique (07/12) : remplace les deux notes (polygone + commentaires) qui se recoupaient.
-  const COMMENT_LIRE = '<p><b>Note</b> de 40 à 99 : 70 = équipe moyenne de son championnat, +12 par écart-type. Une grande équipe a un grand polygone.</p>'
+  const COMMENT_LIRE = '<p><b>Note</b> de 40 à 99 (le radar est dessiné de 0 au centre à 100) : 70 = équipe moyenne de son championnat, +12 par écart-type. Une grande équipe a un grand polygone.</p>'
     + '<p><b>Écart à son niveau</b> : la note moins ce qu\'on attend d\'une équipe de ce niveau (Elo ClubElo) dans ce championnat. En vert à partir de +10, '
     + 'en rouge à partir de −10 : c\'est là que se lit le style. Le texte cite les écarts les plus marqués du championnat, avec le rang.</p>'
     + '<p><b>Les axes</b> : Création = tirs et passes menant à un tir · Centres = centres par match, corners compris · Dribbles = dribbles réussis par match · Possession = possession, '
-    + 'précision des passes, part des passes jouées dans le camp adverse · Pressing = passes adverses par action défensive (moins = note plus haute) · Intensité = duels, '
-    + 'récupérations et tacles par match · Duels = part des duels gagnés au sol et dans les airs · Discipline = fautes par tacle réussi ou interception '
+    + 'précision des passes, part des passes jouées dans le camp adverse · Pressing = passes adverses par action défensive (moins = note plus haute) · Engagement = duels disputés, '
+    + 'récupérations et tacles par match · Discipline = fautes par tacle réussi ou interception '
     + '(moins = note plus haute).</p>'
     + '<p>Fiabilité pas encore mesurée (instantanés hebdomadaires à venir). Descriptif seulement : n\'entre pas dans les probabilités, et aucune intention '
     + 'tactique n\'est attribuée.</p>';
@@ -696,7 +693,7 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   let ko = 0;
   const verif = (nom, cond, info) => { if (!cond) { ko++; console.log('ÉCHEC', nom, info ?? ''); } else console.log('ok  ', nom); };
   const ctxNeutre = { J: 13, matchsSaison: 34, conv: 0.3, convL: 0.3, convTirL: 0.11, tirsTot: 60, ratio: 5, rangRatioFaible: 10, nRatio: 18 };
-  const BRUT = { creation: '11,5', cotes: '29,6', percussion: '5,6', controle: '41 %', pressing: '14,1', intensite: '90,5', duels: '49 % / 48 %', discipline: '0,8' };
+  const BRUT = { creation: '11,5', cotes: '29,6', percussion: '5,6', controle: '41 %', pressing: '14,1', intensite: '90,5', discipline: '0,8' };
   const mk = (zs, ctx = ctxNeutre, extra = {}) => ({ equipe: 'Testville', championnat: "Ligue 1 McDonald's", eloEstime: false, contexte: ctx,
     tirs: 10, tirsAttendus: 11.5, ...extra,
     axes: Object.entries(zs).map(([k, z]) => { const ax = S.POLY_AXES.find(a => a.key === k);
@@ -747,8 +744,8 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
     'number of defensive actions': i * 4, 'aerial duels won': i, 'duels won': i * 3, 'total fouls conceded': (i * 5) % 13, 'unsuccessful crosses & corners': i * 2 }));
   const eloL = { equipes: Object.fromEntries(ligue.map((t, i) => [t.team_id, { elo: 1600 + 10 * i }])), moyennes_championnats: { L: 1700 } };
   const P = S.polygone('t5', ligue, eloL);
-  verif('style : 8 axes notés, entre 40 et 99, avec un attendu', P.length === 8 && P.every(a => a.val >= 40 && a.val <= 99 && a.att >= 40 && a.att <= 99), P.map(a => [a.val, a.att]));
-  verif('style : titres attendus', P.map(a => a.titre).join() === 'Création,Centres,Dribbles,Possession,Pressing,Intensité,Duels,Discipline');
+  verif('style : 7 axes notés, entre 40 et 99, avec un attendu', P.length === 7 && P.every(a => a.val >= 40 && a.val <= 99 && a.att >= 40 && a.att <= 99), P.map(a => [a.val, a.att]));
+  verif('style : titres attendus', P.map(a => a.titre).join() === 'Création,Centres,Dribbles,Possession,Pressing,Engagement,Discipline');
   const decale = { ...eloL, equipes: Object.fromEntries(Object.entries(eloL.equipes).map(([k, v]) => [k, { elo: v.elo + 300 }])) };
   verif('style : un décalage d\'Elo de tout le championnat ne change ni la note ni l\'attendu',
     JSON.stringify(S.polygone('t5', ligue, decale).map(a => [a.val, a.att])) === JSON.stringify(P.map(a => [a.val, a.att])));
@@ -800,10 +797,10 @@ if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.m
   const axC = S.POLY_AXES.find(a => a.key === 'cotes');
   verif('Centres : pente rétrécie en Ligue 1 (négative) et globale pour un championnat absent de la table',
     S.pentePour(axC, "Ligue 1 McDonald's") < 0 && S.pentePour(axC, 'Coupe inconnue') === axC.pente);
-  const axDu = S.POLY_AXES.find(a => a.key === 'duels');
-  verif('8 axes : une table par axe et par championnat ; axe homogène (Duels, τ² = 0) -> pente globale partout',
+  const axDu = S.POLY_AXES.find(a => a.key === 'pressing');
+  verif('7 axes : une table par axe et par championnat ; axe homogène (Pressing, τ² = 0) -> pente globale partout',
     S.POLY_AXES.every(a => S.PENTES_CHAMP[a.key] && Object.keys(S.PENTES_CHAMP[a.key]).length === 10)
-      && Object.values(S.PENTES_CHAMP.duels).every(v => v === axDu.pente));
+      && Object.values(S.PENTES_CHAMP.pressing).every(v => v === axDu.pente));
   verif('Centres : chaque pente rétrécie est entre la pente globale et 0,7 en valeur absolue (pas de pente brute extrême)',
     Object.values(S.PENTES_CHAMP.cotes).every(v => Math.abs(v) < 0.7));
   const lgC = Array.from({ length: 18 }, (_, i) => ({ team_id: 'c' + i, equipe: 'C' + i, championnat: "Ligue 1 McDonald's", matchs_joues: 13,

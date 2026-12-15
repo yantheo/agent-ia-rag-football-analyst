@@ -63,7 +63,7 @@
         <div id="content"><div class="state">Chargement…</div></div>
     </main>
 
-<script src="style-jeu.js?v=2026-12-08-pointfort"></script>
+<script src="style-jeu.js?v=2026-12-15-7axes"></script>
 <script>
 (function () {
   'use strict';
@@ -194,7 +194,7 @@
         + `<td class="n">${a.val == null ? '—' : a.val}</td></tr>`).join('');
       return `<div class="radar"><h3>Performance<span>ce que vaut l'équipe</span></h3>
         <div class="radar-corps"><div>${svg}</div><table class="radar-tab"><tbody>${niv}${lignes}</tbody></table></div>
-        <p class="radar-note">Note de 40 à 99, 70 = équipe moyenne de son championnat. Attaque, Défense et Forme tiennent compte du niveau du
+        <p class="radar-note">Note de 40 à 99 (dessinée de 0 à 100), 70 = équipe moyenne de son championnat. Attaque, Défense et Forme tiennent compte du niveau du
           championnat (comparables entre ligues) ; Passes et Physique restent relatives au championnat.</p></div>`; })() : '';
     const style = poly && prof ? (() => {
       const svg = StyleJeu.polygoneSVG([{ scores: poly, cls: 'seul', nom: t.equipe }]);
