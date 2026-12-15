@@ -89,6 +89,12 @@ alerte **« Ecart au marche »** si le modele s'ecarte de 10 pts ou plus sur une
 badge « Ecart au marche ±N pts ». **Affichage seul** (conseil, `lignesVerdict`, payload n8n inchanges) : decision apres 2-3
 semaines d'observation. Pas de coupes d'Europe chez football-data (pas de ligne marche sur ces matchs). A chaque modification,
 changer son `?v=` dans les 4 pages.
+**Revenir en arriere** (si l'affichage du marche ne convient pas) : la version d'avant est le commit `123dc02` ;
+`git revert <commit « Cotes du marche et Elo du jour lus dans Supabase »>` retire l'affichage ET la lecture de l'Elo en base (les
+pages relisent `elo-clubs.json`), sans toucher au backend. Pour garder l'Elo du jour mais retirer seulement le marche : enlever
+`marcheHTML` / le badge (`p.marche`) dans confrontation / meilleurs-paris. Cote backend, les releves continuent (tables
+inoffensives) ; pour les arreter : retirer `cotes` / `elo` de `/run/all` dans `api.py` et desactiver le workflow n8n « Cotes du
+marche - releve de 15h ».
 
 **`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : Style de jeu et Stats pentagone, charge par `equipe.html`
 et `confrontation.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=` dans
