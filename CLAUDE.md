@@ -154,7 +154,8 @@ index.html -> confrontation.html (GitHub Pages)
 
 Fichiers versionnes hors pages : `model.js` (+ `model.tests.js`), `style-jeu.js`, `lecture-contexte.js` (source
 du noeud n8n « Preparer », tests : `node lecture-contexte.js`), `elo-clubs.json` / `elo-mapping.json` (+
-`tools/build_elo_snapshot.py`), `predictions-figees.json`, `donnees/classements/` (instantanes hebdomadaires de
+`tools/build_elo_snapshot.py`), `donnees-live.js` (Elo, cotes et absences lus dans Supabase), `fd-mapping.json`
+(team_id -> nom football-data, lu par le scraper de cotes du backend ; construit sans les noms, branche `donnees-reelles`), `predictions-figees.json`, `donnees/classements/` (instantanes hebdomadaires de
 `classements_foot`, `tools/snapshot_classements.py`). Locaux, jamais versionnes : `TODO.md` (liste de
 travail a jour), `suivi-pronos/` (bilans des soirees, `bilan-figees.js`), `prompts-n8n/` (prompts, workflows,
 banc d'essai, archive — voir la section en fin de fichier), `.env`.
@@ -232,7 +233,7 @@ jour envoyer a l'agent :
 - Matchs tries par probabilite du favori (`max(pHome, pDraw, pAway)`) decroissante ; seuls les `maxMatches`
   premiers sont envoyes a l'IA. Seuils des badges 70 % / 45 % (favori net a 70 % depuis le 2026-12-15, voir « Conseil »).
 - **Badge** : nom du favori devant le pourcentage (« Rome 49% »), les 3 issues au survol ; badge « Favori en
-  méforme » (voir cette section).
+  méforme » (voir cette section) ; badge « Écart au marché ±N pts » (15/12, cotes du jour, `donnees-live.js`, affichage seul).
 - **Badge « Contexte : FAVORABLE / MITIGÉ / DÉFAVORABLE »** lu dans le rapport de l'IA (etiquette calculee par
   `lecture-contexte.js` ; l'ancien « Indice de confiance » est encore lu pour le cache). **Non calibre** : rien
   ne permet aujourd'hui de verifier qu'une etiquette correspond a un vrai taux de reussite (il faudrait une table
@@ -413,11 +414,14 @@ silencieux, tous corriges dans le script :
   (3) codes club non ASCII (BAŞ, ÇOR) refuses ;
 - ajouts du 05/12 : repli sur la page du club (`club_page_elo`, nom verifie) si une equipe manque a la page
   d'accueil, controle du pays (suffixe du team_id vs pays ClubElo).
-**Depuis le 2026-12-15, l'Elo est releve chaque jour par le backend** (table `elo_instantanes`, lue par `donnees-live.js`) ;
-`elo-clubs.json` reste le repli et la reference des tests. **Rafraichir chaque semaine** (lundi ou mardi ; ecart moyen 12 pts sur un mois) : `python3
-tools/build_elo_snapshot.py`, `node model.tests.js`, **`python3 tools/snapshot_classements.py`**, commit de
-`elo-clubs.json` et du nouvel instantane `donnees/classements/classements-AAAA-MM-JJ.json`. Cible (decision du 05/12, voir
-`TODO.md`) : scraper Elo cote backend + tables Supabase lues par le frontend, au lieu de commits sur GitHub.
+**Depuis le 2026-12-15, l'Elo est releve CHAQUE JOUR par le backend** (`scraper_elo.py`, scrape de 00h30, table
+`elo_instantanes`, une ligne par classement ClubElo = historique ; memes garde-fous que `tools/build_elo_snapshot.py`, dont il
+est le portage, + refus si plus de 10 equipes bougent de plus de 60 pts) ; les pages le lisent par `donnees-live.js`.
+`elo-clubs.json` reste le **repli** (table vide ou incomplete) et la reference des tests : le rafraichir avec l'instantane
+hebdomadaire (lundi ou mardi) : `python3 tools/build_elo_snapshot.py`, `node model.tests.js`, **`python3
+tools/snapshot_classements.py`**, commit de `elo-clubs.json` et du nouvel instantane
+`donnees/classements/classements-AAAA-MM-JJ.json` (l'instantane des classements reste indispensable : fiabilite des axes du
+Style de jeu, recalage des pentes). `elo-mapping.json` reste releve a la main (lu aussi par le backend sur GitHub Pages).
 
 **Ecartes volontairement (ne pas reintroduire sans test)** : la forme des 5 derniers matchs comme
 facteur (deja dans les totaux et dans l'Elo, sur-ajustement mesure), Dixon-Coles (le double Poisson donne
@@ -470,11 +474,8 @@ Brier v2 0,543, v3 0,551, v1 0,569 — trop peu pour conclure, la décision repo
   servi à choisir la règle.
 
 **Pistes à réfléchir pour la v3 (non implémentées, une `version_modele` chacune)** :
-- **Alerte « écart au marché »** : sur Meilleurs Paris, signaler un match si l'écart max entre le modèle et
-  le marché démargé dépasse ~10 pts, pour qu'il ne soit pas lu comme une « value » (43 % × 3,60 = 1,55
-  d'espérance apparente sur Lens : c'est une erreur du modèle, pas une valeur). Prérequis : les cotes dans
-  les données (aujourd'hui saisie manuelle dans `comparaison.html`) -> scraper de cotes côté backend.
-  Seuil à choisir à partir des écarts journalisés.
+- ~~Alerte « écart au marché »~~ : **faite le 2026-12-15** (affichage seul, seuil 10 pts ; cotes scrapees, voir
+  `donnees-live.js`). Reste à décider, après 2-3 semaines, si elle doit agir sur le conseil (`TODO.md`).
 - **Avantage du terrain réduit en Coupe d'Europe** : +65 partout est peut-être trop fort entre deux clubs
   proches en C1/C3/C4. À juger sur plusieurs soirées de matchs européens (écart au marché journalisé +
   résultats), pas sur Lens – Côme seul (ça ne corrige qu'une partie de l'écart).
@@ -563,30 +564,32 @@ Retro-test (`tools/retro_test_forme.js`, branche `donnees-reelles`) : ces favori
 qu'annonce ; « pas de pari » sur eux reduit la perte (-0,9 % -> -0,6 % en v3) mais ~1,5-2 sigma, seuil choisi
 apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soirees et l'Elo ClubElo confirment.
 
-## Etat actuel (2026-12-08)
+## Etat actuel (2026-12-15)
 
-- **En production** : modele **v3-DC** (v3 + correction des nuls, depuis le 06/12 ; page d'un match, Meilleurs Paris ;
-  conseil « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » ; onglets +2,5 buts / Nuls /
-  Buteurs-Passeurs sur Meilleurs Paris (06/12, affichage seul, sans IA) ; agent IA **v10c** (gpt-4.1-mini, prompt et
-  workflow inchanges depuis le 07/11, **n'utilise pas le Style de jeu**) ; **Style de jeu** (carte sur Equipe et la page d'un
-  match) et **Stats pentagone** (bandeau du match) — voir la section suivante ; Championnats : bloc Calendrier (matchs du jour) ; page d'un match avec
-  un adversaire non suivi (« Pronostic non disponible ») ; Elo ClubElo du 08/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec
-  `stats_avancees` (~11 min de plus).
-- **Point ouvert n°1 : fiabilite des axes** (7 du Style de jeu, Passes / Physique du pentagone) — non mesuree, affichee
-  « non mesuree ». Mesure par les ecarts entre instantanes hebdomadaires (`TODO.md`, 1c) : le 1er instantane utile est le
-  instantane du 07/12 (pris le 08/12 ; celui du 04/12 n'a pas `stats_avancees`), estimation utilisable vers mi / fin janvier. Ponderation
-  `√fiabilite` et revision des seuils du texte (TODO 1d) reportees jusque-la.
+- **En production** : modele **v3-DC** (page d'un match, Meilleurs Paris ; **favori net a 70 %** depuis le 15/12, conseil
+  « moins de 2,5 » retire le 06/12) + avertissement « Favori en méforme » (favori >= 60 %) ; onglets +2,5 buts / Nuls /
+  Buteurs-Passeurs sur Meilleurs Paris (affichage seul) ; agent IA **v10c** (gpt-4.1-mini, inchange depuis le 07/11, n'utilise
+  ni le Style de jeu, ni le marche, ni les absences) ; **Style de jeu a 7 axes** et **Stats pentagone** (voir la section
+  suivante) ; Championnats : bloc Calendrier (matchs du jour).
+- **Donnees quotidiennes du backend (15/12, `donnees-live.js`)** : Elo ClubElo (`elo_instantanes`), **cotes du marche**
+  (`cotes_marche`, football-data, 00h30 + 15h : ligne « Marche » et alerte « Ecart au marche » >= 10 pts sur la page d'un
+  match, badge sur Meilleurs Paris), **absences** (`absences_matchs`, footmercato, 00h30 + 15h, coupes comprises : ligne
+  « Absents » et variante « Avec ces absences » `v3dc-abs-r50-p30`). **Tout en affichage seul** : conseil, lignes du verdict et
+  payload n8n inchanges. Retour arriere possible : voir `donnees-live.js` ci-dessus.
+- **Decisions en attente (vers le 5 janvier, `TODO.md`)** : l'ecart au marche doit-il retirer un favori net du conseil ? la
+  variante « absences » (R = 0,5, plafond 30 % : hypotheses) est-elle meilleure que la v3-DC ? Pas d'historique pour les
+  absences (les fiches footmercato passees montrent les blessures du jour) : seuls les releves a venir jugeront.
+- **Mi / fin janvier** : fiabilite des axes du Style de jeu (instantanes hebdomadaires, TODO 1c) ; equipes « portees par leur
+  saison » (Frosinone, Come, Bournemouth, Brighton... : v3 non modifiee, decision du 15/12) a revoir apres le mercato d'hiver.
 - **Suivi des modeles** : `comparaison.html` (v1 / v2 / v3 / v3-DC / v2-tirs, marche 1X2 et buts, scores, Mon prono) ;
-  predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
-  soiree suivie). Bilans des soirees : `suivi-pronos/` (local, dernier : 07/11). Les predictions figees du 03/11
-  au 07/11 des 5 equipes a Elo impossible (Deportivo, Lorient, Atalanta, Gil Vicente, Benfica) sont biaisees.
-- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (fait le 15/12 ; prochain : 21 ou 22/12, sans en manquer un), avec
-  recalage des pentes du Style de jeu, puis fiabilite des axes (1c)** ; piste d'exploration : le Style de jeu dans le
-  prompt de l'agent IA (TODO 1f) ; scraper Elo backend, rattraper le gel des predictions, decisions en attente (v3 contre
-  v2, « Favori en méforme »), journalisation.
+  predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque soiree suivie).
+  Les cotes etant desormais en base, le bilan du marche pourrait etre automatique (TODO).
+- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (fait le 15/12 ; prochain : 21 ou
+  22/12)**, avec recalage des pentes du Style de jeu ; verifier les premiers releves reels des absences (Bayern - Breme le
+  18/12) et le libelle d'une suspension pour cumul de cartons jaunes.
 - **Reprendre une session** : lire `TODO.md`, tester localement (`python3 -m http.server 8000` a la racine,
   `?n8n=test` pour l'agent de test), `node model.tests.js`, `node lecture-contexte.js` et `node style-jeu.js` apres
-  toute modif.
+  toute modif. **footmercato limite le debit (429)** : espacer les requetes, garder les pages en cache.
 
 ## Style de jeu et Stats pentagone (`style-jeu.js`) — etat au 2026-12-08
 
@@ -762,8 +765,9 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   instantane du 07/12 (premier avec `stats_avancees`) ; refonte visuelle de la fiche equipe (verdict en tete, radars cote a cote, dossier, filet aux
   couleurs du club) et barre de navigation sur une ligne sur toutes les pages (branche `design-equipe`) ; systeme visuel extrait dans `systeme.css` et
   applique aux 9 pages (branche `design-propagation`).
-- **2026-12-15** : cotes du marche (football-data, table `cotes_marche`) et Elo ClubElo quotidien (table `elo_instantanes`)
-  releves par le backend, lus par `donnees-live.js` (ligne Marche + alerte « Ecart au marche », affichage seul) ; favori net a 70 % (au lieu de 60 %) ; etude « fiabilite des favoris » (branche) ; instantane hebdomadaire du 14/12 (pentes du 08/12 validees hors echantillon) ; Style de jeu a 7 axes
+- **2026-12-15** : cotes du marche (football-data, table `cotes_marche`), Elo ClubElo quotidien (table `elo_instantanes`) et
+  absences (footmercato, table `absences_matchs`, coupes comprises) releves par le backend, lus par `donnees-live.js` (lignes
+  Marche et Absents, alerte « Ecart au marche », variante « Avec ces absences », affichage seul) ; favori net a 70 % (au lieu de 60 %) ; etude « fiabilite des favoris » (branche) ; instantane hebdomadaire du 14/12 (pentes du 08/12 validees hors echantillon) ; Style de jeu a 7 axes
   (Duels retire, doublon de Physique ; Intensite -> Engagement), radars dessines de 0 a 100, barres face a face sur la page
   d'un match (artefact « Radar Style de jeu, variantes », c4f2ff77-1042-4506-8370-8857905f3532).
 
