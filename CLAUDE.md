@@ -542,7 +542,7 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
   match) et **Stats pentagone** (bandeau du match) — voir la section suivante ; Championnats : bloc Calendrier (matchs du jour) ; page d'un match avec
   un adversaire non suivi (« Pronostic non disponible ») ; Elo ClubElo du 08/12 ; scrape quotidien a **00h30** (a 00h00, footmercato affichait encore les matchs de la veille) avec
   `stats_avancees` (~11 min de plus).
-- **Point ouvert n°1 : fiabilite des axes** (8 du Style de jeu, Passes / Physique du pentagone) — non mesuree, affichee
+- **Point ouvert n°1 : fiabilite des axes** (7 du Style de jeu, Passes / Physique du pentagone) — non mesuree, affichee
   « non mesuree ». Mesure par les ecarts entre instantanes hebdomadaires (`TODO.md`, 1c) : le 1er instantane utile est le
   instantane du 07/12 (pris le 08/12 ; celui du 04/12 n'a pas `stats_avancees`), estimation utilisable vers mi / fin janvier. Ponderation
   `√fiabilite` et revision des seuils du texte (TODO 1d) reportees jusque-la.
@@ -567,9 +567,10 @@ carte **Stats pentagone** + carte Style de jeu) et `confrontation.html` (`StyleJ
 **A chaque modification : changer `style-jeu.js?v=<date>` dans ces 2 pages et lancer `node style-jeu.js` (auto-tests).** Donnees : colonnes de
 `classements_foot` (`StyleJeu.COLONNES`), surtout `stats_avancees` (voir plus bas).
 
-### 1. Style de jeu : polygone a 8 axes (`POLY_AXES`, `polygone`, `polygoneSVG`)
+### 1. Style de jeu : polygone a 7 axes (`POLY_AXES`, `polygone`, `polygoneSVG`)
 
-Huit axes de **comportement**, dans l'ordre de l'octogone (cle interne entre parentheses, ne pas la renommer) :
+Sept axes de **comportement** depuis le 2026-12-15 (8 du 07 au 15/12), dans l'ordre du polygone (cle interne entre
+parentheses, ne pas la renommer) :
 
 | Axe affiche | Mesure | Signe |
 |---|---|---|
@@ -578,8 +579,7 @@ Huit axes de **comportement**, dans l'ordre de l'octogone (cle interne entre par
 | Dribbles (`percussion`) | dribbles reussis par match (colonne `dribbles_reussis`) | + |
 | Possession (`controle`) | possession + precision des passes + part des passes dans le camp adverse | + |
 | Pressing (`pressing`) | passes adverses par action defensive | − |
-| Intensite (`intensite`) | duels + recuperations + tacles reussis, par match | + |
-| Duels (`duels`) | taux de duels gagnes au sol ((DG − AG) / ((DG − AG) + (DP − AP))) et dans les airs | + |
+| Engagement (`intensite`, affiche « Intensite » avant le 15/12) | duels disputes + recuperations + tacles reussis, par match | + |
 | Discipline (`discipline`) | fautes par tacle reussi ou interception | − |
 
 - **Note affichee = BRUTE** (decision du 06/12, a garder : le dessin se lit d'un coup d'oeil, une grande equipe a un grand
@@ -589,7 +589,7 @@ Huit axes de **comportement**, dans l'ordre de l'octogone (cle interne entre par
   70 + 12 z jusqu'a 2 ecarts (46 / 94), saturation tanh vers 40 / 99 au-dela (pas de coupe nette ; Auxerre et Toulouse a
   41 tous les deux en Discipline L1 : accepte). Un axe a moins de 8 equipes renseignees dans le championnat est masque.
 - **Lecture** : cinq axes portent du niveau (correlation note brute / Elo : Possession 0,75, Creation 0,67, Pressing 0,57,
-  Duels 0,40, Dribbles 0,37) ; Intensite, Discipline, Centres sont presque libres. Une equipe plus faible qui mene sur
+  Dribbles 0,37) ; Engagement, Discipline, Centres sont presque libres. Une equipe plus faible qui mene sur
   Possession, Creation ou Pressing va contre la construction : signal fort.
 - **Attendu pour son niveau** (`att`) = `noteDouce(pente x (Elo − Elo moyen du championnat) / 100)`, avec une **pente par
   championnat retrecie vers la pente globale** (`PENTES_CHAMP`, `pentePour`) : b* = w x b_championnat + (1 − w) x b_global,
@@ -602,8 +602,14 @@ Huit axes de **comportement**, dans l'ordre de l'octogone (cle interne entre par
   local qui reste (Centres : −0,30 en L1) est voulu** — une pente retrecie ne l'annule pas. Le residu global nul est une
   identite des moindres carres, pas une preuve ; la preuve est le controle par championnat (3 cases sur 80 hors seuil de
   bruit pour ~4 attendues). Equipe sans Elo : pas d'attendu (ecart a 70 dans le texte).
-- **Dessin** : polygone reel seul (silhouette « attendu » retiree le 07/12 a la demande de l'utilisateur), 40 au centre,
-  pointilles = 70. Page du match : domicile vert, exterieur rouge, superposes.
+- **Dessin** : polygone reel seul (silhouette « attendu » retiree le 07/12 a la demande de l'utilisateur), **dessine de 0
+  (centre) a 100 depuis le 15/12** (avant : 40 au centre, une note de 44 paraissait « zero » ; demande de l'utilisateur, vaut
+  aussi pour le pentagone), pointilles = 70. Page du match : domicile bleu, exterieur rouge, superposes.
+- **Axe Duels retire le 2026-12-15** (part des duels gagnes au sol et dans les airs) : correlation 0,95 avec Physique du
+  pentagone (la meme mesure) ; autres doublons Style / Performance mesures le meme jour (192 equipes) : Possession / Passes
+  0,80, Creation / Attaque 0,78 (gardes : style et production different). Intensite renommee Engagement (meme calcul) : le
+  mot « duels » ne designe plus que le volume dispute. Intensite / Duels : correlation −0,03 (deux choses differentes, meme
+  mot : d'ou l'impression de contradiction). Textes : 24 titres sur 192 changes (anciens titres « duels »).
 
 ### 2. Texte de la carte (`profil`, `redaction`, `phrase`, `proseHTML`)
 
@@ -627,7 +633,7 @@ Huit axes de **comportement**, dans l'ordre de l'octogone (cle interne entre par
 ### 3. Carte (ordre d'affichage)
 
 Polygone -> texte par equipe -> tableau unique (`tableauPoly` : note, badge « ecart a son niveau » vert >= +10 / rouge
-<= −10 / gris, valeur reelle ; attendu exact en infobulle ; page du match : domicile | axe | exterieur) -> « Comment lire
+<= −10 / gris, valeur reelle ; attendu exact en infobulle ; page du match : **barres face a face** depuis le 15/12, `facesHTML` de `confrontation.html`, voir 4) -> « Comment lire
 ces notes » replie (`COMMENT_LIRE`, `commentLireHTML` ; fiabilite dite une fois : non mesuree). Fiche equipe : le bloc « Resultats et
 niveau » a ete remplace le 08/12 par la carte Stats pentagone (memes notes Attaque / Defense / Forme : doublon), voir 4.
 
@@ -635,10 +641,13 @@ niveau » a ete remplace le 08/12 par la carte Stats pentagone (memes notes Atta
 
 **Performance seule** (le style est dans la carte), facon PES : Attaque (buts + tirs cadres / match), Passes (cle
 `technique` : precision des passes + ballons perdus par passe, signe inverse, **sans** la possession), Defense (buts
-encaisses / match), Physique (taux de duels gagnes au sol et dans les airs ; recoupe l'axe Duels, voulu), Forme (points sur
+encaisses / match), Physique (taux de duels gagnes au sol et dans les airs ; seul endroit ou ce taux apparait depuis le retrait de l'axe Duels du Style, 15/12), Forme (points sur
 les 5 derniers matchs). Note 70 + 12 z, **ecart-type classique** (`zLigue`, pas la MAD) bornee 40-99, + niveau du
 championnat pour Attaque / Defense / Forme : (Elo moyen du championnat − 1672) x 3,6 / 4,1 / 6 pts par 100 Elo -> comparable
-entre deux ligues. Vitesse et Stamina abandonnees (aucune donnee). **Aussi sur `equipe.html`** (bloc « Performance » de la section « Performance et style », a cote du Style de jeu). Un bloc
+entre deux ligues. Vitesse et Stamina abandonnees (aucune donnee). **Page d'un match (15/12)** : a droite de chaque radar (Performance et Style), barres face a face (`facesHTML`, variante D
+choisie par l'utilisateur) : une ligne par axe, domicile vers la gauche, exterieur vers la droite, longueur = note / 100, le
+cote qui mene de 10 pts ou plus en plein ; Style regroupe en « Suivent le niveau du club » / « Pur style » ; ecart a son
+niveau en petit, valeur reelle en infobulle. Remplace les tableaux en miroir du 08/12. **Aussi sur `equipe.html`** (bloc « Performance » de la section « Performance et style », a cote du Style de jeu). Un bloc
 de pentagones par equipe sur `championnats.html` (08/12) a ete retire le meme jour : il envahissait la page. Fiabilite : Attaque 57-65 %, Defense 38 %, Forme ~30 %
 (mesure du 05/12), Passes et Physique non mesurees.
 
@@ -664,7 +673,7 @@ pente par championnat » (MBsmiqPhVKsn6mcEWkTtWU), tous sur claude.ai/artifact/.
 
 ### 7. Decisions a ne pas defaire sans nouvelle mesure
 
-Polygone brut (06/12) ; silhouette « attendu » retiree (07/12) ; MAD + noteDouce (08/12) ; pentes mesurees sur la note (08/12) ;
+Polygone brut (06/12) ; 7 axes sans Duels, dessin 0-100, barres face a face (15/12) ; silhouette « attendu » retiree (07/12) ; MAD + noteDouce (08/12) ; pentes mesurees sur la note (08/12) ;
 pente par championnat retrecie, ni brute ni nulle (08/12) ; ponderation `√fiabilite` reportee jusqu'a la mesure ; possession
 exclue de Passes ; prose ecrite par le code. Historique detaille (polygone v1 a 6 axes de « valeur » du 05/12, anciens
 commentaires a 6 axes, etapes du 06 au 08/12) : `git log -- style-jeu.js` et la chronologie ci-dessous.
@@ -723,6 +732,9 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   instantane du 07/12 (premier avec `stats_avancees`) ; refonte visuelle de la fiche equipe (verdict en tete, radars cote a cote, dossier, filet aux
   couleurs du club) et barre de navigation sur une ligne sur toutes les pages (branche `design-equipe`) ; systeme visuel extrait dans `systeme.css` et
   applique aux 9 pages (branche `design-propagation`).
+- **2026-12-15** : instantane hebdomadaire du 14/12 (pentes du 08/12 validees hors echantillon) ; Style de jeu a 7 axes
+  (Duels retire, doublon de Physique ; Intensite -> Engagement), radars dessines de 0 a 100, barres face a face sur la page
+  d'un match (artefact « Radar Style de jeu, variantes », c4f2ff77-1042-4506-8370-8857905f3532).
 
 ## Historique git
 
