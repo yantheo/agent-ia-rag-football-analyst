@@ -377,7 +377,7 @@ explicite (Elo moyen du championnat + prediction `eloDegrade` « Elo approximati
 sans Elo. Toute nouvelle equipe (promue, adversaire de Coupe d'Europe en `-eu`) doit etre ajoutee au mapping.
 `Modele.v1` garde sa propre table `LEAGUE_ELO` (ClubElo du 02/11), figee avec la v1 (reference, ne pas modifier).
 
-**Snapshot actuel : ClubElo du 2026-12-08** (precedent : 04/12, genere le 05/12) : 199 equipes avec Elo, **0 en Elo approximatif**.
+**Snapshot actuel : ClubElo du 2026-12-14** (genere le 15/12 ; precedents : 08/12, 04/12) : 199 equipes avec Elo, **0 en Elo approximatif**.
 Lecture de la page ClubElo (clubelo.com, HTTPS ; l'API api.clubelo.com ne repondait pas le 05/12) — pieges, tous
 silencieux, tous corriges dans le script :
 - 03/11 : Elo impossibles (Lorient 157, Atalanta 210, Benfica 554... retires le 07/11) -> garde-fou : refus de tout
@@ -550,7 +550,7 @@ apres coup, Elo maison -> passer au vrai « pas de pari » seulement si les soir
   predictions figees dans `predictions-figees.json` (**seulement 04/11 et 07/11** : a completer AVANT chaque
   soiree suivie). Bilans des soirees : `suivi-pronos/` (local, dernier : 07/11). Les predictions figees du 03/11
   au 07/11 des 5 equipes a Elo impossible (Deportivo, Lorient, Atalanta, Gil Vicente, Benfica) sont biaisees.
-- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (prochain : 14 ou 15/12, sans en manquer un), avec
+- **Prochaines etapes** : `TODO.md` (local) — **instantane hebdomadaire chaque lundi / mardi (fait le 15/12 ; prochain : 21 ou 22/12, sans en manquer un), avec
   recalage des pentes du Style de jeu, puis fiabilite des axes (1c)** ; piste d'exploration : le Style de jeu dans le
   prompt de l'agent IA (TODO 1f) ; scraper Elo backend, rattraper le gel des predictions, decisions en attente (v3 contre
   v2, « Favori en méforme »), journalisation.

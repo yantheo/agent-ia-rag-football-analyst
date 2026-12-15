@@ -1,56 +1,56 @@
 {
  "_doc": "Genere par tools/build_elo_snapshot.py - ne pas editer a la main.",
  "source": "http://clubelo.com/ (page d'accueil)",
- "date_classement_clubelo": "2026-12-08",
- "genere_le": "2026-12-08",
+ "date_classement_clubelo": "2026-12-14",
+ "genere_le": "2026-12-15",
  "moyennes_championnats": {
-  "Premier League": 1839,
-  "Championship": 1613,
-  "Liga": 1764,
-  "Serie A": 1741,
+  "Premier League": 1833,
+  "Championship": 1610,
+  "Liga": 1765,
+  "Serie A": 1743,
   "Bundesliga": 1751,
-  "Ligue 1 McDonald's": 1712,
-  "Ligue 2": 1537,
-  "Liga Portugal Betclic": 1596,
-  "Eredivisie": 1564,
+  "Ligue 1 McDonald's": 1716,
+  "Ligue 2": 1539,
+  "Liga Portugal Betclic": 1597,
+  "Eredivisie": 1563,
   "Süper Lig": 1606
  },
  "equipes": {
   "academico-pt": {
    "clubelo": "Ac Viseu",
-   "elo": 1520
+   "elo": 1515
   },
   "ado-nl": {
    "clubelo": "Den Haag",
-   "elo": 1450
+   "elo": 1448
   },
   "ajax-nl": {
    "clubelo": "Ajax",
-   "elo": 1729
+   "elo": 1723
   },
   "alanya-tr": {
    "clubelo": "Alanyaspor",
-   "elo": 1541
+   "elo": 1535
   },
   "alaves-esp": {
    "clubelo": "Alaves",
-   "elo": 1729
+   "elo": 1731
   },
   "alverca-pt": {
    "clubelo": "Alverca",
-   "elo": 1558
+   "elo": 1553
   },
   "amed-tr": {
    "clubelo": "Amed SK",
-   "elo": 1681
+   "elo": 1693
   },
   "angers-fr": {
    "clubelo": "Angers",
-   "elo": 1576
+   "elo": 1586
   },
   "annecy-fr": {
    "clubelo": "Annecy",
-   "elo": 1541
+   "elo": 1544
   },
   "arouca-pt": {
    "clubelo": "Arouca",
@@ -58,7 +58,7 @@
   },
   "arsenal-eng": {
    "clubelo": "Arsenal",
-   "elo": 2034
+   "elo": 2026
   },
   "asse-fr": {
    "clubelo": "Saint-Etienne",
@@ -66,43 +66,43 @@
   },
   "aston-villa-eng": {
    "clubelo": "Aston Villa",
-   "elo": 1889
+   "elo": 1891
   },
   "atalanta-it": {
    "clubelo": "Atalanta",
-   "elo": 1787
+   "elo": 1796
   },
   "atletico-esp": {
    "clubelo": "Atlético",
-   "elo": 1909
+   "elo": 1906
   },
   "augsbourg-de": {
    "clubelo": "Augsburg",
-   "elo": 1732
+   "elo": 1736
   },
   "auxerre-fr": {
    "clubelo": "Auxerre",
-   "elo": 1634
+   "elo": 1637
   },
   "az-nl": {
    "clubelo": "AZ",
-   "elo": 1687
+   "elo": 1682
   },
   "barcelone-esp": {
    "clubelo": "Barcelona",
-   "elo": 2043
+   "elo": 2049
   },
   "basaksehir-tr": {
    "clubelo": "Başakşehir",
-   "elo": 1655
+   "elo": 1647
   },
   "bayern-munich-de": {
    "clubelo": "Bayern München",
-   "elo": 2028
+   "elo": 2000
   },
   "benfica-pt": {
    "clubelo": "Benfica",
-   "elo": 1860
+   "elo": 1866
   },
   "besiktas-tr": {
    "clubelo": "Besiktas",
@@ -110,63 +110,63 @@
   },
   "betis-esp": {
    "clubelo": "Betis",
-   "elo": 1833
+   "elo": 1829
   },
   "bilbao-esp": {
    "clubelo": "Athletic Club",
-   "elo": 1767
+   "elo": 1780
   },
   "birmingham-eng": {
    "clubelo": "Birmingham",
-   "elo": 1644
+   "elo": 1643
   },
   "blackburn-eng": {
    "clubelo": "Blackburn",
-   "elo": 1592
+   "elo": 1583
   },
   "bologne-it": {
    "clubelo": "Bologna",
-   "elo": 1778
+   "elo": 1775
   },
   "bolton-eng": {
    "clubelo": "Bolton",
-   "elo": 1551
+   "elo": 1562
   },
   "boulogne-fr": {
    "clubelo": "Boulogne",
-   "elo": 1498
+   "elo": 1507
   },
   "bournemouth-eng": {
    "clubelo": "Bournemouth",
-   "elo": 1887
+   "elo": 1869
   },
   "braga-pt": {
    "clubelo": "Braga",
-   "elo": 1713
+   "elo": 1704
   },
   "breme-de": {
    "clubelo": "Werder",
-   "elo": 1711
+   "elo": 1704
   },
   "brentford-eng": {
    "clubelo": "Brentford",
-   "elo": 1872
+   "elo": 1874
   },
   "brest-fr": {
    "clubelo": "Brest",
-   "elo": 1702
+   "elo": 1695
   },
   "brighton-eng": {
    "clubelo": "Brighton",
-   "elo": 1893
+   "elo": 1890
   },
   "bristol-city-eng": {
    "clubelo": "Bristol City",
-   "elo": 1554
+   "elo": 1542
   },
   "burnley-eng": {
    "clubelo": "Burnley",
-   "elo": 1624
+   "elo": 1616
   },
   "cagliari-it": {
    "clubelo": "Cagliari",
@@ -174,47 +174,47 @@
   },
   "cambuur-nl": {
    "clubelo": "Cambuur",
-   "elo": 1463
+   "elo": 1460
   },
   "cardiff-eng": {
    "clubelo": "Cardiff",
-   "elo": 1568
+   "elo": 1579
   },
   "casa-pia-pt": {
    "clubelo": "Casa Pia",
-   "elo": 1500
+   "elo": 1494
   },
   "celta-vigo-esp": {
    "clubelo": "Celta",
-   "elo": 1730
+   "elo": 1733
   },
   "charlton-eng": {
    "clubelo": "Charlton",
-   "elo": 1547
+   "elo": 1541
   },
   "chelsea-eng": {
    "clubelo": "Chelsea",
-   "elo": 1881
+   "elo": 1880
   },
   "clermont-fr": {
    "clubelo": "Clermont",
-   "elo": 1475
+   "elo": 1479
   },
   "cologne-de": {
    "clubelo": "Köln",
-   "elo": 1678
+   "elo": 1681
   },
   "come-it": {
    "clubelo": "Como",
-   "elo": 1823
+   "elo": 1829
   },
   "corum-tr": {
    "clubelo": "Çorum FK",
-   "elo": 1559
+   "elo": 1541
   },
   "coventry-eng": {
    "clubelo": "Coventry",
-   "elo": 1707
+   "elo": 1696
   },
   "crystal-palace-eng": {
    "clubelo": "Crystal Palace",
@@ -222,43 +222,43 @@
   },
   "deportivo-esp": {
    "clubelo": "Depor",
-   "elo": 1688
+   "elo": 1690
   },
   "derby-eng": {
    "clubelo": "Derby",
-   "elo": 1548
+   "elo": 1560
   },
   "dijon-fr": {
    "clubelo": "Dijon",
-   "elo": 1538
+   "elo": 1546
   },
   "dortmund-de": {
    "clubelo": "Dortmund",
-   "elo": 1903
+   "elo": 1899
   },
   "dunkerque-fr": {
    "clubelo": "Dunkerque",
-   "elo": 1531
+   "elo": 1540
   },
   "elche-esp": {
    "clubelo": "Elche",
-   "elo": 1689
+   "elo": 1690
   },
   "elversberg-de": {
    "clubelo": "Elversberg",
-   "elo": 1666
+   "elo": 1677
   },
   "erzurumspor-tr": {
    "clubelo": "Erzurum",
-   "elo": 1553
+   "elo": 1543
   },
   "espanyol-esp": {
    "clubelo": "Espanyol",
-   "elo": 1697
+   "elo": 1698
   },
   "estoril-pt": {
    "clubelo": "Estoril",
-   "elo": 1491
+   "elo": 1503
   },
   "estrela-pt": {
    "clubelo": "Estrela Amadora",
@@ -266,15 +266,15 @@
   },
   "everton-eng": {
    "clubelo": "Everton",
-   "elo": 1820
+   "elo": 1813
   },
   "excelsior-nl": {
    "clubelo": "Excelsior",
-   "elo": 1496
+   "elo": 1504
   },
   "eyup-tr": {
    "clubelo": "Eyupspor",
-   "elo": 1484
+   "elo": 1480
   },
   "famalicao-pt": {
    "clubelo": "Famalicao",
@@ -282,47 +282,47 @@
   },
   "fenerbahce-tr": {
    "clubelo": "Fenerbahçe",
-   "elo": 1786
+   "elo": 1785
   },
   "feyenoord-nl": {
    "clubelo": "Feyenoord",
-   "elo": 1691
+   "elo": 1680
   },
   "fiorentina-it": {
    "clubelo": "Fiorentina",
-   "elo": 1708
+   "elo": 1704
   },
   "fortuna-nl": {
    "clubelo": "Sittard",
-   "elo": 1520
+   "elo": 1515
   },
   "francfort-de": {
    "clubelo": "Frankfurt",
-   "elo": 1751
+   "elo": 1767
   },
   "fribourg-de": {
    "clubelo": "Freiburg",
-   "elo": 1799
+   "elo": 1811
   },
   "frosinone-it": {
    "clubelo": "Frosinone",
-   "elo": 1708
+   "elo": 1716
   },
   "fulham-eng": {
    "clubelo": "Fulham",
-   "elo": 1803
+   "elo": 1792
   },
   "gae-nl": {
    "clubelo": "Go Ahead Eagles",
-   "elo": 1533
+   "elo": 1526
   },
   "galatasaray-tr": {
    "clubelo": "Galatasaray",
-   "elo": 1831
+   "elo": 1833
   },
   "gaziantep-fk-tr": {
    "clubelo": "Gaziantep",
-   "elo": 1493
+   "elo": 1488
   },
   "genclerbirligi-tr": {
    "clubelo": "Genclerbirligi",
@@ -330,111 +330,111 @@
   },
   "genoa-it": {
    "clubelo": "Genoa",
-   "elo": 1685
+   "elo": 1681
   },
   "getafe-esp": {
    "clubelo": "Getafe",
-   "elo": 1654
+   "elo": 1653
   },
   "gil-vicente-pt": {
    "clubelo": "Gil Vicente",
-   "elo": 1583
+   "elo": 1579
   },
   "goztepe-tr": {
    "clubelo": "Göztepe",
-   "elo": 1628
+   "elo": 1633
   },
   "grenoble-fr": {
    "clubelo": "Grenoble",
-   "elo": 1470
+   "elo": 1468
   },
   "groningen-nl": {
    "clubelo": "Groningen",
-   "elo": 1505
+   "elo": 1513
   },
   "guingamp-fr": {
    "clubelo": "Guingamp",
-   "elo": 1517
+   "elo": 1513
   },
   "hambourg-de": {
    "clubelo": "Hamburg",
-   "elo": 1686
+   "elo": 1672
   },
   "heerenveen-nl": {
    "clubelo": "Heerenveen",
-   "elo": 1599
+   "elo": 1605
   },
   "hoffenheim-de": {
    "clubelo": "Hoffenheim",
-   "elo": 1727
+   "elo": 1748
   },
   "hull-eng": {
    "clubelo": "Hull",
-   "elo": 1685
+   "elo": 1692
   },
   "inter-milan-it": {
    "clubelo": "Internazionale",
-   "elo": 1950
+   "elo": 1941
   },
   "ipswich-eng": {
    "clubelo": "Ipswich",
-   "elo": 1691
+   "elo": 1682
   },
   "juventus-it": {
    "clubelo": "Juventus",
-   "elo": 1836
+   "elo": 1833
   },
   "kasmpasa-tr": {
    "clubelo": "Kasimpasa",
-   "elo": 1590
+   "elo": 1596
   },
   "kocaelispor-tr": {
    "clubelo": "Kocaelispor",
-   "elo": 1602
+   "elo": 1606
   },
   "konyaspor-tr": {
    "clubelo": "Konyaspor",
-   "elo": 1545
+   "elo": 1541
   },
   "laval-fr": {
    "clubelo": "Laval",
-   "elo": 1481
+   "elo": 1476
   },
   "lazio-it": {
    "clubelo": "Lazio",
-   "elo": 1816
+   "elo": 1823
   },
   "le-havre-fr": {
    "clubelo": "Le Havre",
-   "elo": 1576
+   "elo": 1587
   },
   "le-mans-fr": {
    "clubelo": "Le Mans",
-   "elo": 1609
+   "elo": 1603
   },
   "lecce-it": {
    "clubelo": "Lecce",
-   "elo": 1616
+   "elo": 1612
   },
   "leeds-eng": {
    "clubelo": "Leeds",
-   "elo": 1830
+   "elo": 1829
   },
   "leipzig-de": {
    "clubelo": "RB Leipzig",
-   "elo": 1833
+   "elo": 1828
   },
   "lens-fr": {
    "clubelo": "Lens",
-   "elo": 1765
+   "elo": 1779
   },
   "levante-esp": {
    "clubelo": "Levante",
-   "elo": 1684
+   "elo": 1685
   },
   "leverkusen-de": {
    "clubelo": "Leverkusen",
-   "elo": 1878
+   "elo": 1882
   },
   "lille-fr": {
    "clubelo": "Lille",
@@ -442,67 +442,67 @@
   },
   "lincoln-eng": {
    "clubelo": "Lincoln City",
-   "elo": 1572
+   "elo": 1577
   },
   "liverpool-eng": {
    "clubelo": "Liverpool",
-   "elo": 1941
+   "elo": 1928
   },
   "lorient-fr": {
    "clubelo": "Lorient",
-   "elo": 1701
+   "elo": 1713
   },
   "lyon-fr": {
    "clubelo": "Lyon",
-   "elo": 1777
+   "elo": 1773
   },
   "malaga-esp": {
    "clubelo": "Malaga",
-   "elo": 1640
+   "elo": 1639
   },
   "man-city-eng": {
    "clubelo": "Man City",
-   "elo": 1996
+   "elo": 1988
   },
   "man-united-eng": {
    "clubelo": "Man United",
-   "elo": 1835
+   "elo": 1826
   },
   "maritimo-pt": {
    "clubelo": "Maritimo",
-   "elo": 1467
+   "elo": 1461
   },
   "marseille-fr": {
    "clubelo": "Marseille",
-   "elo": 1779
+   "elo": 1784
   },
   "mayence-de": {
    "clubelo": "Mainz",
-   "elo": 1717
+   "elo": 1712
   },
   "metz-fr": {
    "clubelo": "Metz",
-   "elo": 1569
+   "elo": 1566
   },
   "mgladbach-de": {
    "clubelo": "Gladbach",
-   "elo": 1665
+   "elo": 1659
   },
   "middlesbrough-eng": {
    "clubelo": "Middlesbrough",
-   "elo": 1666
+   "elo": 1678
   },
   "milan-it": {
    "clubelo": "Milan",
-   "elo": 1839
+   "elo": 1844
   },
   "millwall-eng": {
    "clubelo": "Millwall",
-   "elo": 1617
+   "elo": 1616
   },
   "monaco-fr": {
    "clubelo": "Monaco",
-   "elo": 1799
+   "elo": 1797
   },
   "montpellier-fr": {
    "clubelo": "Montpellier",
@@ -510,15 +510,15 @@
   },
   "monza-it": {
    "clubelo": "Monza",
-   "elo": 1652
+   "elo": 1664
   },
   "moreirense-pt": {
    "clubelo": "Moreirense",
-   "elo": 1535
+   "elo": 1536
   },
   "nacional-pt": {
    "clubelo": "Nacional",
-   "elo": 1486
+   "elo": 1500
   },
   "nancy-fr": {
    "clubelo": "Nancy",
@@ -526,39 +526,39 @@
   },
   "nantes-fr": {
    "clubelo": "Nantes",
-   "elo": 1571
+   "elo": 1572
   },
   "naples-it": {
    "clubelo": "Napoli",
-   "elo": 1813
+   "elo": 1818
   },
   "nec-nl": {
    "clubelo": "Nijmegen",
-   "elo": 1611
+   "elo": 1620
   },
   "newcastle-eng": {
    "clubelo": "Newcastle",
-   "elo": 1857
+   "elo": 1859
   },
   "nice-fr": {
    "clubelo": "Nice",
-   "elo": 1691
+   "elo": 1689
   },
   "norwich-eng": {
    "clubelo": "Norwich",
-   "elo": 1633
+   "elo": 1630
   },
   "nottingham-eng": {
    "clubelo": "Forest",
-   "elo": 1802
+   "elo": 1799
   },
   "osasuna-esp": {
    "clubelo": "Osasuna",
-   "elo": 1723
+   "elo": 1720
   },
   "paderborn-de": {
    "clubelo": "Paderborn",
-   "elo": 1675
+   "elo": 1659
   },
   "paris-fc-fr": {
    "clubelo": "Paris FC",
@@ -566,111 +566,111 @@
   },
   "parme-it": {
    "clubelo": "Parma",
-   "elo": 1632
+   "elo": 1639
   },
   "pau-fr": {
    "clubelo": "Pau",
-   "elo": 1505
+   "elo": 1508
   },
   "pec-nl": {
    "clubelo": "Zwolle",
-   "elo": 1483
+   "elo": 1473
   },
   "porto-pt": {
    "clubelo": "Porto",
-   "elo": 1849
+   "elo": 1859
   },
   "portsmouth-eng": {
    "clubelo": "Portsmouth",
-   "elo": 1579
+   "elo": 1577
   },
   "preston-eng": {
    "clubelo": "Preston",
-   "elo": 1539
+   "elo": 1526
   },
   "psg-fr": {
    "clubelo": "Paris SG",
-   "elo": 1991
+   "elo": 1994
   },
   "psv-nl": {
    "clubelo": "PSV",
-   "elo": 1792
+   "elo": 1794
   },
   "qpr-eng": {
    "clubelo": "QPR",
-   "elo": 1597
+   "elo": 1594
   },
   "real-madrid-esp": {
    "clubelo": "Real Madrid",
-   "elo": 1995
+   "elo": 2008
   },
   "real-sociedad-esp": {
    "clubelo": "Real Sociedad",
-   "elo": 1760
+   "elo": 1766
   },
   "red-star-fr": {
    "clubelo": "Red Star",
-   "elo": 1555
+   "elo": 1561
   },
   "reims-fr": {
    "clubelo": "Reims",
-   "elo": 1628
+   "elo": 1635
   },
   "rennes-fr": {
    "clubelo": "Rennes",
-   "elo": 1733
+   "elo": 1746
   },
   "rio-ave-pt": {
    "clubelo": "Rio Ave",
-   "elo": 1486
+   "elo": 1493
   },
   "rize-tr": {
    "clubelo": "Rizespor",
-   "elo": 1579
+   "elo": 1588
   },
   "rodez-fr": {
    "clubelo": "Rodez",
-   "elo": 1547
+   "elo": 1543
   },
   "rome-it": {
    "clubelo": "Roma",
-   "elo": 1871
+   "elo": 1866
   },
   "samsunspor-tr": {
    "clubelo": "Samsunspor",
-   "elo": 1574
+   "elo": 1580
   },
   "santa-clara-pt": {
    "clubelo": "Santa Clara",
-   "elo": 1589
+   "elo": 1579
   },
   "santander-esp": {
    "clubelo": "Santander",
-   "elo": 1694
+   "elo": 1698
   },
   "sassuolo-it": {
    "clubelo": "Sassuolo",
-   "elo": 1655
+   "elo": 1662
   },
   "schalke-04-de": {
    "clubelo": "Schalke",
-   "elo": 1613
+   "elo": 1624
   },
   "seville-esp": {
    "clubelo": "Sevilla",
-   "elo": 1740
+   "elo": 1741
   },
   "sheff-utd-eng": {
    "clubelo": "Sheffield United",
-   "elo": 1631
+   "elo": 1636
   },
   "sochaux-fr": {
    "clubelo": "Sochaux",
-   "elo": 1486
+   "elo": 1490
   },
   "southampton-eng": {
    "clubelo": "Southampton",
-   "elo": 1712
+   "elo": 1697
   },
   "sparta-nl": {
    "clubelo": "Sparta",
@@ -678,139 +678,139 @@
   },
   "sporting-pt": {
    "clubelo": "Sporting",
-   "elo": 1854
+   "elo": 1860
   },
   "stoke-eng": {
    "clubelo": "Stoke",
-   "elo": 1602
+   "elo": 1598
   },
   "strasbourg-fr": {
    "clubelo": "Strasbourg",
-   "elo": 1708
+   "elo": 1703
   },
   "stuttgart-de": {
    "clubelo": "Stuttgart",
-   "elo": 1803
+   "elo": 1800
   },
   "sunderland-eng": {
    "clubelo": "Sunderland",
-   "elo": 1730
+   "elo": 1723
   },
   "swansea-eng": {
    "clubelo": "Swansea",
-   "elo": 1621
+   "elo": 1612
   },
   "telstar-nl": {
    "clubelo": "Telstar",
-   "elo": 1440
+   "elo": 1437
   },
   "torino-it": {
    "clubelo": "Torino",
-   "elo": 1681
+   "elo": 1688
   },
   "tottenham-eng": {
    "clubelo": "Tottenham",
-   "elo": 1827
+   "elo": 1815
   },
   "toulouse-fr": {
    "clubelo": "Toulouse",
-   "elo": 1701
+   "elo": 1703
   },
   "trabzon-tr": {
    "clubelo": "Trabzonspor",
-   "elo": 1715
+   "elo": 1714
   },
   "troyes-fr": {
    "clubelo": "Troyes",
-   "elo": 1596
+   "elo": 1607
   },
   "twente-nl": {
    "clubelo": "Twente",
-   "elo": 1679
+   "elo": 1673
   },
   "udinese-it": {
    "clubelo": "Udinese",
-   "elo": 1664
+   "elo": 1660
   },
   "union-berlin-de": {
    "clubelo": "Union Berlin",
-   "elo": 1658
+   "elo": 1650
   },
   "utrecht-nl": {
    "clubelo": "Utrecht",
-   "elo": 1575
+   "elo": 1577
   },
   "valence-esp": {
    "clubelo": "Valencia",
-   "elo": 1755
+   "elo": 1760
   },
   "vallecano-esp": {
    "clubelo": "Rayo Vallecano",
-   "elo": 1738
+   "elo": 1722
   },
   "venezia-it": {
    "clubelo": "Venezia",
-   "elo": 1651
+   "elo": 1653
   },
   "villarreal-esp": {
    "clubelo": "Villarreal",
-   "elo": 1805
+   "elo": 1812
   },
   "vitoria-sc-pt": {
    "clubelo": "Guimaraes",
-   "elo": 1570
+   "elo": 1576
   },
   "watford-eng": {
    "clubelo": "Watford",
-   "elo": 1513
+   "elo": 1511
   },
   "west-bromwich-eng": {
    "clubelo": "West Brom",
-   "elo": 1642
+   "elo": 1632
   },
   "west-ham-eng": {
    "clubelo": "West Ham",
-   "elo": 1739
+   "elo": 1729
   },
   "willem-ii-nl": {
    "clubelo": "Willem II",
-   "elo": 1410
+   "elo": 1409
   },
   "wolverhampton-eng": {
    "clubelo": "Wolves",
-   "elo": 1728
+   "elo": 1726
   },
   "wrexham-eng": {
    "clubelo": "Wrexham",
-   "elo": 1629
+   "elo": 1627
   },
   "bodglimt-eu": {
    "clubelo": "Bodø/Glimt",
-   "elo": 1788
+   "elo": 1783
   },
   "qarabag-eu": {
    "clubelo": "Karabakh Agdam",
-   "elo": 1586
+   "elo": 1589
   },
   "olympiakos-eu": {
    "clubelo": "Olympiakos",
-   "elo": 1743
+   "elo": 1742
   },
   "club-bruges-eu": {
    "clubelo": "Brugge",
-   "elo": 1812
+   "elo": 1810
   },
   "shakhtar-eu": {
    "clubelo": "Shakhtar",
-   "elo": 1667
+   "elo": 1675
   },
   "lask-eu": {
    "clubelo": "LASK",
-   "elo": 1651
+   "elo": 1657
   },
   "slovan-eu": {
    "clubelo": "Slovan",
-   "elo": 1540
+   "elo": 1537
   }
  },
  "equipes_sans_elo": []
