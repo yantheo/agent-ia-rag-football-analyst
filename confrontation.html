@@ -258,7 +258,8 @@
     </footer>
 
 <script src="model.js?v=2026-12-15-seuil70"></script>
-<script src="style-jeu.js?v=2026-12-15-7axes"></script>
+<script src="donnees-live.js?v=2026-12-15"></script>
+<script src="style-jeu.js?v=2026-12-15-live"></script>
     <script>
   // Lien vers la fiche équipe (equipe.html?team=<team_id>)
   function teamLink(teamId, name) {
@@ -588,7 +589,7 @@
             if (!modelCtxPromise) {
                 modelCtxPromise = Promise.all([
                     supabaseGet('classements_foot', 'select=team_id,championnat,buts_pour,buts_contre,matchs_joues,forme_recente_championnat'),
-                    fetchJson('elo-clubs.json'), fetchJson('elo-mapping.json'),
+                    DonneesLive.elo(supabaseGet), fetchJson('elo-mapping.json'),
                 ]).then(([teams, elo, mapping]) => {
                     const ctx = Modele.v3dc.prepare(teams, elo, mapping);
                     ctx.forme = Object.fromEntries(teams.map(t => [t.team_id, t.forme_recente_championnat]));
@@ -636,7 +637,23 @@
         // Verdict du modèle (refonte 08/12) : composant .verdict — la phrase de pronostic DÉJÀ rédigée par le modèle
         // (Modele.lignesVerdict, partie après « → »), puis la barre 1 / N / 2 et les notes. Aucun texte généré ici.
         // alertes : HTML des alertes buteur / passeur, affichées sous les notes du modèle (après les buts attendus).
-        function modelHTML(p, home, away, alertes) {
+        // Cotes du marché (15/12) : dernier relevé de cotes_marche pour l'affiche (jour du match si `match`, sinon prochaine
+        // affiche). Ligne « Marché » + alerte si le modèle s'en écarte de 10 pts ou plus. AFFICHAGE SEUL : conseil et payload
+        // n8n inchangés (décision après 2-3 semaines d'observation, comme « Favori en méforme »).
+        function marcheHTML(m, home, away) {
+            if (!m) return '';
+            const r = m.row, nom = i => i === 'home' ? esc(home.equipe) : i === 'away' ? esc(away.equipe) : 'le nul';
+            const bwin = r.cote_bwin_1 != null ? ` Cote bwin : ${DonneesLive.cote(r.cote_bwin_1)} / ${DonneesLive.cote(r.cote_bwin_n)} / ${DonneesLive.cote(r.cote_bwin_2)}.` : '';
+            let s = `<p>Marché (moyenne de ${r.nb_bookmakers || '?'} bookmakers, relevé du ${DonneesLive.releve(r)}) : ${esc(home.equipe)} ${pct(m.pHome)} · nul ${pct(m.pDraw)} · ${esc(away.equipe)} ${pct(m.pAway)}.${bwin}</p>`;
+            if (m.alerte) {
+                const e = m.ecart, pm = e.issue === 'home' ? m.pHome : e.issue === 'away' ? m.pAway : m.pDraw;
+                s += `<p><span class="warn">Écart au marché</span> : le modèle donne ${pct(pm + e.pts / 100)} à ${nom(e.issue)}, le marché ${pct(pm)}`
+                    + ` (${e.pts > 0 ? '+' : '−'}${Math.abs(e.pts)} pts). Sur 12 saisons, quand le modèle s'écarte autant du marché, c'est presque`
+                    + ` toujours le marché qui a raison : prudence (conseil non modifié).</p>`;
+            }
+            return s;
+        }
+        function modelHTML(p, home, away, alertes, mk) {
             const al = alertes ? `<div class="player-alert-block alertes-match">${alertes}</div>` : '';
             const inconnues = [home, away].filter(t => t.sansDonnees).map(t => esc(t.equipe));
             if (!p && inconnues.length) return `<section class="verdict"><h2>Pronostic non disponible</h2>
@@ -655,6 +672,7 @@
             if (p.eloDegrade) notes.push(`<span class="warn">Elo approximatif</span> (Elo moyen du championnat) : ${esc((p.eloDegradeDetail || []).join(' ; '))}.`);
             const mf = p.meforme;
             if (mf) notes.push(`<span class="warn">Favori en méforme</span> : ${esc(mf.cote === 'home' ? home.equipe : away.equipe)} n'a pris que ${mf.pts} point${mf.pts > 1 ? 's' : ''} sur ses 5 derniers matchs de championnat. Sur l'historique, ces favoris gagnent 3 à 5 points de moins qu'annoncé : prudence (conseil non modifié).`);
+            const lm = marcheHTML(mk, home, away);
             notes.push(`Buts attendus : ${p.lambdaHome.toFixed(2)} – ${p.lambdaAway.toFixed(2)} · avantage du terrain donné à ${esc(home.equipe)}.`);
             return `<section class="verdict">
                 ${titre ? `<h2>${esc(titre)}</h2>` : ''}
@@ -666,7 +684,7 @@
                 <div class="prob-legend">
                     <span>${esc(home.equipe)} ${pct(p.pHome)}</span><span>Nul ${pct(p.pDraw)}</span><span>${esc(away.equipe)} ${pct(p.pAway)}</span>
                 </div>
-                <div class="model-note">${notes.map(n => `<p>${n}</p>`).join('')}</div>${al}
+                <div class="model-note">${notes.map(n => `<p>${n}</p>`).join('')}${lm}</div>${al}
             </section>`;
         }
 
@@ -677,7 +695,7 @@
             const ligues = [...new Set([home.championnat, away.championnat])].filter(Boolean);
             const [rows, eloData] = await Promise.all([
                 supabaseGet('classements_foot', `championnat=in.(${ligues.map(l => encodeURIComponent(`"${l}"`)).join(',')})&select=${StyleJeu.COLONNES}`),
-                fetch('elo-clubs.json').then(r => r.ok ? r.json() : null).catch(() => null),
+                DonneesLive.elo(supabaseGet).catch(() => null),
             ]);
             const elo = (eloData && eloData.equipes) || {};
             const lg = t => rows.filter(x => x.championnat === t.championnat && (fresh(x) || x.team_id === t.team_id));
@@ -799,9 +817,11 @@
 
             content.innerHTML = '<div class="loading-matches"><span class="spinner">&#9917;</span><p>Chargement des statistiques...</p></div>';
             try {
-                const [rows, ctx] = await Promise.all([
+                const [rows, ctx, coteRow] = await Promise.all([
                     supabaseGet('classements_foot', `team_id=in.(${[dom, ext].map(encodeURIComponent).join(',')})&select=*`),
                     loadModelContext().catch(err => { console.warn('Modèle indisponible', err); return null; }),
+                    DonneesLive.cotesMatch(supabaseGet, dom, ext, matchCtx && matchCtx.date_match ? DonneesLive.jourParis(matchCtx.date_match) : null)
+                        .catch(err => { console.warn('Cotes du marché indisponibles', err); return null; }),
                 ]);
                 // La sélection a pu changer pendant le chargement.
                 const [d2, e2] = afficheCourante();
@@ -823,7 +843,8 @@
                 current = { home, away, probs };
 
                 const alertes = alertChipsHTML(teamAlerts(homeRow || null), home.equipe) + alertChipsHTML(teamAlerts(awayRow || null), away.equipe);
-                content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away, alertes) + '<div id="carac-box"></div><div id="radars-box"></div>'
+                const mk = probs ? DonneesLive.marche(coteRow, probs, Modele) : null;
+                content.innerHTML = headerHTML(home, away) + modelHTML(probs, home, away, alertes, mk) + '<div id="carac-box"></div><div id="radars-box"></div>'
                     + '<h2 class="section-titre">Le dossier</h2>'
                     + buildComparisonHTML(homeRow || null, awayRow || null, [home.equipe, away.equipe]);
                 if (incomplet) {

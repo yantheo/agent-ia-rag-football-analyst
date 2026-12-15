@@ -79,6 +79,17 @@ Pages actuelles :
   et marche demarge, scores, bilan Brier / log-loss sur les predictions figees, « Mon prono » (voir la
   section des modeles).
 
+**`donnees-live.js?v=<date>`** (objet global `DonneesLive`, 2026-12-15) : donnees ecrites chaque jour par le backend.
+(1) **Elo des clubs** : derniere ligne de la table `elo_instantanes` (scraper_elo.py, scrape de 00h30 ; `contenu` = structure
+exacte d'`elo-clubs.json`), **repli sur `elo-clubs.json`** si la table est vide, illisible ou a moins de 150 equipes. Charge par
+confrontation, equipe, meilleurs-paris, comparaison (et `style-jeu.js` s'il est present). (2) **Cotes du marche** : table
+`cotes_marche` (scraper_cotes.py, football-data `fixtures.csv`, releves a 00h30 et 15h, cle jour + team_id dom + ext,
+moyenne / bwin / max). Page d'un match : ligne « Marche » (cotes moyennes demargees + cote bwin) dans les notes du verdict et
+alerte **« Ecart au marche »** si le modele s'ecarte de 10 pts ou plus sur une issue (`SEUIL_ECART`) ; Meilleurs Paris :
+badge « Ecart au marche ±N pts ». **Affichage seul** (conseil, `lignesVerdict`, payload n8n inchanges) : decision apres 2-3
+semaines d'observation. Pas de coupes d'Europe chez football-data (pas de ligne marche sur ces matchs). A chaque modification,
+changer son `?v=` dans les 4 pages.
+
 **`style-jeu.js?v=<date>`** (objet global `StyleJeu`) : Style de jeu et Stats pentagone, charge par `equipe.html`
 et `confrontation.html` — voir la section « Style de jeu ». A chaque modification, changer le `?v=` dans
 ces 2 pages.
@@ -388,7 +399,8 @@ silencieux, tous corriges dans le script :
   (3) codes club non ASCII (BAŞ, ÇOR) refuses ;
 - ajouts du 05/12 : repli sur la page du club (`club_page_elo`, nom verifie) si une equipe manque a la page
   d'accueil, controle du pays (suffixe du team_id vs pays ClubElo).
-**Rafraichir chaque semaine** (lundi ou mardi ; ecart moyen 12 pts sur un mois) : `python3
+**Depuis le 2026-12-15, l'Elo est releve chaque jour par le backend** (table `elo_instantanes`, lue par `donnees-live.js`) ;
+`elo-clubs.json` reste le repli et la reference des tests. **Rafraichir chaque semaine** (lundi ou mardi ; ecart moyen 12 pts sur un mois) : `python3
 tools/build_elo_snapshot.py`, `node model.tests.js`, **`python3 tools/snapshot_classements.py`**, commit de
 `elo-clubs.json` et du nouvel instantane `donnees/classements/classements-AAAA-MM-JJ.json`. Cible (decision du 05/12, voir
 `TODO.md`) : scraper Elo cote backend + tables Supabase lues par le frontend, au lieu de commits sur GitHub.
@@ -736,7 +748,8 @@ resultats : CLAUDE.md de la branche. Constats qui concernent la prod :
   instantane du 07/12 (premier avec `stats_avancees`) ; refonte visuelle de la fiche equipe (verdict en tete, radars cote a cote, dossier, filet aux
   couleurs du club) et barre de navigation sur une ligne sur toutes les pages (branche `design-equipe`) ; systeme visuel extrait dans `systeme.css` et
   applique aux 9 pages (branche `design-propagation`).
-- **2026-12-15** : favori net a 70 % (au lieu de 60 %) ; etude « fiabilite des favoris » (branche) ; instantane hebdomadaire du 14/12 (pentes du 08/12 validees hors echantillon) ; Style de jeu a 7 axes
+- **2026-12-15** : cotes du marche (football-data, table `cotes_marche`) et Elo ClubElo quotidien (table `elo_instantanes`)
+  releves par le backend, lus par `donnees-live.js` (ligne Marche + alerte « Ecart au marche », affichage seul) ; favori net a 70 % (au lieu de 60 %) ; etude « fiabilite des favoris » (branche) ; instantane hebdomadaire du 14/12 (pentes du 08/12 validees hors echantillon) ; Style de jeu a 7 axes
   (Duels retire, doublon de Physique ; Intensite -> Engagement), radars dessines de 0 a 100, barres face a face sur la page
   d'un match (artefact « Radar Style de jeu, variantes », c4f2ff77-1042-4506-8370-8857905f3532).
 

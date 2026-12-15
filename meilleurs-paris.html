@@ -223,6 +223,7 @@
     </footer>
 
 <script src="model.js?v=2026-12-15-seuil70"></script>
+<script src="donnees-live.js?v=2026-12-15"></script>
 <script>
 (function () {
   'use strict';
@@ -389,17 +390,20 @@
   // Une passe = stats de la saison + Elo des clubs + table de correspondance.
   async function loadModelContext() {
     const [teams, eloData, mapping] = await Promise.all([
-      fetchAllTeams(), fetchJson('elo-clubs.json'), fetchJson('elo-mapping.json'),
+      fetchAllTeams(), DonneesLive.elo(supabaseGet), fetchJson('elo-mapping.json'),
     ]);
     const ctx = Modele.v3dc.prepare(teams, eloData, mapping);
     ctx.forme = Object.fromEntries(teams.map(t => [t.team_id, t.forme_recente_championnat]));
     ctx.equipes = Object.fromEntries(teams.map(t => [t.team_id, t]));
+    // Cotes du marché du jour (15/12, table cotes_marche) : badge « Écart au marché », affichage seul.
+    ctx.cotes = await DonneesLive.cotesJour(supabaseGet, todayStr()).catch(err => { console.warn('Cotes du marché indisponibles', err); return {}; });
     return ctx;
   }
 
   function modelProbs(ctx, m) {
     const p = Modele.v3dc.matchProbabilities(ctx, m.team_id_domicile, m.team_id_exterieur);
     if (p) p.meforme = Modele.alerteMeforme(p, ctx.forme[m.team_id_domicile], ctx.forme[m.team_id_exterieur]);
+    if (p) p.marche = DonneesLive.marche((ctx.cotes || {})[m.team_id_domicile + '|' + m.team_id_exterieur], p, Modele);
     return p;
   }
 
@@ -630,6 +634,12 @@
       if (r.probs.meforme) {
         const nom = r.probs.meforme.cote === 'home' ? r.match.equipe_domicile : r.match.equipe_exterieur;
         out += ` &middot; <span class="xleague" title="${escapeAttr(nom + ' : ' + r.probs.meforme.pts + ' pts sur ses 5 derniers matchs de championnat. Sur l\'historique (2014-2026), ces favoris nets gagnent 3 à 5 points de moins qu\'annoncé. Conseil non modifié.')}">Favori en méforme</span>`;
+      }
+      const mk = r.probs.marche;
+      if (mk && mk.alerte) {
+        const nomIssue = mk.ecart.issue === 'home' ? r.match.equipe_domicile : mk.ecart.issue === 'away' ? r.match.equipe_exterieur : 'le nul';
+        const pm = mk.ecart.issue === 'home' ? mk.pHome : mk.ecart.issue === 'away' ? mk.pAway : mk.pDraw;
+        out += ` &middot; <span class="xleague" title="${escapeAttr('Le modèle donne ' + Math.round(100 * pm + mk.ecart.pts) + ' % à ' + nomIssue + ', le marché ' + Math.round(100 * pm) + ' % (moyenne de ' + (mk.row.nb_bookmakers || '?') + ' bookmakers). Sur 12 saisons, quand le modèle s\'écarte autant du marché, c\'est presque toujours le marché qui a raison. Conseil non modifié.')}">Écart au marché ${mk.ecart.pts > 0 ? '+' : '−'}${Math.abs(mk.ecart.pts)} pts</span>`;
       }
       if (r.probs.eloDegrade) {
         out += ` &middot; <span class="xleague" title="${escapeAttr('Elo ClubElo indisponible, Elo moyen du championnat utilisé : ' + (r.probs.eloDegradeDetail || []).join(' ; '))}">Elo approximatif</span>`;

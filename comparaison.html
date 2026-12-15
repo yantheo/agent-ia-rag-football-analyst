@@ -122,6 +122,7 @@
 </main>
 
 <script src="model.js?v=2026-12-15-seuil70"></script>
+<script src="donnees-live.js?v=2026-12-15"></script>
 <script>
 (function () {
   'use strict';
@@ -174,7 +175,7 @@
       sb('calendrier', `date_match=gte.${dateStr}&date_match=lt.${next}&select=*&order=heure.asc`),
       // Mêmes données que meilleurs-paris.html (pas de filtre de fraîcheur) pour que la v1 soit identique.
       sb('classements_foot', 'select=team_id,championnat,buts_pour,buts_contre,matchs_joues,tirs_cadres'),
-      json('elo-clubs.json'),
+      DonneesLive.elo(sb),
       json('elo-mapping.json'),
     ]);
     let fichier = {};

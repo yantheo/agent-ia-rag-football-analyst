@@ -669,7 +669,8 @@
     if (!ligues.length) return { carte: null, pentagone: null };
     const [rows, eloData] = await Promise.all([
       supabaseGet('classements_foot', `championnat=in.(${ligues.map(l => encodeURIComponent(`"${l}"`)).join(',')})&select=${COLONNES}`),
-      fetch('elo-clubs.json').then(r => r.ok ? r.json() : null).catch(() => null),
+      // Elo du jour (table elo_instantanes, donnees-live.js) si la page le charge, sinon le fichier versionné.
+      (root.DonneesLive ? root.DonneesLive.elo(supabaseGet) : fetch('elo-clubs.json').then(r => r.ok ? r.json() : null)).catch(() => null),
     ]);
     const fresh = t => !t.updated_at || Date.now() - Date.parse(t.updated_at) < maxAgeMs;
     const elo = (eloData && eloData.equipes) || {};
